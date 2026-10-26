@@ -3,7 +3,7 @@ import React, { createContext, useState, useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 export const ConfigContext = createContext();
 export const ConfigProvider = ({ children }) => {
-  const [baseUrl, setBaseUrlState] = useState("https://basil-december-colonial.ngrok-free.dev");
+  const [baseUrl, setBaseUrlState] = useState("http://192.168.43.143:5002");
   const [loading, setLoading] = useState(true);
   useEffect(() => {
     loadUrl();

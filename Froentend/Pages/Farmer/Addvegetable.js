@@ -243,14 +243,24 @@ export default function AddVegetable({ navigation, route }) {
       return;
     }
 
+    if (isNaN(parseFloat(form.price)) || isNaN(parseFloat(form.quantity))) {
+      Alert.alert("Invalid values", "Price and quantity must be valid numbers.");
+      return;
+    }
+
     setSubmitting(true);
 
     try {
-      const farmerId = route?.params?.id
-        || route?.params?.farmerId
-        || route?.params?.farmer_id
-        || "1";
+      const farmerId = route?.params?.farmerId
+        || route?.params?.id
+        || route?.params?.farmer_id;
       const token = route?.params?.token || "";
+
+      if (!farmerId) {
+        setSubmitting(false);
+        Alert.alert("Session expired", "Please sign in again to add a listing.");
+        return;
+      }
 
       const formData = new FormData();
       formData.append("farmer_id",    String(farmerId));
@@ -262,24 +272,32 @@ export default function AddVegetable({ navigation, route }) {
       formData.append("district",     form.district);
       formData.append("description",  form.description);
 
-      photos.forEach((uri) => {
-        const filename = uri.split("/").pop();
-        const ext      = filename.split(".").pop().toLowerCase();
-        const type     = ext === "png" ? "image/png" : "image/jpeg";
-        formData.append("photos", { uri, name: filename, type });
+      photos.forEach((uri, idx) => {
+        const base   = (uri.split("?")[0].split("/").pop()) || `photo-${idx}`;
+        const hasExt = /\.(jpe?g|png|webp)$/i.test(base);
+        const ext    = hasExt ? base.split(".").pop().toLowerCase() : "jpg";
+        const type   = ext === "png" ? "image/png" : ext === "webp" ? "image/webp" : "image/jpeg";
+        const name   = hasExt ? base : `${base}.jpg`;
+        formData.append("photos", { uri, name, type });
       });
 
       const res = await fetch(`${FARMER_URL}/api/vegetables`, {
         method:  "POST",
         headers: {
-          "Content-Type":  "multipart/form-data",
           "Authorization": "Bearer " + token,
           "ngrok-skip-browser-warning": "true",
         },
         body: formData,
       });
 
-      const data = await res.json();
+      const text = await res.text();
+      let data;
+      try { data = JSON.parse(text); } catch { data = null; }
+
+      if (!data) {
+        Alert.alert("Server error", `Unexpected response (${res.status}). Please try again.`);
+        return;
+      }
 
       if (res.ok && data.success) {
         Alert.alert(

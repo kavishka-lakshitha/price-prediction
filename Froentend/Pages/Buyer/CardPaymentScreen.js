@@ -6,8 +6,9 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { BASE_URL } from "../../config";
 
-const API_BASE_URL = "http://YOUR_API_URL/api";
+const API_BASE_URL = BASE_URL;
 
 // ─── HELPERS ──────────────────────────────────────────────────────────────────
 function formatCardNumber(val) {

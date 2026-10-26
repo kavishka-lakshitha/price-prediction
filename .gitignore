@@ -1,2 +1,12 @@
 ﻿node_modules/
 Backend/farmer-service/uploads/
+node_modules/
+.env
+.env.*
+uploads/
+__pycache__/
+*.pyc
+venv/
+.venv/
+.expo/
+*.log

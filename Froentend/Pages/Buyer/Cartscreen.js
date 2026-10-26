@@ -6,9 +6,10 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { BASE_URL } from "../../config";
 
 // ─── CONFIG ───────────────────────────────────────────────────────────────────
-const API_BASE_URL = "http://YOUR_API_URL/api";
+const API_BASE_URL = BASE_URL;
 const DEFAULT_IMAGE = "https://images.unsplash.com/photo-1540420773420-3366772f4999?w=300";
 
 // ─── DEMO CART DATA ───────────────────────────────────────────────────────────
@@ -153,7 +154,7 @@ export default function CartScreen({ navigation }) {
       Alert.alert("Cart Empty", "Add some vegetables first!");
       return;
     }
-    navigation.navigate("Payment", {
+    navigation.navigate("PaymentScreen", {
       cartItems,
       subtotal,
       delivery,
@@ -307,7 +308,7 @@ export default function CartScreen({ navigation }) {
   <View style={styles.checkoutWrap}>
     <TouchableOpacity
       style={styles.checkoutBtn}
-      onPress={() => navigation.navigate("PaymentScreen", { total })}
+      onPress={handleCheckout}
     >
       <Ionicons name="card-outline" size={20} color="#fff" />
       <Text style={styles.checkoutText}>

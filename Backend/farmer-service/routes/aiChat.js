@@ -12,7 +12,8 @@ const { getFreshnessAlertsForFarmer } = require("../controllers/freshnessAgentCo
 
 const ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY;
 const ANTHROPIC_API_URL = "https://api.anthropic.com/v1/messages";
-const ANTHROPIC_MODEL   = "claude-sonnet-5"; // update here if Anthropic ships a newer default model
+// Override with CLAUDE_MODEL in .env if you want a different/newer model.
+const ANTHROPIC_MODEL = process.env.CLAUDE_MODEL || "claude-sonnet-4-5";
 
 const SYSTEM_PROMPT = `You are FreshBot, a friendly and knowledgeable AI farming assistant for FreshLanka, a Sri Lankan farm-to-table platform.
 
@@ -99,6 +100,13 @@ function rateLimit(req, res, next) {
 }
 
 async function callClaude(system, messages, maxTokens = 1000) {
+  if (!ANTHROPIC_API_KEY) {
+    const e = new Error(
+      "AI features are not configured. Add ANTHROPIC_API_KEY to Backend/farmer-service/.env and restart the service."
+    );
+    e.status = 503;
+    throw e;
+  }
   const response = await fetch(ANTHROPIC_API_URL, {
     method:  "POST",
     headers: {

@@ -6,9 +6,10 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { BASE_URL } from "../../config";
 
 // ─── CONFIG ───────────────────────────────────────────────────────────────────
-const API_BASE_URL = "http://YOUR_API_URL/api";
+const API_BASE_URL = BASE_URL;
 
 // PayHere Merchant credentials (ඔබේ PayHere merchant account ගෙන් ගන්නවා)
 const PAYHERE_MERCHANT_ID  = "YOUR_PAYHERE_MERCHANT_ID";
@@ -59,7 +60,7 @@ const PAYMENT_METHODS = [
 
 // ─── COMPONENT ────────────────────────────────────────────────────────────────
 export default function PaymentScreen({ navigation, route }) {
-  const { cartItems = [], subtotal = 0, delivery = 150, total = 0 } =
+  const { cartItems = [], subtotal = 0, delivery = 150, total = 0, token: routeToken, buyerId: routeBuyerId } =
     route?.params || {};
 
   const [selectedMethod, setSelectedMethod] = useState("payhere");
@@ -81,33 +82,35 @@ export default function PaymentScreen({ navigation, route }) {
     setProcessing(true);
 
     try {
-      const token  = await AsyncStorage.getItem("userToken");
+      const token  = routeToken  || await AsyncStorage.getItem("userToken");
+      const buyerId = routeBuyerId || await AsyncStorage.getItem("buyerId");
 
-      // 1. Create order in backend
-      const orderRes = await fetch(`${API_BASE_URL}/orders`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          items: cartItems.map(i => ({
-            vegetable_id: i.vegetable_id,
-            farmer_id:    i.farmer_id,
-            quantity:     i.quantity,
-            price:        i.price,
-          })),
-          subtotal,
-          delivery_fee:     delivery,
-          total,
-          payment_method:   selectedMethod,
-          delivery_address: address,
-          mobile,
-        }),
-      });
+      if (!token || !buyerId) {
+        Alert.alert("Sign in required", "Please sign in to place an order.");
+        setProcessing(false);
+        return;
+      }
 
-      const order = await orderRes.json();
-      const orderId = order?.order_id || "DEMO_" + Date.now();
+      // Create one real order per cart item (backend POST /orders accepts single items)
+      let lastOrderId = null;
+      for (const item of cartItems) {
+        const orderRes = await fetch(`${API_BASE_URL}/orders`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            buyer_id:     Number(buyerId),
+            vegetable_id: item.vegetable_id || item.id,
+            quantity:     item.quantity,
+          }),
+        });
+        const order = await orderRes.json();
+        if (order.success && order.data?.id) lastOrderId = order.data.id;
+      }
+
+      const orderId = lastOrderId || "FL" + Date.now();
 
       // 2. Route to correct payment flow
       switch (selectedMethod) {
@@ -118,14 +121,7 @@ export default function PaymentScreen({ navigation, route }) {
       }
 
     } catch (err) {
-      // Demo fallback
-      const demoOrderId = "DEMO_" + Date.now();
-      switch (selectedMethod) {
-        case "payhere": handlePayHere(demoOrderId); break;
-        case "ipay":    handleIPay(demoOrderId);    break;
-        case "card":    handleCardPayment(demoOrderId); break;
-        case "cod":     handleCOD(demoOrderId);     break;
-      }
+      Alert.alert("Error", "Could not place the order. Check your connection and try again.");
     } finally {
       setProcessing(false);
     }

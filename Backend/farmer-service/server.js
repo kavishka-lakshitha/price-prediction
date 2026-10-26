@@ -9,15 +9,11 @@ app.use(cors());
 app.use(express.json());
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
-// DB connection
-const { Pool } = require("pg");
-const pool = new Pool({
-  user: process.env.DB_USER,
-  host: process.env.DB_HOST,
-  database: process.env.DB_NAME,
-  password: process.env.DB_PASSWORD,
-  port: process.env.DB_PORT || 5432,
-});
+// DB connection check (queries use the shared pool in utils/db.js)
+const connectDB = require("./utils/db");
+connectDB().catch((err) =>
+  console.error("❌ PostgreSQL unreachable — check DB_USER/DB_PASSWORD/DB_NAME in .env:", err.message)
+);
 
 // Routers
 app.use("/api/vegetables", require("./routes/vegetableRoutes"));

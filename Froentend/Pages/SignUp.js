@@ -38,6 +38,26 @@ const validate = {
   bizReg:   (v) => v.trim().length >= 3,
 };
 
+// ─── Safe JSON reader ──────────────────────────────────────────────────────
+// Some infrastructure returns text/plain instead of JSON — an offline ngrok
+// tunnel (⚠ "The endpoint ... is offline"), a captive portal, or an HTML error
+// page. Calling response.json() on those throws a cryptic
+// "JSON Parse error: Unexpected character" and hides the real problem.
+async function readJson(response) {
+  const text = await response.text();
+  try {
+    return JSON.parse(text);
+  } catch {
+    const snippet = text.trim().slice(0, 120);
+    const offline = /offline|ERR_NGROK/i.test(text);
+    throw new Error(
+      offline
+        ? "The server tunnel is offline. Restart ngrok (ngrok http 5002) and try again."
+        : `Unexpected server response (HTTP ${response.status}). ${snippet}`
+    );
+  }
+}
+
 // ─── Reusable Components ───────────────────────────────────────────────────
 function Field({ label, placeholder, value, onChangeText, keyboardType,
   secureTextEntry, autoCapitalize, style, error }) {
@@ -221,7 +241,7 @@ function FarmerForm({ navigation }) {
           district, farmName, password,
         }),
       });
-      const data = await response.json();
+      const data = await readJson(response);
       if (data.success) {
         Alert.alert(
           "✅ Account Created!",
@@ -241,7 +261,7 @@ function FarmerForm({ navigation }) {
       }
     } catch (err) {
       console.error("Farmer register error:", err);
-      Alert.alert("Error", "Cannot connect to server. Check your connection.");
+      Alert.alert("Connection Problem", err.message || "Cannot connect to server. Check your connection.");
     } finally {
       setLoading(false);
     }
@@ -381,7 +401,7 @@ function BuyerForm({ navigation }) {
           phone, email, district, volume, payment, password,
         }),
       });
-      const data = await response.json();
+      const data = await readJson(response);
       if (data.success) {
         Alert.alert(
           "✅ Account Created!",
@@ -403,7 +423,7 @@ function BuyerForm({ navigation }) {
       }
     } catch (err) {
       console.error("Buyer register error:", err);
-      Alert.alert("Error", "Cannot connect to server. Check your connection.");
+      Alert.alert("Connection Problem", err.message || "Cannot connect to server. Check your connection.");
     } finally {
       setLoading(false);
     }

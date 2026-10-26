@@ -1,26 +1,13 @@
 import React, { useState, useEffect, useMemo } from "react";
 import {
   View, Text, TouchableOpacity, StatusBar,
-  ActivityIndicator, TextInput, FlatList, Image,
+  ActivityIndicator, TextInput, FlatList, Image, StyleSheet,
 } from "react-native";
-import {
-  useFonts, Poppins_400Regular, Poppins_500Medium,
-  Poppins_600SemiBold, Poppins_700Bold, Poppins_800ExtraBold,
-} from "@expo-google-fonts/poppins";
+import { useAppFonts } from "../../theme/fonts";
 import { Ionicons } from "@expo/vector-icons";
 import { BASE_URL, FARMER_URL } from "../../config";
-
-const THEME = {
-  primary:     "#4a6741",
-  primaryDark: "#2e5c29",
-  primaryBg:   "#e8f5e9",
-  bg:          "#f4f7f1",
-  card:        "#ffffff",
-  border:      "#dce8dc",
-  textDark:    "#1c3d1a",
-  textMid:     "#4a6741",
-  textLight:   "#7a9e76",
-};
+import { colors, spacing, radius, fonts, shadow } from "../../theme";
+import { Screen, STATUS_TOP } from "../../components/ui";
 
 const CATEGORIES = [
   { label: "All"    },
@@ -31,30 +18,29 @@ const CATEGORIES = [
   { label: "Herbs"  },
 ];
 
-function getVegInfo(name = "") {
-  const n = name.toLowerCase();
-  if (n.includes("carrot"))   return { emoji: "🥕", bg: "#fff8e1" };
-  if (n.includes("tomato"))   return { emoji: "🍅", bg: "#ffebee" };
-  if (n.includes("cabbage"))  return { emoji: "🥬", bg: "#f1f8e9" };
-  if (n.includes("potato"))   return { emoji: "🥔", bg: "#efebe9" };
-  if (n.includes("onion"))    return { emoji: "🧅", bg: "#f3e5f5" };
-  if (n.includes("bean"))     return { emoji: "🫘", bg: "#f9fbe7" };
-  if (n.includes("broccoli")) return { emoji: "🥦", bg: "#e8f5e9" };
-  if (n.includes("leek"))     return { emoji: "🌿", bg: "#e8f5e9" };
-  if (n.includes("pepper"))   return { emoji: "🫑", bg: "#e8f5e9" };
-  if (n.includes("pumpkin"))  return { emoji: "🎃", bg: "#fff3e0" };
-  return                             { emoji: "🥗", bg: "#e8f5e9" };
-}
-
-// ✅ Fix 1 — Photos parse (object/array/string හැමොටම handle කරනවා)
+// Parse the real photos JSONB shape into an array.
 function parsePhotos(photos) {
   if (!photos) return [];
   if (Array.isArray(photos)) return photos;
-  if (typeof photos === "object") return Object.values(photos);
   if (typeof photos === "string" && photos !== "null") {
     try { return JSON.parse(photos); } catch { return []; }
   }
   return [];
+}
+
+function VegFallback({ name }) {
+  const n = name.toLowerCase();
+  const map = {
+    carrot:  "🥕", tomato: "🍅", cabbage: "🥬", potato: "🥔",
+    onion:   "🧅", bean: "🫘", broccoli: "🥦", leek: "🌿",
+    pepper:  "🫑", pumpkin: "🎃",
+  };
+  const emoji = Object.keys(map).find(k => n.includes(k));
+  return (
+    <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.green50 }}>
+      <Text style={{ fontSize: 52 }}>{emoji ? map[emoji] : "🥗"}</Text>
+    </View>
+  );
 }
 
 export default function VegetableList({ navigation, route }) {
@@ -62,45 +48,37 @@ export default function VegetableList({ navigation, route }) {
   const buyerId   = route?.params?.id || route?.params?.buyerId;
   const navParams = { token, buyerId, id: buyerId };
 
-  const [vegetables, setVegetables]         = useState([]);
-  const [loading, setLoading]               = useState(true);
-  const [search, setSearch]                 = useState("");
+  const [vegetables, setVegetables] = useState([]);
+  const [loading, setLoading]       = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [search, setSearch]         = useState("");
   const [activeCategory, setActiveCategory] = useState("All");
 
-  const [fontsLoaded] = useFonts({
-    Poppins_400Regular, Poppins_500Medium,
-    Poppins_600SemiBold, Poppins_700Bold, Poppins_800ExtraBold,
-  });
+  const fontsLoaded = useAppFonts();
 
   useEffect(() => { fetchVegetables(); }, []);
 
-  // ✅ Fix 2 — Fetch with debug logs
-  const fetchVegetables = async () => {
+  const fetchVegetables = async (isRefresh = false) => {
+    if (!isRefresh) setLoading(true);
     try {
-      console.log("📡 Fetching:", `${BASE_URL}/listings/vegetables`);
-      console.log("🔑 Token:", token);
-
-      const res  = await fetch(`${BASE_URL}/listings/vegetables`, {
+      const res = await fetch(`${BASE_URL}/listings/vegetables`, {
         headers: { Authorization: `Bearer ${token}`, "ngrok-skip-browser-warning": "true" },
       });
-
-      console.log("📊 Status:", res.status);
       const data = await res.json();
-      console.log("✅ Data received:", data?.data?.length, "items");
-
-      if (data.success) {
-        setVegetables(data.data);
-      } else {
-        console.warn("⚠️ success:false →", data);
-      }
+      if (data.success) setVegetables(data.data);
     } catch (err) {
-      console.error("❌ Fetch error:", err.message);
+      console.error("VegetableList fetch error:", err.message);
     } finally {
-      setLoading(false);
+      if (!isRefresh) setLoading(false);
     }
   };
 
-  // ✅ Fix 3 — Category filter
+  const onRefresh = async () => {
+    setRefreshing(true);
+    await fetchVegetables(true);
+    setRefreshing(false);
+  };
+
   const filtered = useMemo(() => {
     let list = [...vegetables];
     if (search.trim()) {
@@ -120,16 +98,15 @@ export default function VegetableList({ navigation, route }) {
     return list;
   }, [vegetables, search, activeCategory]);
 
-  if (!fontsLoaded) return (
-    <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: THEME.bg }}>
-      <ActivityIndicator size="large" color={THEME.primary} />
-    </View>
-  );
+  if (!fontsLoaded) {
+    return (
+      <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.bg }}>
+        <ActivityIndicator size="large" color={colors.green600} />
+      </View>
+    );
+  }
 
   const renderItem = ({ item: veg, index }) => {
-    const { emoji, bg } = getVegInfo(veg.name);
-
-    // ✅ Fix 4 — Photos parse කරන්න
     const photosArr = parsePhotos(veg.photos);
     const firstPhoto = photosArr[0];
     const photoPath = typeof firstPhoto === "string" ? firstPhoto : firstPhoto?.url;
@@ -140,71 +117,53 @@ export default function VegetableList({ navigation, route }) {
         activeOpacity={0.88}
         onPress={() => navigation.navigate("VegetableDetail", { listing: veg, ...navParams })}
         style={{
-          flex:            1,
-          backgroundColor: THEME.card,
-          borderRadius:    18,
-          overflow:        "hidden",
-          borderWidth:     0.5,
-          borderColor:     THEME.border,
-          marginLeft:      index % 2 === 0 ? 0 : 7,
-          marginRight:     index % 2 === 0 ? 7 : 0,
-          marginBottom:    14,
-          shadowColor:     "#000",
-          shadowOffset:    { width: 0, height: 4 },
-          shadowOpacity:   0.06,
-          shadowRadius:    10,
-          elevation:       3,
+          flex: 1,
+          backgroundColor: colors.surface,
+          borderRadius: radius.lg,
+          overflow: "hidden",
+          borderWidth: StyleSheet.hairlineWidth,
+          borderColor: colors.border,
+          marginLeft: index % 2 === 0 ? 0 : 7,
+          marginRight: index % 2 === 0 ? 7 : 0,
+          marginBottom: 14,
+          ...shadow.soft,
         }}
       >
-        {/* ── Image / Emoji ── */}
-        <View style={{ height: 140, backgroundColor: bg, alignItems: "center", justifyContent: "center" }}>
+        <View style={{ height: 132, overflow: "hidden", backgroundColor: colors.green50 }}>
           {photoUri ? (
-            <Image
-              source={{ uri: photoUri }}
-              style={{ width: "100%", height: "100%" }}
-              resizeMode="cover"
-            />
+            <Image source={{ uri: photoUri }} style={{ width: "100%", height: "100%" }} resizeMode="cover" />
           ) : (
-            <Text style={{ fontSize: 60 }}>{emoji}</Text>
+            <VegFallback name={veg.name} />
           )}
-          {veg.is_organic && (
+          {veg.is_organic ? (
             <View style={{
               position: "absolute", top: 8, left: 8,
-              backgroundColor: "#e8f5e9", borderRadius: 8,
-              paddingHorizontal: 7, paddingVertical: 2,
+              backgroundColor: colors.green100, borderRadius: 8,
+              paddingHorizontal: 8, paddingVertical: 3,
             }}>
-              <Text style={{ fontSize: 9, fontFamily: "Poppins_600SemiBold", color: "#2e7d32" }}>
-                Organic
-              </Text>
+              <Text style={{ fontSize: 9, fontFamily: fonts.semibold, color: colors.green700 }}>Organic</Text>
             </View>
-          )}
+          ) : null}
         </View>
 
-        {/* ── Info ── */}
         <View style={{ padding: 12 }}>
-          <Text numberOfLines={1}
-            style={{ fontSize: 13, fontFamily: "Poppins_700Bold", color: THEME.textDark, marginBottom: 2 }}>
+          <Text numberOfLines={1} style={{ fontFamily: fonts.bold, fontSize: 14, color: colors.textDark, marginBottom: 2 }}>
             {veg.name}
           </Text>
-          <Text numberOfLines={1}
-            style={{ fontSize: 10, fontFamily: "Poppins_400Regular", color: THEME.textLight, marginBottom: 10 }}>
+          <Text numberOfLines={1} style={{ fontFamily: fonts.regular, fontSize: 10, color: colors.textMuted, marginBottom: 8 }}>
             {veg.category || "Vegetable"} · {veg.farmer_district || veg.district || ""}
           </Text>
 
-          {/* ── Price + Order Button ── */}
           <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-
-            {/* ✅ Fix 5 — price_per_kg use කරන්න */}
-            <Text style={{ fontSize: 15, fontFamily: "Poppins_800ExtraBold", color: THEME.primary }}>
+            <Text style={{ fontFamily: fonts.extrabold, fontSize: 15, color: colors.green700 }}>
               Rs.{veg.price_per_kg ?? veg.price ?? "N/A"}
             </Text>
-
             <TouchableOpacity
               activeOpacity={0.8}
               onPress={() => navigation.navigate("PlaceOrder", { listing: veg, ...navParams })}
               style={{
                 width: 32, height: 32, borderRadius: 16,
-                backgroundColor: THEME.primaryDark,
+                backgroundColor: colors.green800,
                 alignItems: "center", justifyContent: "center",
               }}
             >
@@ -217,48 +176,48 @@ export default function VegetableList({ navigation, route }) {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: THEME.bg }}>
-      <StatusBar barStyle="light-content" backgroundColor={THEME.primaryDark} />
+    <Screen>
+      <StatusBar barStyle="light-content" backgroundColor={colors.green800} />
 
-      {/* ── Header ── */}
+      {/* Header */}
       <View style={{
-        backgroundColor: THEME.primaryDark,
-        paddingHorizontal: 16, paddingTop: 52, paddingBottom: 14,
+        backgroundColor: colors.green800,
+        paddingHorizontal: 16,
+        paddingTop: STATUS_TOP,
+        paddingBottom: 14,
       }}>
-        <View style={{
-          flexDirection: "row", alignItems: "center",
-          justifyContent: "space-between", marginBottom: 12,
-        }}>
-          <TouchableOpacity onPress={() => navigation.goBack()}
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
+          <TouchableOpacity
+            onPress={() => navigation.goBack()}
             style={{
               width: 36, height: 36, borderRadius: 10,
-              backgroundColor: "rgba(255,255,255,0.15)",
+              backgroundColor: "rgba(255,255,255,0.16)",
               alignItems: "center", justifyContent: "center",
-            }}>
+            }}
+          >
             <Ionicons name="arrow-back" size={18} color="#fff" />
           </TouchableOpacity>
 
           <View style={{ flex: 1, marginLeft: 12 }}>
-            <Text style={{ fontSize: 18, fontFamily: "Poppins_800ExtraBold", color: "#fff" }}>
-              Vegetables
-            </Text>
-            <Text style={{ fontSize: 11, fontFamily: "Poppins_400Regular", color: "rgba(255,255,255,0.6)" }}>
+            <Text style={{ fontSize: 18, fontFamily: fonts.extrabold, color: "#fff" }}>Vegetables</Text>
+            <Text style={{ fontSize: 11, fontFamily: fonts.regular, color: "rgba(255,255,255,0.6)" }}>
               {loading ? "Loading..." : `${filtered.length} items found`}
             </Text>
           </View>
 
-          <TouchableOpacity onPress={() => navigation.navigate("Notifications", navParams)}
+          <TouchableOpacity
+            onPress={() => navigation.navigate("Notifications", navParams)}
             style={{
               width: 36, height: 36, borderRadius: 10,
-              backgroundColor: "rgba(255,255,255,0.15)",
+              backgroundColor: "rgba(255,255,255,0.16)",
               alignItems: "center", justifyContent: "center",
-            }}>
+            }}
+          >
             <Ionicons name="notifications-outline" size={18} color="#fff" />
             <View style={{
               position: "absolute", top: 7, right: 7,
               width: 7, height: 7, borderRadius: 4,
-              backgroundColor: "#e53935",
-              borderWidth: 1.5, borderColor: THEME.primaryDark,
+              backgroundColor: "#e53935", borderWidth: 1.5, borderColor: colors.green800,
             }} />
           </TouchableOpacity>
         </View>
@@ -266,12 +225,12 @@ export default function VegetableList({ navigation, route }) {
         {/* Search */}
         <View style={{
           flexDirection: "row", alignItems: "center",
-          backgroundColor: "rgba(255,255,255,0.15)",
+          backgroundColor: "rgba(255,255,255,0.16)",
           borderRadius: 12, paddingHorizontal: 12, paddingVertical: 9, gap: 8,
         }}>
           <Ionicons name="search-outline" size={16} color="rgba(255,255,255,0.6)" />
           <TextInput
-            style={{ flex: 1, fontSize: 13, fontFamily: "Poppins_400Regular", color: "#fff" }}
+            style={{ flex: 1, fontSize: 13, fontFamily: fonts.regular, color: "#fff" }}
             placeholder="Search by name, farm, location..."
             placeholderTextColor="rgba(255,255,255,0.45)"
             value={search}
@@ -285,25 +244,29 @@ export default function VegetableList({ navigation, route }) {
         </View>
       </View>
 
-      {/* ── Category Tabs ── */}
+      {/* Category tabs */}
       <FlatList
         data={CATEGORIES}
         horizontal
         showsHorizontalScrollIndicator={false}
         keyExtractor={item => item.label}
         contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 12, gap: 8 }}
+        style={{ flexGrow: 0 }}
         renderItem={({ item: cat }) => {
           const active = activeCategory === cat.label;
           return (
-            <TouchableOpacity onPress={() => setActiveCategory(cat.label)}
+            <TouchableOpacity
+              onPress={() => setActiveCategory(cat.label)}
               style={{
                 paddingHorizontal: 16, paddingVertical: 7, borderRadius: 20,
-                backgroundColor: active ? THEME.primary : THEME.card,
-                borderWidth: 0.5, borderColor: active ? THEME.primary : THEME.border,
-              }}>
+                backgroundColor: active ? colors.green600 : colors.surface,
+                borderWidth: 0.5,
+                borderColor: active ? colors.green600 : colors.border,
+              }}
+            >
               <Text style={{
-                fontSize: 12, fontFamily: "Poppins_600SemiBold",
-                color: active ? "#fff" : THEME.textMid,
+                fontSize: 12, fontFamily: fonts.semibold,
+                color: active ? "#fff" : colors.textMid,
               }}>
                 {cat.label}
               </Text>
@@ -312,33 +275,30 @@ export default function VegetableList({ navigation, route }) {
         }}
       />
 
-      {/* ── Content ── */}
+      {/* Content */}
       {loading ? (
         <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-          <ActivityIndicator size="large" color={THEME.primary} />
-          <Text style={{ fontSize: 13, fontFamily: "Poppins_400Regular", color: THEME.textLight, marginTop: 12 }}>
+          <ActivityIndicator size="large" color={colors.green600} />
+          <Text style={{ fontSize: 13, fontFamily: fonts.regular, color: colors.textMuted, marginTop: 12 }}>
             Loading fresh vegetables...
           </Text>
         </View>
-
       ) : filtered.length === 0 ? (
         <View style={{ flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 40 }}>
           <Text style={{ fontSize: 48 }}>🌱</Text>
-          <Text style={{ fontSize: 16, fontFamily: "Poppins_600SemiBold", color: THEME.textMid, marginTop: 12, textAlign: "center" }}>
+          <Text style={{ fontSize: 16, fontFamily: fonts.semibold, color: colors.textMid, marginTop: 12, textAlign: "center" }}>
             No vegetables found
           </Text>
           <TouchableOpacity
             onPress={() => { setSearch(""); setActiveCategory("All"); }}
             style={{
-              backgroundColor: THEME.primary, borderRadius: 12,
+              backgroundColor: colors.green600, borderRadius: 12,
               paddingHorizontal: 20, paddingVertical: 10, marginTop: 16,
-            }}>
-            <Text style={{ fontSize: 13, fontFamily: "Poppins_600SemiBold", color: "#fff" }}>
-              Clear Filters
-            </Text>
+            }}
+          >
+            <Text style={{ fontSize: 13, fontFamily: fonts.semibold, color: "#fff" }}>Clear Filters</Text>
           </TouchableOpacity>
         </View>
-
       ) : (
         <FlatList
           data={filtered}
@@ -346,11 +306,12 @@ export default function VegetableList({ navigation, route }) {
           renderItem={renderItem}
           numColumns={2}
           contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 40 }}
+          columnWrapperStyle={{ alignItems: "stretch" }}
           showsVerticalScrollIndicator={false}
-          onRefresh={fetchVegetables}
-          refreshing={loading}
+          onRefresh={onRefresh}
+          refreshing={refreshing}
         />
       )}
-    </View>
+    </Screen>
   );
 }

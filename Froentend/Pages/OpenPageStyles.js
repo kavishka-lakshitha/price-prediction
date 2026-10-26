@@ -1,85 +1,134 @@
-import { StyleSheet } from "react-native";
+import { StyleSheet, Platform } from "react-native";
+import { colors, spacing, radius, fonts, shadow } from "../theme";
+
+const TOP = Platform.OS === "ios" ? 56 : 38;
 
 export const openPageStyles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: colors.green900 },
+
   background: {
     flex: 1,
-    justifyContent: "center",
-    paddingHorizontal: 20,
+    justifyContent: "space-between",
   },
-  container: {
-    flex: 1,
+
+  // Darkening layers (Stacked to approximate a top→bottom gradient)
+  scrim: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "rgba(8, 22, 10, 0.38)",
+  },
+
+  // ── Brand ──
+  brandRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
+    paddingHorizontal: spacing.xl,
+    paddingTop: TOP,
+  },
+  brandMark: {
+    width: 34,
+    height: 34,
+    borderRadius: radius.sm,
+    backgroundColor: "rgba(255,255,255,0.18)",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.32)",
+    alignItems: "center",
     justifyContent: "center",
+  },
+  brandName: {
+    fontFamily: fonts.bold,
+    fontSize: 18,
+    color: colors.onDark,
+    letterSpacing: 0.2,
+  },
+  brandAccent: { color: colors.green300 },
+
+  // ── Headline ──
+  content: {
+    flex: 1,
+    justifyContent: "flex-end",
+    paddingHorizontal: spacing.xl,
+    paddingBottom: spacing.lg,
+  },
+  eyebrowPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "flex-start",
+    gap: 6,
+    backgroundColor: "rgba(255,255,255,0.16)",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.28)",
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: radius.pill,
+    marginBottom: spacing.md,
+  },
+  eyebrowText: {
+    fontFamily: fonts.medium,
+    fontSize: 11,
+    color: colors.green100,
+    letterSpacing: 0.3,
   },
   title: {
-    color: "#000000", // main title
-    fontSize: 28,
-    fontWeight: "bold",
-    textAlign: "left",
-    marginTop: -350,
-    marginBottom: 5,
+    fontFamily: fonts.extrabold,
+    fontSize: 34,
+    lineHeight: 40,
+    color: colors.onDark,
+    letterSpacing: -0.6,
   },
-  greenText: {
-    color: "#22c55e", // Tailwind green-500
-  },
+  greenText: { color: colors.green300 },
   subtitle: {
-    color: "#111827", // soft black / dark gray
-    fontSize: 18,
-    marginTop: 8,
-    textAlign: "left",
+    fontFamily: fonts.regular,
+    fontSize: 15,
+    lineHeight: 23,
+    color: "rgba(255,255,255,0.85)",
+    marginTop: spacing.sm,
+    maxWidth: 330,
   },
 
-  // Get Started Button
-  getStartedButton: {
-    width: 350,
-    height: 65,
-    borderRadius: 40,
-    backgroundColor: "#22c55e", // green button
-    justifyContent: "center",
+  // ── Action sheet ──
+  sheet: {
+    paddingHorizontal: spacing.xl,
+    paddingTop: spacing.xl,
+    paddingBottom: Platform.OS === "ios" ? 42 : spacing.xl,
+    backgroundColor: "rgba(12, 34, 16, 0.94)",
+    borderTopLeftRadius: radius.xxl,
+    borderTopRightRadius: radius.xxl,
+    borderTopWidth: 1,
+    borderColor: "rgba(255,255,255,0.08)",
+  },
+  primaryBtn: {
+    flexDirection: "row",
     alignItems: "center",
-    position: "absolute",
-    bottom: 160,
-
-    // Professional button shadow
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.35,
-    shadowRadius: 6,
-    elevation: 8, // for Android shadow
-
-    // Optional: subtle scale on press (works in TouchableOpacity)
-    transform: [{ scale: 1 }],
+    justifyContent: "center",
+    gap: 8,
+    backgroundColor: colors.green500,
+    borderRadius: radius.lg,
+    paddingVertical: 17,
+    ...shadow.hero,
   },
-
-  getStartedText: {
-    color: "#ffffff",
-    fontSize: 20,
-    fontWeight: "bold",
+  primaryBtnText: {
+    fontFamily: fonts.bold,
+    fontSize: 16,
+    color: colors.green900,
+    letterSpacing: 0.2,
+  },
+  secondaryBtn: {
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 15,
+    marginTop: spacing.xs,
+  },
+  secondaryBtnText: {
+    fontFamily: fonts.semibold,
+    fontSize: 14,
+    color: colors.green100,
+  },
+  legal: {
+    fontFamily: fonts.regular,
+    fontSize: 10.5,
+    color: "rgba(255,255,255,0.55)",
     textAlign: "center",
-    letterSpacing: 1,
+    marginTop: spacing.sm,
   },
-
-    button: {
-    width: 350,                  // button width
-    height: 65,                  // button height
-    borderRadius: 40,            // rounded corners
-    backgroundColor: "#22c55e",  // green color
-    justifyContent: "center",    // vertical center
-    alignItems: "center",        // horizontal center
-    shadowColor: "#000",         // shadow for iOS
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.35,
-    shadowRadius: 6,
-    elevation: 8,   
-    bottom:-350,             // shadow for Android
-  },
-
-  buttonText: {
-    color: "#ffffff",            // white text
-    fontSize: 20,                // text size
-    fontWeight: "bold",          // bold text
-    textAlign: "center",         // center text
-    letterSpacing: 1,            // space between letters
-  },
-
-
 });

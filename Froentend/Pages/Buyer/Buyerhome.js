@@ -12,6 +12,8 @@ import {
 } from "@expo-google-fonts/poppins";
 import { MaterialCommunityIcons, MaterialIcons, Ionicons } from "@expo/vector-icons";
 import { BASE_URL, FARMER_URL } from "../../config";
+import { AppImage } from "../../components/ui";
+import { remote } from "../../constants/images";
 
 const THEME = {
   primary:"#4a6741", primaryDark:"#2e5c29", primaryBg:"#e8f5e9",
@@ -253,6 +255,24 @@ export default function BuyerHome({navigation,route}) {
                 <Ionicons name="close-circle" size={18} color={THEME.textLight}/>
               </TouchableOpacity>
             )}
+          </View>
+        </View>
+
+        {/* Hero banner */}
+        <View style={{ paddingHorizontal: 20, marginBottom: 16 }}>
+          <View style={{ height: 140, borderRadius: 18, overflow: "hidden" }}>
+            <AppImage source={remote.harvest} radius={0} style={{ height: 140 }} />
+            <View style={{
+              position: "absolute", left: 0, right: 0, bottom: 0,
+              padding: 14, backgroundColor: "rgba(10,26,12,0.5)",
+            }}>
+              <Text style={{ fontFamily: "Poppins_700Bold", fontSize: 15, color: "#fff" }}>
+                Farm-fresh, every day
+              </Text>
+              <Text style={{ fontFamily: "Poppins_400Regular", fontSize: 11, color: "rgba(255,255,255,0.85)", marginTop: 2 }}>
+                Support local farmers • Delivered to your door
+              </Text>
+            </View>
           </View>
         </View>
 

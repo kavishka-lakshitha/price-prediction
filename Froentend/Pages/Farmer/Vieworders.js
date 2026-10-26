@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import {
   View,
   Text,
@@ -11,9 +11,11 @@ import {
   LayoutAnimation,
   Platform,
   UIManager,
+  RefreshControl,
 } from "react-native";
 import { OS } from "./Viewordersstyles";
 import { MaterialIcons, MaterialCommunityIcons, Ionicons } from "@expo/vector-icons";
+import { FARMER_URL } from "../../config";
 import {
   useFonts,
   Poppins_400Regular,
@@ -27,46 +29,6 @@ if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental
   UIManager.setLayoutAnimationEnabledExperimental(true);
 }
 
-// ── Mock Data ──────────────────────────────────────────────────────────────────
-const MOCK_ORDERS = [
-  {
-    id: "ORD-1041",
-    date: "2025-03-12",
-    product: { name: "Tomato", photo: "https://upload.wikimedia.org/wikipedia/commons/8/89/Tomato_je.jpg" },
-    quantity: 20,
-    pricePerKg: 220,
-    status: "Pending",
-    buyer: { name: "Kamal Perera", phone: "077 123 4567", district: "Colombo" },
-  },
-  {
-    id: "ORD-1038",
-    date: "2025-03-10",
-    product: { name: "Carrot", photo: "https://upload.wikimedia.org/wikipedia/commons/a/a2/Vegetable-Carrot-Bundle-wShadow.jpg" },
-    quantity: 50,
-    pricePerKg: 180,
-    status: "Confirmed",
-    buyer: { name: "Nimal Silva", phone: "071 987 6543", district: "Kandy" },
-  },
-  {
-    id: "ORD-1031",
-    date: "2025-03-07",
-    product: { name: "Cabbage", photo: "https://upload.wikimedia.org/wikipedia/commons/6/6e/Cabbage_and_cross_section_on_white.jpg" },
-    quantity: 30,
-    pricePerKg: 120,
-    status: "Delivered",
-    buyer: { name: "Saman Fernando", phone: "076 555 8899", district: "Galle" },
-  },
-  {
-    id: "ORD-1027",
-    date: "2025-03-04",
-    product: { name: "Beans", photo: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/Phaseolus_vulgaris_6.jpg/1200px-Phaseolus_vulgaris_6.jpg" },
-    quantity: 15,
-    pricePerKg: 300,
-    status: "Cancelled",
-    buyer: { name: "Dilani Wickrama", phone: "070 222 3344", district: "Kurunegala" },
-  },
-];
-
 // ── Status config ──────────────────────────────────────────────────────────────
 const STATUS_CONFIG = {
   Pending:   { color: "#92400e", bg: "#fef3c7", border: "#fcd34d", icon: "schedule",       dot: "#f59e0b" },
@@ -78,9 +40,12 @@ const STATUS_CONFIG = {
 // ── Order Card ─────────────────────────────────────────────────────────────────
 function OrderCard({ order, onConfirm, onCancel }) {
   const [expanded, setExpanded] = useState(false);
-  const sc = STATUS_CONFIG[order.status];
+  const sc = STATUS_CONFIG[order.status] || STATUS_CONFIG.Pending;
   const total = order.quantity * order.pricePerKg;
   const isPending = order.status === "Pending";
+  const photoUri = order.product?.photo
+    ? (String(order.product.photo).startsWith("http") ? order.product.photo : `${FARMER_URL}${order.product.photo}`)
+    : null;
 
   const toggle = () => {
     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
@@ -97,7 +62,13 @@ function OrderCard({ order, onConfirm, onCancel }) {
         onPress={toggle}
       >
         {/* Product photo */}
-        <Image source={{ uri: order.product.photo }} style={OS.headerPhoto} resizeMode="cover" />
+        {photoUri ? (
+          <Image source={{ uri: photoUri }} style={OS.headerPhoto} resizeMode="cover" />
+        ) : (
+          <View style={[OS.headerPhoto, { backgroundColor: "#e8f0e6", alignItems: "center", justifyContent: "center" }]}>
+            <MaterialCommunityIcons name="food-apple-outline" size={22} color="#7a9e76" />
+          </View>
+        )}
 
         {/* Main info */}
         <View style={OS.headerInfo}>
@@ -222,7 +193,10 @@ function SummaryTabs({ orders }) {
 }
 
 // ── Main Screen ────────────────────────────────────────────────────────────────
-export default function ViewOrders({ navigation }) {
+export default function ViewOrders({ navigation, route }) {
+  const { farmerId: farmerIdParam, id, token } = route?.params || {};
+  const farmerId = farmerIdParam || id;
+
   const [fontsLoaded] = useFonts({
     Poppins_400Regular,
     Poppins_600SemiBold,
@@ -230,24 +204,88 @@ export default function ViewOrders({ navigation }) {
     Poppins_800ExtraBold,
   });
 
-  const [orders, setOrders] = useState(MOCK_ORDERS);
+  const [orders, setOrders]         = useState([]);
+  const [loading, setLoading]       = useState(true);
+  const [error, setError]           = useState(null);
+  const [refreshing, setRefreshing] = useState(false);
 
-  const handleConfirm = (id) => {
-    Alert.alert("Confirm Order", "Mark this order as confirmed?", [
-      { text: "Cancel", style: "cancel" },
-      { text: "Confirm", onPress: () =>
-          setOrders(prev => prev.map(o => o.id === id ? { ...o, status: "Confirmed" } : o))
+  const headers = {
+    "Content-Type": "application/json",
+    "ngrok-skip-browser-warning": "true",
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  };
+
+  const mapOrder = (o) => ({
+    id: `#${o.id}`,
+    rawId: o.id,
+    date: o.date ? new Date(o.date).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) : "",
+    product: { name: o.product?.name || "Vegetable", photo: o.product?.photo || null },
+    quantity: Number(o.quantity) || 0,
+    pricePerKg: Number(o.pricePerKg) || 0,
+    status: o.status,
+    buyer: {
+      name: o.buyer?.name || "Buyer",
+      phone: o.buyer?.phone || "—",
+      district: o.buyer?.district || "—",
+    },
+  });
+
+  const load = useCallback(async (isRefresh = false) => {
+    if (!farmerId) { setLoading(false); setError("Missing farmer session. Please sign in again."); return; }
+    if (!isRefresh) setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch(`${FARMER_URL}/orders/farmer/${farmerId}?limit=100`, { headers });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setOrders((data.data || []).map(mapOrder));
+      } else {
+        setError(data.error || "Could not load orders.");
+      }
+    } catch {
+      setError("Could not reach the server. Check your connection.");
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  }, [farmerId, token]);
+
+  useEffect(() => { load(); }, [load]);
+
+  const updateStatus = (rawId, status, title, message) => {
+    Alert.alert(title, message, [
+      { text: "No", style: "cancel" },
+      {
+        text: "Yes",
+        onPress: async () => {
+          try {
+            const res = await fetch(`${FARMER_URL}/orders/${rawId}/status`, {
+              method: "PATCH",
+              headers,
+              body: JSON.stringify({ status, farmerId }),
+            });
+            const data = await res.json();
+            if (res.ok && data.success) {
+              setOrders(prev => prev.map(o => o.rawId === rawId ? { ...o, status } : o));
+            } else {
+              Alert.alert("Error", data.error || "Could not update the order.");
+            }
+          } catch {
+            Alert.alert("Error", "Could not reach the server. Check your connection.");
+          }
+        },
       },
     ]);
   };
 
+  const handleConfirm = (id) => {
+    const rawId = orders.find(o => o.id === id)?.rawId;
+    if (rawId != null) updateStatus(rawId, "Confirmed", "Confirm Order", "Mark this order as confirmed?");
+  };
+
   const handleCancel = (id) => {
-    Alert.alert("Cancel Order", "Are you sure you want to cancel?", [
-      { text: "No", style: "cancel" },
-      { text: "Yes, Cancel", style: "destructive", onPress: () =>
-          setOrders(prev => prev.map(o => o.id === id ? { ...o, status: "Cancelled" } : o))
-      },
-    ]);
+    const rawId = orders.find(o => o.id === id)?.rawId;
+    if (rawId != null) updateStatus(rawId, "Cancelled", "Cancel Order", "Are you sure you want to cancel?");
   };
 
   if (!fontsLoaded) {
@@ -268,7 +306,9 @@ export default function ViewOrders({ navigation }) {
           <Text style={OS.backText}>Back</Text>
         </TouchableOpacity>
         <Text style={OS.headerTitle}>My Orders 📦</Text>
-        <Text style={OS.headerSub}>{orders.length} total orders received</Text>
+        <Text style={OS.headerSub}>
+          {loading ? "Loading orders..." : `${orders.length} total orders received`}
+        </Text>
       </View>
 
       <SummaryTabs orders={orders} />
@@ -277,15 +317,44 @@ export default function ViewOrders({ navigation }) {
         style={OS.scroll}
         contentContainerStyle={OS.scrollContent}
         showsVerticalScrollIndicator={false}
-      >
-        {orders.map(order => (
-          <OrderCard
-            key={order.id}
-            order={order}
-            onConfirm={handleConfirm}
-            onCancel={handleCancel}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={() => { setRefreshing(true); load(true); }}
+            tintColor="#2d7a4f"
           />
-        ))}
+        }
+      >
+        {loading ? (
+          <View style={{ alignItems: "center", marginTop: 50 }}>
+            <ActivityIndicator size="large" color="#2d7a4f" />
+          </View>
+        ) : error ? (
+          <View style={{ alignItems: "center", marginTop: 50, gap: 10, paddingHorizontal: 30 }}>
+            <MaterialIcons name="cloud-off" size={36} color="#7a9e76" />
+            <Text style={{ color: "#7a9e76", textAlign: "center" }}>{error}</Text>
+            <TouchableOpacity onPress={() => load()}>
+              <Text style={{ color: "#2d7a4f", fontWeight: "700" }}>Retry</Text>
+            </TouchableOpacity>
+          </View>
+        ) : orders.length === 0 ? (
+          <View style={{ alignItems: "center", marginTop: 50, gap: 10, paddingHorizontal: 30 }}>
+            <MaterialCommunityIcons name="clipboard-text-outline" size={40} color="#7a9e76" />
+            <Text style={{ color: "#7a9e76", textAlign: "center" }}>No orders yet</Text>
+            <Text style={{ color: "#a0b8a0", textAlign: "center", fontSize: 12 }}>
+              Orders from buyers will appear here once they purchase your listings.
+            </Text>
+          </View>
+        ) : (
+          orders.map(order => (
+            <OrderCard
+              key={order.rawId}
+              order={order}
+              onConfirm={handleConfirm}
+              onCancel={handleCancel}
+            />
+          ))
+        )}
       </ScrollView>
     </View>
   );

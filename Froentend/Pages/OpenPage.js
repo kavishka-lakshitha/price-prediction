@@ -1,42 +1,83 @@
 import React from "react";
-import { View, Text, ImageBackground, TouchableOpacity } from "react-native";
+import {
+  View,
+  Text,
+  ImageBackground,
+  TouchableOpacity,
+  StatusBar,
+  Dimensions,
+} from "react-native";
 import { useNavigation } from "@react-navigation/native";
-import { openPageStyles as styles } from "./OpenPageStyles"; // import separated styles
+import { Ionicons } from "@expo/vector-icons";
+import { openPageStyles as styles } from "./OpenPageStyles";
+import { local } from "../constants/images";
+import { colors, spacing } from "../theme";
+
+const { width } = Dimensions.get("window");
 
 export default function OpenPage() {
   const navigation = useNavigation();
 
   return (
-    <ImageBackground
-      source={require("../assets/Images/OpenpageImage.png")}
-      style={styles.background}
-      resizeMode="cover"
-    >
-      <View style={styles.container}>
-        <Text style={styles.title}>
-          <Text style={styles.greenText}>Empowering</Text> Farmers,{" "}
-          Connecting <Text style={styles.greenText}>Buyers</Text>
-        </Text>
+    <View style={styles.root}>
+      <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
 
-        <Text style={styles.subtitle}>
-          Connect Surplus to Valuable Markets Everywhere
-        </Text>
+      <ImageBackground source={local.onboarding} style={styles.background} resizeMode="cover">
+        {/* Dark scrim so text is always readable over the photo */}
+        <View style={styles.scrim} />
 
-        <TouchableOpacity
-          style={styles.button}
-          onPress={() => navigation.navigate("SignUp")}
-        >
-          <Text style={styles.buttonText}>Get Started</Text>
-        </TouchableOpacity>
+        {/* Brand mark */}
+        <View style={styles.brandRow}>
+          <View style={styles.brandMark}>
+            <Ionicons name="leaf" size={18} color={colors.onDark} />
+          </View>
+          <Text style={styles.brandName}>
+            Fresh<Text style={styles.brandAccent}>Lanka</Text>
+          </Text>
+        </View>
 
-        <TouchableOpacity
-          style={[styles.button, { backgroundColor: '#666', marginTop: 20 }]}
-          onPress={() => navigation.navigate("FarmerHome")}
-        >
-          <Text style={styles.buttonText}>Sign In</Text>
-        </TouchableOpacity>
-        
-      </View>
-    </ImageBackground>
+        {/* Headline block */}
+        <View style={styles.content}>
+          <View style={styles.eyebrowPill}>
+            <Ionicons name="sparkles-outline" size={12} color={colors.green200} />
+            <Text style={styles.eyebrowText}>Farm to table, island-wide</Text>
+          </View>
+
+          <Text style={styles.title}>
+            Empowering{" "}
+            <Text style={styles.greenText}>Farmers</Text>,{"\n"}
+            Connecting{" "}
+            <Text style={styles.greenText}>Buyers</Text>
+          </Text>
+
+          <Text style={styles.subtitle}>
+            Turn surplus harvests into real income and deliver fresh produce
+            straight to the people who need it.
+          </Text>
+        </View>
+
+        {/* Action sheet */}
+        <View style={styles.sheet}>
+          <TouchableOpacity
+            style={styles.primaryBtn}
+            activeOpacity={0.9}
+            onPress={() => navigation.navigate("SignUp")}
+          >
+            <Text style={styles.primaryBtnText}>Get Started</Text>
+            <Ionicons name="arrow-forward" size={19} color={colors.green800} />
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.secondaryBtn}
+            activeOpacity={0.8}
+            onPress={() => navigation.navigate("SignInFarmer")}
+          >
+            <Text style={styles.secondaryBtnText}>I already have an account</Text>
+          </TouchableOpacity>
+
+          <Text style={styles.legal}>By continuing you agree to our Terms & Privacy Policy</Text>
+        </View>
+      </ImageBackground>
+    </View>
   );
 }

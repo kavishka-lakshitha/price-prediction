@@ -14,6 +14,9 @@ app.use('/saved-farms', require('./routes/savedFarmsRoutes'));
 app.use('/match', require('./routes/matchRoutes'));
 app.use('/orders', require('./routes/orderRoutes'));
 app.get('/buyers/:buyerId/stats', require('./controllers/orderController').getBuyerStats);
+app.use('/buyers', require('./routes/buyer'));
+app.use('/notifications', require('./routes/notificationsRoutes'));
+app.use('/payments', require('./routes/paymentRoutes'));
 app.use('/messages', require('./routes/messagesRoutes'));
 
 // Static files

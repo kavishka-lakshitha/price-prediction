@@ -1,6 +1,6 @@
-// FarmerHome.js
+// FarmerHome.js — professional farmer dashboard
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
 import {
   View,
   Text,
@@ -8,30 +8,27 @@ import {
   TouchableOpacity,
   StatusBar,
   ActivityIndicator,
+  RefreshControl,
+  StyleSheet,
+  Dimensions,
 } from "react-native";
-import { S } from "./FarmerHomeStyles";
+
 import { FARMER_URL } from "../config";
 import { useLanguage } from "../i18n/LanguageContext";
+import { useAppFonts } from "../theme/fonts";
+import { colors, spacing, radius, fonts, shadow } from "../theme";
+import { AppImage, SectionHeader } from "../components/ui";
+import { remote } from "../constants/images";
 
-// ── Fonts ──────────────────────────────────────────────────────────────────────
-import {
-  useFonts,
-  Poppins_400Regular,
-  Poppins_500Medium,
-  Poppins_600SemiBold,
-  Poppins_700Bold,
-  Poppins_800ExtraBold,
-} from "@expo-google-fonts/poppins";
-
-// ── Icons ──────────────────────────────────────────────────────────────────────
+// ── Icons ─────────────────────────────────────────────────────────────────────
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { MaterialIcons }          from "@expo/vector-icons";
 import { Ionicons }               from "@expo/vector-icons";
 
-// ── Freshness Alert Widget ──────────────────────────────────────────────────────
-// General shelf-life guideline (days from harvest before quality noticeably drops)
-// for common Sri Lankan vegetables. These are typical ranges, not lab-measured —
-// used only to nudge farmers to sell aging stock sooner, not a precise science.
+const { height } = Dimensions.get("window");
+const HERO_H = Math.min(Math.max(height * 0.3, 220), 300);
+
+// ── Freshness Alert Widget ─────────────────────────────────────────────────────
 const SHELF_LIFE_DAYS = {
   Cabbage: 10, Carrot: 14, Onion: 30, Potato: 21,
   Tomato: 6, Beans: 5, Leeks: 7, Beetroot: 14,
@@ -59,63 +56,34 @@ function computeFreshnessAlerts(listings) {
     .sort((a, b) => (b.age / b.shelfLife) - (a.age / a.shelfLife));
 }
 
-// ── Static Quick Cards ─────────────────────────────────────────────────────────
+// ── Quick Actions ──────────────────────────────────────────────────────────────
 const QUICK_CARDS = [
-  { key: "addVegetable", label: "Add Vegetable",  icon: "sprout",          lib: "mci", iconColor: "#2e7d32", iconBg: "#e8f5e9", addPlus: true  },
-  { key: "priceForecast", label: "Price Forecast", icon: "basket-outline",  lib: "mci", iconColor: "#e65100", iconBg: "#fff3e0", addPlus: false },
-  { key: "viewOrders", label: "View Orders",    icon: "receipt-outline", lib: "ion", iconColor: "#1565c0", iconBg: "#e3f2fd", addPlus: false },
-  { key: "aiAssistant", label: "AI Assistant",   icon: "chatbubbles-outline", lib: "ion", iconColor: "#2e7d32", iconBg: "#e8f5e9", addPlus: false },
-  { key: "sellDecisions", label: "Sell or Wait?", icon: "flash-outline", lib: "ion", iconColor: "#c0392b", iconBg: "#fdecea", addPlus: false },
-  { key: "farmerMessages", label: "Messages", icon: "chatbubble-ellipses-outline", lib: "ion", iconColor: "#1565c0", iconBg: "#e3f2fd", addPlus: false },
+  { key: "addVegetable",  lib: "mci", icon: "sprout",                 tint: "#E8F5E9", color: "#2E7D32" },
+  { key: "priceForecast", lib: "mci", icon: "chart-line",             tint: "#FFF3E0", color: "#E65100" },
+  { key: "viewOrders",    lib: "mci", icon: "clipboard-text-outline", tint: "#E3F2FD", color: "#1565C0" },
+  { key: "aiAssistant",   lib: "mci", icon: "robot-outline",          tint: "#E0F2F1", color: "#00695C" },
+  { key: "sellDecisions", lib: "mci", icon: "scale-balance",          tint: "#FDECEA", color: "#C0392B" },
+  { key: "messages",      lib: "mci", icon: "message-text-outline",   tint: "#F3E5F5", color: "#6A1B9A" },
 ];
 
-// ── Icon Resolver ──────────────────────────────────────────────────────────────
 function Icon({ lib, name, size, color }) {
   if (lib === "mci") return <MaterialCommunityIcons name={name} size={size} color={color} />;
-  if (lib === "mi")  return <MaterialIcons          name={name} size={size} color={color} />;
-  return                    <Ionicons               name={name} size={size} color={color} />;
+  if (lib === "mi")  return <MaterialIcons name={name} size={size} color={color} />;
+  return <Ionicons name={name} size={size} color={color} />;
 }
 
-// ── Status Badge ───────────────────────────────────────────────────────────────
+const STATUS_META = {
+  Pending:   { bg: colors.amberBg,  color: colors.amberText, label: "Pending"   },
+  Confirmed: { bg: colors.green100, color: colors.green700,  label: "Confirmed" },
+  Delivered: { bg: colors.infoBg,   color: colors.info,      label: "Delivered" },
+  Cancelled: { bg: colors.dangerBg, color: colors.danger,    label: "Cancelled" },
+};
+
 function StatusBadge({ status }) {
-  const cfg = {
-    pending:   { bg: "#fff8e1", color: "#f59e0b", label: "Pending"   },
-    completed: { bg: "#e8f5ee", color: "#1a7a3c", label: "Completed" },
-  }[status] || { bg: "#f0f0f0", color: "#666", label: status };
+  const cfg = STATUS_META[status] || { bg: "#EEF2EC", color: colors.textSub, label: status };
   return (
-    <View style={{ backgroundColor: cfg.bg, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 20 }}>
-      <Text style={{ fontSize: 11, fontFamily: "Poppins_600SemiBold", color: cfg.color }}>
-        {cfg.label}
-      </Text>
-    </View>
-  );
-}
-
-// ── Section Header ─────────────────────────────────────────────────────────────
-function SectionHeader({ iconLib, iconName, title, onSeeAll }) {
-  return (
-    <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-        <View style={{
-          width: 38, height: 38, borderRadius: 11,
-          backgroundColor: "#e0ede0", alignItems: "center", justifyContent: "center",
-        }}>
-          <Icon lib={iconLib} name={iconName} size={20} color="#2e6b28" />
-        </View>
-        <Text style={{ fontSize: 15, fontFamily: "Poppins_700Bold", color: "#1c3d1a" }}>
-          {title}
-        </Text>
-      </View>
-      <TouchableOpacity
-        onPress={onSeeAll}
-        style={{
-          flexDirection: "row", alignItems: "center", gap: 2,
-          backgroundColor: "#e0ede0", paddingHorizontal: 12, paddingVertical: 6, borderRadius: 20,
-        }}
-      >
-        <Text style={{ fontSize: 12, fontFamily: "Poppins_600SemiBold", color: "#2e6b28" }}>See All</Text>
-        <MaterialIcons name="chevron-right" size={14} color="#2e6b28" />
-      </TouchableOpacity>
+    <View style={[s.badge, { backgroundColor: cfg.bg }]}>
+      <Text style={[s.badgeText, { color: cfg.color }]}>{cfg.label}</Text>
     </View>
   );
 }
@@ -128,418 +96,398 @@ export default function FarmerHome({ navigation, route }) {
   const farmName  = route?.params?.farmName  || "My Farm";
   const district  = route?.params?.district  || "";
   const token     = route?.params?.token;
+  const farmerId  = route?.params?.id;
 
-  // ── API-driven state ──────────────────────────────────────────────────────
   const [pricePredictions, setPricePredictions] = useState([]);
   const [recentOrders,     setRecentOrders]     = useState([]);
   const [stats,            setStats]            = useState({ totalSales: 0, revenue: 0, active: 0 });
   const [loading,          setLoading]          = useState(true);
-  const [priceAlerts,      setPriceAlerts]      = useState([]); // Price Monitoring Agent
+  const [refreshing,       setRefreshing]       = useState(false);
+  const [priceAlerts,      setPriceAlerts]      = useState([]);
   const [weather,          setWeather]          = useState(null);
-  const [myListings,       setMyListings]       = useState([]); // used to compute Freshness Alerts
+  const [myListings,       setMyListings]       = useState([]);
+
   const { t, language, toggleLanguage } = useLanguage();
+  const fontsLoaded = useAppFonts();
+
   const freshnessAlerts = useMemo(() => computeFreshnessAlerts(myListings), [myListings]);
 
-  const [fontsLoaded] = useFonts({
-    Poppins_400Regular,
-    Poppins_500Medium,
-    Poppins_600SemiBold,
-    Poppins_700Bold,
-    Poppins_800ExtraBold,
-  });
+  const load = useCallback(async (isRefresh = false) => {
+    if (!isRefresh) setLoading(true);
+    try {
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+        "ngrok-skip-browser-warning": "true",
+      };
 
-  // ── Fetch data on mount ───────────────────────────────────────────────────
-  useEffect(() => {
-    async function fetchDashboardData() {
-      try {
-        const farmerId = route?.params?.id;
-        const token    = route?.params?.token;
+      const [predRes, ordersRes, statsRes, alertsRes, weatherRes, listingsRes] = await Promise.allSettled([
+        fetch(`${FARMER_URL}/api/predictions/all?district=${encodeURIComponent(district)}`, { headers }),
+        fetch(`${FARMER_URL}/orders/farmer/${farmerId}?limit=3`, { headers }),
+        fetch(`${FARMER_URL}/farmers/${farmerId}/stats`, { headers }),
+        fetch(`${FARMER_URL}/api/watchlist/alerts?farmerId=${farmerId}`, { headers }),
+        fetch(`${FARMER_URL}/api/weather?district=${encodeURIComponent(district)}`, { headers }),
+        fetch(`${FARMER_URL}/api/vegetables?farmer_id=${farmerId}`, { headers }),
+      ]);
 
-        const headers = { Authorization: `Bearer ${token}`, "Content-Type": "application/json", "ngrok-skip-browser-warning": "true" };
-
-        // NOTE: /orders/farmer and /farmers/:id/stats aren't implemented on the
-        // backend yet — that's part of the next feature pass. Using allSettled
-        // so the real price-predictions call still works even while those 404.
-        const [predRes, ordersRes, statsRes, alertsRes, weatherRes, listingsRes] = await Promise.allSettled([
-          fetch(`${FARMER_URL}/api/predictions/all?district=${encodeURIComponent(district)}`, { headers }),
-          fetch(`${FARMER_URL}/orders/farmer/${farmerId}?limit=3`, { headers }),
-          fetch(`${FARMER_URL}/farmers/${farmerId}/stats`, { headers }),
-          fetch(`${FARMER_URL}/api/watchlist/alerts?farmerId=${farmerId}`, { headers }),
-          fetch(`${FARMER_URL}/api/weather?district=${encodeURIComponent(district)}`, { headers }),
-          fetch(`${FARMER_URL}/api/vegetables?farmer_id=${farmerId}`, { headers }),
-        ]);
-
-        if (listingsRes.status === "fulfilled" && listingsRes.value.ok) {
-          const listingsData = await listingsRes.value.json();
-          if (listingsData.success) setMyListings(listingsData.data);
-        }
-
-        if (weatherRes.status === "fulfilled" && weatherRes.value.ok) {
-          const weatherData = await weatherRes.value.json();
-          if (weatherData.success) setWeather(weatherData.data);
-        }
-
-        if (alertsRes.status === "fulfilled" && alertsRes.value.ok) {
-          const alertsData = await alertsRes.value.json();
-          if (alertsData.success) setPriceAlerts(alertsData.data);
-        }
-
-        if (predRes.status === "fulfilled" && predRes.value.ok) {
-          const predData = await predRes.value.json();
-          if (predData.success) setPricePredictions(predData.data);
-        }
-        if (ordersRes.status === "fulfilled" && ordersRes.value.ok) {
-          const ordersData = await ordersRes.value.json();
-          if (ordersData.success) setRecentOrders(ordersData.data);
-        }
-        if (statsRes.status === "fulfilled" && statsRes.value.ok) {
-          const statsData = await statsRes.value.json();
-          if (statsData.success) setStats(statsData.data);
-        }
-
-      } catch (err) {
-        console.error("Dashboard fetch error:", err.message);
-        // Keep empty state — user sees zeros instead of crashing
-      } finally {
-        setLoading(false);
+      if (listingsRes.status === "fulfilled" && listingsRes.value.ok) {
+        const d = await listingsRes.value.json();
+        if (d.success) setMyListings(d.data);
       }
+      if (weatherRes.status === "fulfilled" && weatherRes.value.ok) {
+        const d = await weatherRes.value.json();
+        if (d.success) setWeather(d.data);
+      }
+      if (alertsRes.status === "fulfilled" && alertsRes.value.ok) {
+        const d = await alertsRes.value.json();
+        if (d.success) setPriceAlerts(d.data);
+      }
+      if (predRes.status === "fulfilled" && predRes.value.ok) {
+        const d = await predRes.value.json();
+        if (d.success) {
+          setPricePredictions((d.data || []).map(p => ({
+            name: p.vegetable,
+            market: `${p.district} market`,
+            current: Math.round(Number(p.currentPrice) || 0),
+            predicted: Math.round(Number(p.predictedPrice) || 0),
+            trend: p.trend,
+          })));
+        }
+      }
+      if (ordersRes.status === "fulfilled" && ordersRes.value.ok) {
+        const d = await ordersRes.value.json();
+        if (d.success) {
+          setRecentOrders((d.data || []).map(o => ({
+            id: `#${o.id}`,
+            date: o.date ? new Date(o.date).toLocaleDateString("en-GB", { day: "2-digit", month: "short" }) : "",
+            status: o.status,
+            item: o.product?.name || "Vegetable",
+            amount: `Rs. ${Number(o.totalPrice || 0).toLocaleString()}`,
+            buyer: o.buyer?.name || "Buyer",
+          })));
+        }
+      }
+      if (statsRes.status === "fulfilled" && statsRes.value.ok) {
+        const d = await statsRes.value.json();
+        if (d.success) setStats(d.data);
+      }
+    } catch (err) {
+      console.error("Dashboard fetch error:", err.message);
+    } finally {
+      if (!isRefresh) setLoading(false);
     }
-    fetchDashboardData();
-  }, []);
+  }, [district, farmerId, token]);
+
+  useEffect(() => { load(); }, [load]);
+
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    await load(true);
+    setRefreshing(false);
+  }, [load]);
+
+  const goAIChat = (extra = {}) =>
+    navigation?.navigate("FarmerAIChat", { token, farmerName: firstName, farmerId, district, ...extra });
+
+  const onQuickAction = (key) => {
+    if (key === "addVegetable")  navigation?.navigate("AddVegetable", { farmerId, id: farmerId, token, district });
+    if (key === "aiAssistant")   goAIChat();
+    if (key === "viewOrders")    navigation?.navigate("ViewOrders", { farmerId, token, district });
+    if (key === "priceForecast") navigation?.navigate("MarketPrices", { farmerId, token, district });
+    if (key === "sellDecisions") navigation?.navigate("SellDecisions", { farmerId, token, district });
+    if (key === "messages")      navigation?.navigate("FarmerChatList", { farmerId, token });
+  };
 
   if (!fontsLoaded) {
     return (
-      <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: "#f7f9f4" }}>
-        <ActivityIndicator size="large" color="#3a6b35" />
+      <View style={s.centered}>
+        <StatusBar barStyle="light-content" backgroundColor={colors.green900} />
+        <ActivityIndicator size="large" color={colors.green600} />
       </View>
     );
   }
 
+  const formattedRevenue =
+    stats.revenue >= 1000000 ? `${(stats.revenue / 1000000).toFixed(1)}M`
+    : stats.revenue >= 1000  ? `${(stats.revenue / 1000).toFixed(0)}K`
+    : stats.revenue;
+
   return (
-    <View style={S.root}>
-      <StatusBar barStyle="dark-content" backgroundColor="#f7f9f4" />
+    <View style={s.root}>
+      <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
 
-      {/* ── Header ── */}
-      <View style={S.header}>
-        <View style={{ flex: 1 }}>
-          <Text style={[S.headerGreeting, { fontFamily: "Poppins_500Medium" }]}>{t("hello")}</Text>
-          <Text style={[S.headerName, { fontFamily: "Poppins_800ExtraBold" }]}>
-            {firstName} {lastName}
-          </Text>
-          <Text style={[S.headerSub, { fontFamily: "Poppins_400Regular" }]}>
-            {farmName}{district ? ` · ${district}` : ""}
-          </Text>
+      <ScrollView
+        style={{ flex: 1 }}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: 48 }}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.green600} />}
+      >
+
+        {/* ── Hero ── */}
+        <View style={s.hero}>
+          <AppImage source={remote.farmField} radius={0} style={StyleSheet.absoluteFill} />
+          <View style={s.heroScrim} />
+
+          <View style={s.heroTop}>
+            <View style={s.brandRow}>
+              <View style={s.brandMark}>
+                <Ionicons name="leaf" size={15} color={colors.onDark} />
+              </View>
+              <Text style={s.brandName}>FreshLanka</Text>
+            </View>
+
+            <View style={{ flexDirection: "row", gap: 10 }}>
+              <TouchableOpacity onPress={toggleLanguage} style={s.iconBtn} activeOpacity={0.8}>
+                <Text style={s.langText}>{language === "en" ? "සිං" : "EN"}</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={s.iconBtn}
+                activeOpacity={0.8}
+                onPress={() => navigation?.navigate("FarmerNotifications", { farmerId, token })}
+              >
+                <Ionicons name="notifications-outline" size={19} color={colors.onDark} />
+                {priceAlerts.length > 0 && <View style={s.notifDot} />}
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          <View style={s.heroBottom}>
+            <Text style={s.greeting}>{t("hello")}</Text>
+            <Text style={s.name}>{firstName} {lastName}</Text>
+            <View style={s.locRow}>
+              <Ionicons name="location-outline" size={13} color={colors.green200} />
+              <Text style={s.locText}>{farmName}{district ? ` · ${district}` : ""}</Text>
+            </View>
+          </View>
         </View>
-        <TouchableOpacity
-          onPress={toggleLanguage}
-          style={{ backgroundColor: "#e0ede0", borderRadius: 14, paddingHorizontal: 10, paddingVertical: 6, marginRight: 8 }}
-        >
-          <Text style={{ fontSize: 12, fontFamily: "Poppins_700Bold", color: "#2e6b28" }}>
-            {language === "en" ? "සිං" : "EN"}
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={S.notifBtn}
-          onPress={() => navigation?.navigate("FarmerNotifications", { farmerId: route?.params?.id, token })}
-        >
-          <Ionicons name="notifications-outline" size={22} color="#2e6b28" />
-          {priceAlerts.length > 0 && <View style={S.notifDot} />}
-        </TouchableOpacity>
-      </View>
 
-      {/* ── Main Scroll ── */}
-      <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 40 }}>
+        {/* ── Stats card (overlaps hero) ── */}
+        <View style={s.statsWrap}>
+          <View style={s.statsCard}>
+            <View style={s.statsAccent} />
 
-        {/* ── Farm Stats Card ── */}
-        <View style={S.farmCardWrapper}>
-          <View style={S.farmCard}>
+            <View style={s.statsHeader}>
+              <View style={s.statsHeaderLeft}>
+                <View style={s.statsHeaderIcon}>
+                  <MaterialCommunityIcons name="chart-box-outline" size={15} color={colors.green700} />
+                </View>
+                <Text style={s.statsHeaderTitle}>{t("farmOverview")}</Text>
+              </View>
+              <Text style={s.statsHeaderFarm} numberOfLines={1}>{farmName}</Text>
+            </View>
+
+            <View style={s.statsHeaderDivider} />
+
             {loading ? (
-              <ActivityIndicator color="#ffffff" style={{ paddingVertical: 20 }} />
+              <ActivityIndicator color={colors.green600} style={{ paddingVertical: 18 }} />
             ) : (
-              <View style={S.farmCardStatsRow}>
-                <View style={S.farmCardStat}>
-                  <MaterialCommunityIcons name="trending-up" size={18} color="rgba(255,255,255,0.45)" style={{ marginBottom: 6 }} />
-                  <Text style={[S.farmCardStatValue, { fontFamily: "Poppins_800ExtraBold" }]}>
-                    {stats.totalSales.toLocaleString()}
-                  </Text>
-                  <Text style={[S.farmCardStatLabel, { fontFamily: "Poppins_500Medium" }]}>Total Sales</Text>
+              <View style={s.statsRow}>
+                <View style={s.stat}>
+                  <View style={[s.statIcon, { backgroundColor: colors.green100 }]}>
+                    <MaterialCommunityIcons name="trending-up" size={18} color={colors.green700} />
+                  </View>
+                  <Text style={s.statValue}>{Number(stats.totalSales || 0).toLocaleString()}</Text>
+                  <Text style={s.statLabel}>{t("totalSales")}</Text>
                 </View>
 
-                <View style={S.farmCardStatDivider} />
+                <View style={s.statDivider} />
 
-                <View style={S.farmCardStat}>
-                  <MaterialCommunityIcons name="cash-multiple" size={18} color="rgba(255,255,255,0.45)" style={{ marginBottom: 6 }} />
-                  <Text style={[S.farmCardStatValue, { fontFamily: "Poppins_800ExtraBold" }]}>
-                    {stats.revenue >= 1000000
-                      ? `${(stats.revenue / 1000000).toFixed(1)}M`
-                      : stats.revenue >= 1000
-                      ? `${(stats.revenue / 1000).toFixed(0)}K`
-                      : stats.revenue}
-                  </Text>
-                  <Text style={[S.farmCardStatLabel, { fontFamily: "Poppins_500Medium" }]}>Revenue</Text>
+                <View style={s.stat}>
+                  <View style={[s.statIcon, { backgroundColor: colors.amberBg }]}>
+                    <MaterialCommunityIcons name="cash-multiple" size={18} color={colors.amberText} />
+                  </View>
+                  <Text style={s.statValue}>{formattedRevenue}</Text>
+                  <Text style={s.statLabel}>{t("revenue")}</Text>
                 </View>
 
-                <View style={S.farmCardStatDivider} />
+                <View style={s.statDivider} />
 
-                <View style={S.farmCardStat}>
-                  <MaterialCommunityIcons name="shopping-outline" size={18} color="rgba(255,255,255,0.45)" style={{ marginBottom: 6 }} />
-                  <Text style={[S.farmCardStatValue, { fontFamily: "Poppins_800ExtraBold" }]}>
-                    {stats.active}
-                  </Text>
-                  <Text style={[S.farmCardStatLabel, { fontFamily: "Poppins_500Medium" }]}>Active</Text>
+                <View style={s.stat}>
+                  <View style={[s.statIcon, { backgroundColor: colors.infoBg }]}>
+                    <MaterialCommunityIcons name="sprout" size={18} color={colors.info} />
+                  </View>
+                  <Text style={s.statValue}>{stats.active}</Text>
+                  <Text style={s.statLabel}>{t("activeListings")}</Text>
                 </View>
               </View>
             )}
           </View>
         </View>
 
-        {/* ── Today's Weather (real live data) ── */}
+        {/* ── Weather ── */}
         {weather && (
-          <View style={{
-            marginHorizontal: 16, marginTop: 16, backgroundColor: "#e8f5e9",
-            borderRadius: 16, padding: 16, flexDirection: "row", alignItems: "center", gap: 14,
-            borderWidth: 1, borderColor: "#c8e6c9",
-          }}>
-            <MaterialCommunityIcons
-              name={
-                weather.icon === "rainy" ? "weather-rainy" :
-                weather.icon === "sunny" ? "weather-sunny" :
-                weather.icon === "cloudy" ? "weather-cloudy" : "weather-partly-cloudy"
-              }
-              size={36}
-              color="#2e7d32"
-            />
-            <View style={{ flex: 1 }}>
-              <Text style={{ fontSize: 15, fontFamily: "Poppins_700Bold", color: "#1a2410" }}>
-                {Math.round(weather.temperature)}°C · {Math.round(weather.humidity)}% humidity
-              </Text>
-              <Text style={{ fontSize: 12, fontFamily: "Poppins_400Regular", color: "#4a6741", marginTop: 3, lineHeight: 17 }}>
-                {weather.tip}
-              </Text>
+          <View style={s.block}>
+            <View style={s.weatherCard}>
+              <View style={s.weatherIcon}>
+                <MaterialCommunityIcons
+                  name={
+                    weather.icon === "rainy"  ? "weather-rainy" :
+                    weather.icon === "sunny"  ? "weather-sunny" :
+                    weather.icon === "cloudy" ? "weather-cloudy" : "weather-partly-cloudy"
+                  }
+                  size={30}
+                  color={colors.green700}
+                />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={s.weatherTitle}>
+                  {Math.round(weather.temperature)}°C · {Math.round(weather.humidity)}% humidity
+                </Text>
+                <Text style={s.weatherTip} numberOfLines={2}>{weather.tip}</Text>
+              </View>
             </View>
           </View>
         )}
 
-        {/* ── 4 Quick Action Cards ── */}
-        <View style={{ flexDirection: "row", flexWrap: "wrap", paddingHorizontal: 16, paddingTop: 16, gap: 12 }}>
-          {QUICK_CARDS.map((card, i) => (
-            <TouchableOpacity
-              key={i}
-              activeOpacity={0.75}
-              onPress={() => {
-                if (card.key === "addVegetable")  navigation?.navigate("AddVegetable");
-                if (card.key === "aiAssistant")   navigation?.navigate("FarmerAIChat", {
-                  token, farmerName: firstName, farmerId: route?.params?.id, district,
-                });
-                if (card.key === "viewOrders")    navigation?.navigate("ViewOrders", { farmerId: route?.params?.id, token, district });
-                if (card.key === "priceForecast") navigation?.navigate("MarketPrices", { farmerId: route?.params?.id, token, district });
-                if (card.key === "sellDecisions") navigation?.navigate("SellDecisions", {
-                  farmerId: route?.params?.id, token, district,
-                });
-                if (card.key === "farmerMessages") navigation?.navigate("FarmerChatList", {
-                  farmerId: route?.params?.id, token,
-                });
-              }}
-              style={{
-                width: "47%",
-                backgroundColor: "#ffffff",
-                borderRadius: 16,
-                paddingVertical: 20,
-                paddingHorizontal: 12,
-                alignItems: "center",
-                justifyContent: "center",
-                minHeight: 118,
-                borderWidth: 1,
-                borderColor: "#dce8dc",
-                shadowColor: "#2d5a27", shadowOpacity: 0.07,
-                shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 2,
-              }}
-            >
-              <View style={{ position: "relative", marginBottom: 10 }}>
-                <View style={{
-                  width: 52, height: 52, borderRadius: 14,
-                  backgroundColor: card.iconBg,
-                  alignItems: "center", justifyContent: "center",
-                }}>
-                  <Icon lib={card.lib} name={card.icon} size={26} color={card.iconColor} />
+        {/* ── Quick Actions ── */}
+        <View style={s.block}>
+          <SectionHeader icon="apps-outline" title={t("quickActions")} />
+          <View style={s.grid}>
+            {QUICK_CARDS.map((card, i) => (
+              <TouchableOpacity
+                key={i}
+                activeOpacity={0.85}
+                onPress={() => onQuickAction(card.key)}
+                style={s.quickCard}
+              >
+                <View style={[s.quickIcon, { backgroundColor: card.tint }]}>
+                  <Icon lib={card.lib} name={card.icon} size={24} color={card.color} />
                 </View>
-                {card.addPlus && (
-                  <View style={{
-                    position: "absolute", top: -5, right: -5,
-                    width: 20, height: 20, borderRadius: 10,
-                    backgroundColor: "#2e7d32",
-                    alignItems: "center", justifyContent: "center",
-                    borderWidth: 2, borderColor: "#ffffff",
-                  }}>
-                    <MaterialIcons name="add" size={13} color="#ffffff" />
-                  </View>
-                )}
-              </View>
-              <Text style={{ fontSize: 13, fontFamily: "Poppins_600SemiBold", color: "#2e5c29", textAlign: "center" }}>
-                {t(card.key)}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-
-        {/* ── Price Alerts (Price Monitoring Agent) ── */}
-        {priceAlerts.length > 0 && (
-          <View style={{ paddingHorizontal: 16, paddingTop: 20, gap: 8 }}>
-            <Text style={{ fontSize: 13, fontFamily: "Poppins_700Bold", color: "#b07d00" }}>
-              🔔 Price Alerts
-            </Text>
-            {priceAlerts.map((a, i) => (
-              <View key={i} style={{
-                flexDirection: "row", alignItems: "center", gap: 10,
-                backgroundColor: "#fff8e1", borderRadius: 12, padding: 12,
-                borderWidth: 1, borderColor: "#f0d080",
-              }}>
-                <MaterialCommunityIcons
-                  name={a.trend === "up" ? "trending-up" : "trending-down"}
-                  size={20}
-                  color={a.trend === "up" ? "#2e7d32" : "#c0392b"}
-                />
-                <Text style={{ flex: 1, fontSize: 12, fontFamily: "Poppins_500Medium", color: "#7a5c00" }}>
-                  {a.message}
-                </Text>
-              </View>
+                <Text style={s.quickTitle} numberOfLines={2}>{t(card.key)}</Text>
+                <Text style={s.quickSub} numberOfLines={2}>{t(`${card.key}Sub`)}</Text>
+              </TouchableOpacity>
             ))}
           </View>
+        </View>
+
+        {/* ── Price Alerts ── */}
+        {priceAlerts.length > 0 && (
+          <View style={s.block}>
+            <View style={s.alertTitleRow}>
+              <Ionicons name="pricetags-outline" size={16} color={colors.amberText} />
+              <Text style={[s.alertTitle, { color: colors.amberText }]}>{t("priceAlerts")}</Text>
+            </View>
+            <View style={{ gap: 8 }}>
+              {priceAlerts.map((a, i) => (
+                <View key={i} style={[s.alertCard, { backgroundColor: colors.amberBg, borderColor: "#F0D080" }]}>
+                  <MaterialCommunityIcons
+                    name={a.trend === "up" ? "trending-up" : "trending-down"}
+                    size={20}
+                    color={a.trend === "up" ? colors.green600 : colors.danger}
+                  />
+                  <Text style={[s.alertText, { color: colors.amberText }]}>{a.message}</Text>
+                </View>
+              ))}
+            </View>
+          </View>
         )}
 
-        {/* ── Freshness Alerts (real harvest_date + shelf-life guideline) ── */}
+        {/* ── Freshness Alerts ── */}
         {freshnessAlerts.length > 0 && (
-          <View style={{ paddingHorizontal: 16, paddingTop: 20, gap: 8 }}>
-            <Text style={{ fontSize: 13, fontFamily: "Poppins_700Bold", color: "#c0392b" }}>
-              🥬 Freshness Alerts
-            </Text>
-            {freshnessAlerts.map((f, i) => {
-              const critical = f.level === "critical";
-              return (
-                <View key={i} style={{
-                  flexDirection: "row", alignItems: "center", gap: 10,
-                  backgroundColor: critical ? "#fdecea" : "#fff8e1",
-                  borderRadius: 12, padding: 12,
-                  borderWidth: 1, borderColor: critical ? "#f5c6c2" : "#f0d080",
-                }}>
-                  <MaterialCommunityIcons
-                    name={critical ? "alert-circle" : "clock-alert-outline"}
-                    size={20}
-                    color={critical ? "#c0392b" : "#b07d00"}
-                  />
-                  <Text style={{ flex: 1, fontSize: 12, fontFamily: "Poppins_500Medium", color: critical ? "#8c2a20" : "#7a5c00" }}>
-                    {f.name} — {f.age} day(s) since harvest ({f.shelfLife} day guideline).{" "}
-                    {critical ? "Past typical freshness — sell or discount now." : "Getting old — consider selling soon."}
-                  </Text>
-                </View>
-              );
-            })}
-            <TouchableOpacity
-              style={{
-                flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8,
-                backgroundColor: "#1c3d1a", borderRadius: 12, paddingVertical: 12, marginTop: 4,
-              }}
-              onPress={() => navigation?.navigate("FarmerAIChat", {
-                token, farmerName: firstName, farmerId: route?.params?.id, district,
-                runFreshnessAgent: true,
+          <View style={s.block}>
+            <View style={s.alertTitleRow}>
+              <Ionicons name="leaf-outline" size={16} color={colors.danger} />
+              <Text style={[s.alertTitle, { color: colors.danger }]}>{t("freshnessAlerts")}</Text>
+            </View>
+            <View style={{ gap: 8 }}>
+              {freshnessAlerts.map((f, i) => {
+                const critical = f.level === "critical";
+                return (
+                  <View
+                    key={i}
+                    style={[s.alertCard, {
+                      backgroundColor: critical ? colors.dangerBg : colors.amberBg,
+                      borderColor: critical ? "#F5C6C2" : "#F0D080",
+                    }]}
+                  >
+                    <MaterialCommunityIcons
+                      name={critical ? "alert-circle" : "clock-alert-outline"}
+                      size={20}
+                      color={critical ? colors.danger : colors.amberText}
+                    />
+                    <Text style={[s.alertText, { color: critical ? "#8C2A20" : colors.amberText }]}>
+                      {f.name} — {f.age} day(s) since harvest ({f.shelfLife} day guideline).{" "}
+                      {critical ? "Past typical freshness — sell or discount now." : "Getting old — consider selling soon."}
+                    </Text>
+                  </View>
+                );
               })}
+            </View>
+            <TouchableOpacity
+              style={s.aiPlanBtn}
+              activeOpacity={0.85}
+              onPress={() => goAIChat({ runFreshnessAgent: true })}
             >
-              <Text style={{ fontSize: 13 }}>🤖</Text>
-              <Text style={{ fontSize: 13, fontFamily: "Poppins_700Bold", color: "#fff" }}>
-                Get AI Action Plan
-              </Text>
+              <MaterialCommunityIcons name="robot-outline" size={17} color="#fff" />
+              <Text style={s.aiPlanText}>{t("aiActionPlan")}</Text>
             </TouchableOpacity>
           </View>
         )}
 
-        {/* ── Government Subsidy Quick-Ask ── */}
-        <TouchableOpacity
-          style={{
-            flexDirection: "row", alignItems: "center", gap: 10,
-            marginHorizontal: 16, marginTop: 16, padding: 14,
-            backgroundColor: "#e3f2fd", borderRadius: 14,
-            borderWidth: 1, borderColor: "#bbdefb",
-          }}
-          onPress={() => navigation?.navigate("FarmerAIChat", {
-            token, farmerName: firstName, farmerId: route?.params?.id, district,
-            initialQuery: `What government subsidies or agricultural support programs are available for farmers in ${district || "Sri Lanka"}?`,
-          })}
-        >
-          <MaterialCommunityIcons name="bank-outline" size={22} color="#1565c0" />
-          <View style={{ flex: 1 }}>
-            <Text style={{ fontSize: 13, fontFamily: "Poppins_700Bold", color: "#0d47a1" }}>
-              Ask about government subsidies
-            </Text>
-            <Text style={{ fontSize: 11, fontFamily: "Poppins_400Regular", color: "#1565c0", marginTop: 1 }}>
-              AI Assistant will check what's available for {district || "your area"}
-            </Text>
-          </View>
-          <Ionicons name="chevron-forward" size={18} color="#1565c0" />
-        </TouchableOpacity>
+        {/* ── Government Subsidy ── */}
+        <View style={s.block}>
+          <TouchableOpacity
+            style={s.subsidyCard}
+            activeOpacity={0.85}
+            onPress={() => goAIChat({
+              initialQuery: `What government subsidies or agricultural support programs are available for farmers in ${district || "Sri Lanka"}?`,
+            })}
+          >
+            <View style={s.subsidyIcon}>
+              <MaterialCommunityIcons name="bank-outline" size={20} color={colors.info} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={s.subsidyTitle}>{t("subsidyTitle")}</Text>
+              <Text style={s.subsidySub} numberOfLines={1}>
+                AI Assistant will check what's available for {district || "your area"}
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={colors.info} />
+          </TouchableOpacity>
+        </View>
 
         {/* ── Price Predictions ── */}
-        <View style={{ paddingTop: 28 }}>
-          <View style={{ paddingHorizontal: 16 }}>
-            <SectionHeader
-              iconLib="mci"
-              iconName="chart-line"
-              title="Price Predictions"
-              onSeeAll={() => navigation?.navigate("MarketPrices", { farmerId: route?.params?.id, token, district })}
-            />
-          </View>
+        <View style={[s.block, { paddingTop: 4 }]}>
+          <SectionHeader
+            icon="trending-up-outline"
+            title={t("pricePredictions")}
+            actionLabel={t("seeAll")}
+            onAction={() => navigation?.navigate("MarketPrices", { farmerId, token, district })}
+          />
 
           {loading ? (
-            <ActivityIndicator color="#3a6b35" style={{ marginTop: 20 }} />
+            <ActivityIndicator color={colors.green600} style={{ marginTop: 20 }} />
           ) : pricePredictions.length === 0 ? (
-            <Text style={{ textAlign: "center", color: "#7a9e76", fontFamily: "Poppins_400Regular", fontSize: 13, marginTop: 12 }}>
-              No price data available
-            </Text>
+            <Text style={s.emptyText}>No price data available</Text>
           ) : (
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ paddingHorizontal: 16, gap: 12, paddingBottom: 4 }}
+              contentContainerStyle={{ gap: 12, paddingRight: 4, paddingBottom: 4 }}
             >
               {pricePredictions.map((item, i) => (
-                <View key={i} style={{
-                  width: 152, backgroundColor: "#ffffff", borderRadius: 16,
-                  padding: 14, borderWidth: 1, borderColor: "#e8f0e8",
-                  shadowColor: "#2d5a27", shadowOpacity: 0.07,
-                  shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 2,
-                }}>
-                  <View style={{
-                    width: 46, height: 46, borderRadius: 13,
-                    backgroundColor: item.iconBg || "#f1f8e9",
-                    alignItems: "center", justifyContent: "center", marginBottom: 10,
-                  }}>
-                    <Icon lib={item.lib || "mci"} name={item.icon || "leaf"} size={24} color={item.iconColor || "#388e3c"} />
+                <View key={i} style={s.predCard}>
+                  <View style={[s.predIcon, { backgroundColor: item.iconBg || colors.green50 }]}>
+                    <Icon lib={item.lib || "mci"} name={item.icon || "leaf"} size={22} color={item.iconColor || colors.green700} />
                   </View>
+                  <Text style={s.predName} numberOfLines={1}>{item.name}</Text>
+                  <Text style={s.predMarket} numberOfLines={1}>{item.market}</Text>
 
-                  <Text style={{ fontSize: 14, fontFamily: "Poppins_700Bold", color: "#1c3d1a", marginBottom: 1 }}>
-                    {item.name}
-                  </Text>
-                  <Text style={{ fontSize: 10, fontFamily: "Poppins_400Regular", color: "#7a9e76", marginBottom: 10 }}>
-                    {item.market}
-                  </Text>
+                  <View style={s.predDivider} />
 
-                  <View style={{ height: 1, backgroundColor: "#f0f5f0", marginBottom: 10 }} />
-
-                  <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-                    <Text style={{ fontSize: 10, fontFamily: "Poppins_400Regular", color: "#9ab59a" }}>Current</Text>
-                    <Text style={{ fontSize: 12, fontFamily: "Poppins_600SemiBold", color: "#2e5c29" }}>
-                      Rs. {item.current}
-                    </Text>
+                  <View style={s.predRow}>
+                    <Text style={s.predKey}>Current</Text>
+                    <Text style={s.predCurrent}>Rs. {item.current}</Text>
                   </View>
-
-                  <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-                    <Text style={{ fontSize: 10, fontFamily: "Poppins_400Regular", color: "#9ab59a" }}>Predicted</Text>
+                  <View style={s.predRow}>
+                    <Text style={s.predKey}>Predicted</Text>
                     <View style={{ flexDirection: "row", alignItems: "center", gap: 3 }}>
                       <MaterialCommunityIcons
                         name={item.trend === "up" ? "trending-up" : "trending-down"}
-                        size={14}
-                        color={item.trend === "up" ? "#2e7d32" : "#c62828"}
+                        size={13}
+                        color={item.trend === "up" ? colors.green600 : colors.danger}
                       />
-                      <Text style={{ fontSize: 12, fontFamily: "Poppins_700Bold", color: item.trend === "up" ? "#2e7d32" : "#c62828" }}>
+                      <Text style={[s.predPred, { color: item.trend === "up" ? colors.green600 : colors.danger }]}>
                         Rs. {item.predicted}
                       </Text>
                     </View>
@@ -551,54 +499,45 @@ export default function FarmerHome({ navigation, route }) {
         </View>
 
         {/* ── Recent Orders ── */}
-        <View style={{ paddingHorizontal: 16, paddingTop: 28 }}>
+        <View style={s.block}>
           <SectionHeader
-            iconLib="mci"
-            iconName="receipt-outline"
-            title="Recent Orders"
-            onSeeAll={() => navigation?.navigate("ViewOrders", { farmerId: route?.params?.id, token, district })}
+            icon="receipt-outline"
+            title={t("recentOrders")}
+            actionLabel={t("seeAll")}
+            onAction={() => navigation?.navigate("ViewOrders", { farmerId, token, district })}
           />
 
           {loading ? (
-            <ActivityIndicator color="#3a6b35" style={{ marginTop: 12 }} />
+            <ActivityIndicator color={colors.green600} style={{ marginTop: 12 }} />
           ) : recentOrders.length === 0 ? (
-            <Text style={{ textAlign: "center", color: "#7a9e76", fontFamily: "Poppins_400Regular", fontSize: 13, marginTop: 12 }}>
-              No orders yet
-            </Text>
+            <Text style={s.emptyText}>No orders yet</Text>
           ) : (
-            recentOrders.map((o, i) => (
-              <View key={i} style={{
-                backgroundColor: "#ffffff", borderRadius: 14,
-                paddingVertical: 14, paddingHorizontal: 14, marginBottom: 10,
-                borderWidth: 1, borderColor: "#e8f0e8",
-                shadowColor: "#2d5a27", shadowOpacity: 0.05,
-                shadowRadius: 4, shadowOffset: { width: 0, height: 2 }, elevation: 1,
-              }}>
-                <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 6 }}>
-                  <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-                    <View style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: "#f0f5f0", alignItems: "center", justifyContent: "center" }}>
-                      <MaterialCommunityIcons name="store-outline" size={20} color="#3a6b35" />
+            <View style={{ gap: 10 }}>
+              {recentOrders.map((o, i) => (
+                <View key={i} style={s.orderCard}>
+                  <View style={s.orderTop}>
+                    <View style={{ flexDirection: "row", alignItems: "center", gap: 10, flex: 1 }}>
+                      <View style={s.orderIcon}>
+                        <MaterialCommunityIcons name="store-outline" size={19} color={colors.green700} />
+                      </View>
+                      <View style={{ flex: 1 }}>
+                        <Text style={s.orderBuyer} numberOfLines={1}>{o.buyer}</Text>
+                        <Text style={s.orderMeta} numberOfLines={1}>{o.id} · {o.date}</Text>
+                      </View>
                     </View>
-                    <View>
-                      <Text style={{ fontSize: 13, fontFamily: "Poppins_600SemiBold", color: "#1c3d1a" }}>{o.buyer}</Text>
-                      <Text style={{ fontSize: 11, fontFamily: "Poppins_400Regular", color: "#7a9e76" }}>{o.id} · {o.date}</Text>
-                    </View>
+                    <StatusBadge status={o.status} />
                   </View>
-                  <StatusBadge status={o.status} />
-                </View>
 
-                <View style={{
-                  flexDirection: "row", justifyContent: "space-between", alignItems: "center",
-                  marginTop: 6, paddingTop: 10, borderTopWidth: 1, borderTopColor: "#f0f5f0",
-                }}>
-                  <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                    <MaterialCommunityIcons name="package-variant-closed" size={14} color="#7a9e76" />
-                    <Text style={{ fontSize: 12, fontFamily: "Poppins_400Regular", color: "#5a7a58" }}>{o.item}</Text>
+                  <View style={s.orderBottom}>
+                    <View style={{ flexDirection: "row", alignItems: "center", gap: 6, flex: 1 }}>
+                      <MaterialCommunityIcons name="package-variant-closed" size={14} color={colors.textMuted} />
+                      <Text style={s.orderItem} numberOfLines={1}>{o.item}</Text>
+                    </View>
+                    <Text style={s.orderAmount}>{o.amount}</Text>
                   </View>
-                  <Text style={{ fontSize: 14, fontFamily: "Poppins_700Bold", color: "#2e5c29" }}>{o.amount}</Text>
                 </View>
-              </View>
-            ))
+              ))}
+            </View>
           )}
         </View>
 
@@ -606,3 +545,199 @@ export default function FarmerHome({ navigation, route }) {
     </View>
   );
 }
+
+// ── Styles ─────────────────────────────────────────────────────────────────────
+const s = StyleSheet.create({
+  root: { flex: 1, backgroundColor: colors.bg },
+  centered: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.bg },
+
+  // Hero
+  hero: { height: HERO_H, backgroundColor: colors.green900, justifyContent: "space-between" },
+  heroScrim: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "rgba(9, 22, 11, 0.5)",
+  },
+  heroTop: {
+    flexDirection: "row", alignItems: "center", justifyContent: "space-between",
+    paddingHorizontal: spacing.lg, paddingTop: 52,
+  },
+  brandRow: { flexDirection: "row", alignItems: "center", gap: spacing.xs },
+  brandMark: {
+    width: 30, height: 30, borderRadius: radius.sm,
+    backgroundColor: "rgba(255,255,255,0.18)",
+    borderWidth: 1, borderColor: "rgba(255,255,255,0.3)",
+    alignItems: "center", justifyContent: "center",
+  },
+  brandName: { fontFamily: fonts.bold, fontSize: 15, color: colors.onDark, letterSpacing: 0.2 },
+  iconBtn: {
+    width: 38, height: 38, borderRadius: radius.md,
+    backgroundColor: "rgba(255,255,255,0.16)",
+    borderWidth: 1, borderColor: "rgba(255,255,255,0.22)",
+    alignItems: "center", justifyContent: "center",
+  },
+  langText: { fontFamily: fonts.bold, fontSize: 12, color: colors.onDark },
+  notifDot: {
+    position: "absolute", top: 8, right: 8,
+    width: 8, height: 8, borderRadius: 4, backgroundColor: "#E05C2E",
+    borderWidth: 1.5, borderColor: colors.green900,
+  },
+  heroBottom: { paddingHorizontal: spacing.lg, paddingBottom: 48 },
+  greeting: { fontFamily: fonts.medium, fontSize: 13, color: "rgba(255,255,255,0.75)" },
+  name: { fontFamily: fonts.extrabold, fontSize: 27, color: colors.onDark, letterSpacing: -0.4, marginTop: 2 },
+  locRow: { flexDirection: "row", alignItems: "center", gap: 5, marginTop: 6 },
+  locText: { fontFamily: fonts.regular, fontSize: 12.5, color: "rgba(255,255,255,0.82)" },
+
+  // Stats
+  statsWrap: { marginTop: -34, paddingHorizontal: spacing.md },
+  statsCard: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.xxl,
+    borderWidth: 1, borderColor: colors.border,
+    paddingBottom: spacing.lg,
+    overflow: "hidden",
+    ...shadow.card,
+  },
+  statsAccent: {
+    height: 4,
+    backgroundColor: colors.green600,
+  },
+  statsHeader: {
+    flexDirection: "row", alignItems: "center", justifyContent: "space-between",
+    paddingHorizontal: spacing.md, paddingTop: spacing.sm + 2, paddingBottom: spacing.sm,
+  },
+  statsHeaderLeft: { flexDirection: "row", alignItems: "center", gap: 8, flexShrink: 1 },
+  statsHeaderIcon: {
+    width: 28, height: 28, borderRadius: radius.sm,
+    backgroundColor: colors.green100, alignItems: "center", justifyContent: "center",
+  },
+  statsHeaderTitle: { fontFamily: fonts.bold, fontSize: 13.5, color: colors.textDark, letterSpacing: 0.2 },
+  statsHeaderFarm: { fontFamily: fonts.medium, fontSize: 11.5, color: colors.textMuted, maxWidth: "42%" },
+  statsHeaderDivider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.divider, marginBottom: spacing.md },
+  statsRow: { flexDirection: "row", alignItems: "center" },
+  stat: { flex: 1, alignItems: "center" },
+  statIcon: {
+    width: 40, height: 40, borderRadius: radius.md,
+    alignItems: "center", justifyContent: "center", marginBottom: 8,
+  },
+  statValue: { fontFamily: fonts.extrabold, fontSize: 22, color: colors.textDark, letterSpacing: -0.4 },
+  statLabel: { fontFamily: fonts.medium, fontSize: 10.5, color: colors.textMuted, marginTop: 3 },
+  statDivider: { width: 1, height: 46, backgroundColor: colors.divider },
+
+  // Blocks
+  block: { paddingHorizontal: spacing.md, paddingTop: spacing.lg },
+  sectionTitle: { fontFamily: fonts.bold, fontSize: 16, color: colors.textDark, marginBottom: spacing.sm + 2 },
+
+  // Weather
+  weatherCard: {
+    flexDirection: "row", alignItems: "center", gap: 14,
+    backgroundColor: colors.surface, borderRadius: radius.lg,
+    borderWidth: 1, borderColor: colors.border, padding: spacing.md,
+    ...shadow.soft,
+  },
+  weatherIcon: {
+    width: 52, height: 52, borderRadius: radius.md,
+    backgroundColor: colors.green50, alignItems: "center", justifyContent: "center",
+  },
+  weatherTitle: { fontFamily: fonts.bold, fontSize: 15, color: colors.textDark },
+  weatherTip: { fontFamily: fonts.regular, fontSize: 12, color: colors.textSub, marginTop: 3, lineHeight: 17 },
+
+  // Quick actions
+  grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 12 },
+  quickCard: {
+    width: "48.5%",
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    borderWidth: 1, borderColor: colors.border,
+    padding: spacing.md,
+    minHeight: 138,
+    alignItems: "center",
+    ...shadow.soft,
+  },
+  quickIcon: {
+    width: 48, height: 48, borderRadius: radius.md,
+    alignItems: "center", justifyContent: "center",
+    marginBottom: 12,
+  },
+  quickTitle: {
+    fontFamily: fonts.bold, fontSize: 14, lineHeight: 19,
+    color: colors.textDark, letterSpacing: 0.1, textAlign: "center",
+  },
+  quickSub: {
+    fontFamily: fonts.regular, fontSize: 11, lineHeight: 15,
+    color: colors.textMuted, marginTop: 3, textAlign: "center",
+  },
+
+  // Alerts
+  alertTitleRow: { flexDirection: "row", alignItems: "center", gap: 6, marginBottom: spacing.sm + 2 },
+  alertTitle: { fontFamily: fonts.bold, fontSize: 14 },
+  alertCard: {
+    flexDirection: "row", alignItems: "center", gap: 10,
+    borderRadius: radius.md, borderWidth: 1, padding: spacing.sm + 2,
+  },
+  alertText: { flex: 1, fontFamily: fonts.medium, fontSize: 12, lineHeight: 17 },
+  aiPlanBtn: {
+    flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8,
+    backgroundColor: colors.green800, borderRadius: radius.md,
+    paddingVertical: 14, marginTop: spacing.sm + 2,
+    ...shadow.soft,
+  },
+  aiPlanText: { fontFamily: fonts.bold, fontSize: 13.5, color: "#fff" },
+
+  // Subsidy
+  subsidyCard: {
+    flexDirection: "row", alignItems: "center", gap: 12,
+    backgroundColor: colors.infoBg, borderRadius: radius.lg,
+    borderWidth: 1, borderColor: "#BBDEFB", padding: spacing.md,
+  },
+  subsidyIcon: {
+    width: 40, height: 40, borderRadius: radius.sm,
+    backgroundColor: "rgba(21,101,192,0.12)", alignItems: "center", justifyContent: "center",
+  },
+  subsidyTitle: { fontFamily: fonts.bold, fontSize: 13.5, color: "#0D47A1" },
+  subsidySub: { fontFamily: fonts.regular, fontSize: 11, color: colors.info, marginTop: 2 },
+
+  // Price predictions
+  predCard: {
+    width: 156, backgroundColor: colors.surface, borderRadius: radius.lg,
+    borderWidth: 1, borderColor: colors.border, padding: spacing.sm + 2,
+    ...shadow.soft,
+  },
+  predIcon: {
+    width: 44, height: 44, borderRadius: radius.md,
+    alignItems: "center", justifyContent: "center", marginBottom: 10,
+  },
+  predName: { fontFamily: fonts.bold, fontSize: 13.5, color: colors.textDark },
+  predMarket: { fontFamily: fonts.regular, fontSize: 10.5, color: colors.textMuted, marginTop: 1 },
+  predDivider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.divider, marginVertical: 10 },
+  predRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 5 },
+  predKey: { fontFamily: fonts.regular, fontSize: 10.5, color: colors.textMuted },
+  predCurrent: { fontFamily: fonts.semibold, fontSize: 12.5, color: colors.green700 },
+  predPred: { fontFamily: fonts.bold, fontSize: 12.5 },
+
+  // Orders
+  orderCard: {
+    backgroundColor: colors.surface, borderRadius: radius.lg,
+    borderWidth: 1, borderColor: colors.border, padding: spacing.sm + 2,
+    ...shadow.soft,
+  },
+  orderTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 10 },
+  orderIcon: {
+    width: 38, height: 38, borderRadius: radius.sm,
+    backgroundColor: colors.green50, alignItems: "center", justifyContent: "center",
+  },
+  orderBuyer: { fontFamily: fonts.semibold, fontSize: 13.5, color: colors.textDark },
+  orderMeta: { fontFamily: fonts.regular, fontSize: 11, color: colors.textMuted, marginTop: 1 },
+  badge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.pill },
+  badgeText: { fontFamily: fonts.semibold, fontSize: 11 },
+  orderBottom: {
+    flexDirection: "row", justifyContent: "space-between", alignItems: "center",
+    paddingTop: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.divider,
+  },
+  orderItem: { fontFamily: fonts.regular, fontSize: 12, color: colors.textSub },
+  orderAmount: { fontFamily: fonts.bold, fontSize: 14, color: colors.green700 },
+
+  emptyText: {
+    textAlign: "center", fontFamily: fonts.regular, fontSize: 13,
+    color: colors.textMuted, marginTop: 12,
+  },
+});

@@ -37,6 +37,7 @@ import MyOrders          from "./Pages/Buyer/MyOrders";
 import OrderDetail       from "./Pages/Buyer/OrderDetail";
 import PaymentScreen     from "./Pages/Buyer/PaymentScreen";
 import CardPaymentScreen from "./Pages/Buyer/CardPaymentScreen"; // 🆕
+import PaymentSuccessScreen from "./Pages/Buyer/Paymentsuccessscreen";
 import SavedFarms        from "./Pages/Buyer/SavedFarms";
 import BuyerProfile      from "./Pages/Buyer/BuyerProfile";
 import EditProfile       from "./Pages/Buyer/EditProfile";
@@ -85,6 +86,8 @@ export default function App() {
           <Stack.Screen name="CartScreen"        component={CartScreen}        />
           <Stack.Screen name="PaymentScreen"     component={PaymentScreen}     />
           <Stack.Screen name="CardPaymentScreen" component={CardPaymentScreen} />
+          <Stack.Screen name="CardPayment"       component={CardPaymentScreen} />
+          <Stack.Screen name="PaymentSuccess"    component={PaymentSuccessScreen} />
           
           {/* ── Buyer - Orders ────────────────────────────────────────── */}
           <Stack.Screen name="MyOrders"    component={MyOrders}    />

@@ -15,6 +15,7 @@ import {
   Alert,
 } from "react-native";
 import { ConfigContext } from "../ConfigContext";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 export default function SignInFarmerUpdated({ navigation }) {
   const { baseUrl } = useContext(ConfigContext);
@@ -44,15 +45,24 @@ export default function SignInFarmerUpdated({ navigation }) {
 
      // UPDATED CODE ✅
 if (data.success) {
+  const u = data.user || {};
+  try {
+    await AsyncStorage.setItem("userToken", data.token);
+    await AsyncStorage.setItem("farmerId", String(u.id));
+  } catch {}
   Alert.alert(
     "✅ Welcome Back!",
-    `Hello ${data.user.first_name}! You are now signed in as a farmer.`,
+    `Hello ${u.first_name}! You are now signed in as a farmer.`,
     [
       {
         text: "Continue to Home",
-        onPress: () => navigation?.navigate?.("FarmerHome", {  // ← CHANGED
-          firstName: data.user.first_name,
-          lastName: data.user.last_name,
+        onPress: () => navigation?.navigate?.("FarmerHome", {
+          firstName: u.first_name,
+          lastName:  u.last_name,
+          id:        u.id,
+          farmName:  u.farm_name,
+          district:  u.district,
+          token:     data.token,
         }),
       },
     ]

@@ -15,6 +15,7 @@ import {
   Alert,
 } from "react-native";
 import { ConfigContext } from "../ConfigContext";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 export default function SignInBuyer({ navigation }) {
   const { baseUrl } = useContext(ConfigContext);
@@ -43,6 +44,10 @@ export default function SignInBuyer({ navigation }) {
       const data = await response.json();
 
       if (data.success) {
+        try {
+          await AsyncStorage.setItem("userToken", data.token);
+          await AsyncStorage.setItem("buyerId", String(data.user.id));
+        } catch {}
         Alert.alert(
           "✅ Welcome Back!",
           `Hello ${data.user.first_name}! You are now signed in as a buyer.`,

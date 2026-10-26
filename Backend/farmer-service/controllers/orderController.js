@@ -1,90 +1,111 @@
-// controllers/orderController.js (buyer-service)
+// controllers/orderController.js (farmer-service)
 const { pool } = require('../utils/db');
 
-// POST /orders   { buyer_id, vegetable_id, quantity }
-const placeOrder = async (req, res) => {
-  const { buyer_id, vegetable_id, quantity } = req.body;
-
-  if (!buyer_id || !vegetable_id || !quantity || quantity <= 0) {
-    return res.status(400).json({ success: false, error: 'buyer_id, vegetable_id and a positive quantity are required.' });
-  }
+// GET /orders/farmer/:farmerId?limit=3&status=Pending
+const getOrdersForFarmer = async (req, res) => {
+  const { farmerId } = req.params;
+  const limit = parseInt(req.query.limit) || 50;
+  const { status } = req.query;
 
   try {
-    const vegRes = await pool.query(
-      `SELECT id, farmer_id, price, quantity AS available FROM vegetables WHERE id = $1`,
-      [vegetable_id]
-    );
-    if (vegRes.rows.length === 0) {
-      return res.status(404).json({ success: false, error: 'Listing not found.' });
+    const params = [farmerId];
+    let statusClause = "";
+    if (status) {
+      params.push(status);
+      statusClause = `AND o.status = $${params.length}`;
     }
-    const veg = vegRes.rows[0];
-    if (Number(quantity) > Number(veg.available)) {
-      return res.status(400).json({ success: false, error: `Only ${veg.available}kg available.` });
-    }
+    params.push(limit);
 
-    const totalPrice = Number(veg.price) * Number(quantity);
-
-    const result = await pool.query(
-      `INSERT INTO orders (buyer_id, farmer_id, vegetable_id, quantity, price_per_kg, total_price, status)
-       VALUES ($1, $2, $3, $4, $5, $6, 'Pending')
-       RETURNING id, status, total_price, created_at`,
-      [buyer_id, veg.farmer_id, vegetable_id, quantity, veg.price, totalPrice]
-    );
-
-    res.status(201).json({ success: true, data: result.rows[0], message: 'Order placed.' });
-  } catch (err) {
-    console.error('placeOrder error:', err.message);
-    res.status(500).json({ success: false, error: 'Could not place order.' });
-  }
-};
-
-// GET /orders/buyer/:buyerId
-const getOrdersForBuyer = async (req, res) => {
-  const { buyerId } = req.params;
-  try {
     const result = await pool.query(
       `SELECT o.id, o.quantity, o.price_per_kg, o.total_price, o.status, o.created_at,
-              v.name AS vegetable_name,
-              f.first_name AS farmer_first_name, f.last_name AS farmer_last_name, f.farm_name, f.mobile AS farmer_mobile, f.district
+              v.name AS vegetable_name, v.photos,
+              b.id AS buyer_id, b.first_name AS buyer_first_name, b.last_name AS buyer_last_name,
+              b.mobile AS buyer_mobile, b.district AS buyer_district
        FROM orders o
        JOIN vegetables v ON o.vegetable_id = v.id
-       JOIN farmers f ON o.farmer_id = f.id
-       WHERE o.buyer_id = $1
-       ORDER BY o.created_at DESC`,
-      [buyerId]
+       JOIN buyers b ON o.buyer_id = b.id
+       WHERE o.farmer_id = $1 ${statusClause}
+       ORDER BY o.created_at DESC
+       LIMIT $${params.length}`,
+      params
     );
-    res.json({ success: true, data: result.rows });
+
+    const data = result.rows.map(r => ({
+      id: r.id,
+      date: r.created_at,
+      product: {
+        name: r.vegetable_name,
+        photo: Array.isArray(r.photos) && r.photos[0]?.url ? r.photos[0].url : null,
+      },
+      quantity: Number(r.quantity),
+      pricePerKg: Number(r.price_per_kg),
+      totalPrice: Number(r.total_price),
+      status: r.status,
+      buyer: {
+        name: `${r.buyer_first_name} ${r.buyer_last_name}`,
+        phone: r.buyer_mobile,
+        district: r.buyer_district,
+      },
+    }));
+
+    res.json({ success: true, data });
   } catch (err) {
-    console.error('getOrdersForBuyer error:', err.message);
+    console.error('getOrdersForFarmer error:', err.message);
     res.status(500).json({ success: false, error: 'Could not load orders.' });
   }
 };
 
-// GET /buyers/:buyerId/stats
-const getBuyerStats = async (req, res) => {
-  const { buyerId } = req.params;
+// PATCH /orders/:id/status   { status: "Confirmed" | "Cancelled" | "Delivered", farmerId }
+const ALLOWED_STATUSES = ['Pending', 'Confirmed', 'Delivered', 'Cancelled'];
+
+const updateOrderStatus = async (req, res) => {
+  const { id } = req.params;
+  const { status, farmerId } = req.body;
+
+  if (!ALLOWED_STATUSES.includes(status)) {
+    return res.status(400).json({ success: false, error: `status must be one of: ${ALLOWED_STATUSES.join(', ')}` });
+  }
+
+  try {
+    const result = await pool.query(
+      `UPDATE orders SET status = $1 WHERE id = $2 AND farmer_id = $3 RETURNING id, status`,
+      [status, id, farmerId]
+    );
+    if (result.rows.length === 0) {
+      return res.status(404).json({ success: false, error: 'Order not found for this farmer.' });
+    }
+    res.json({ success: true, data: result.rows[0] });
+  } catch (err) {
+    console.error('updateOrderStatus error:', err.message);
+    res.status(500).json({ success: false, error: 'Could not update order status.' });
+  }
+};
+
+// GET /farmers/:farmerId/stats — real totals, used by the dashboard
+const getFarmerStats = async (req, res) => {
+  const { farmerId } = req.params;
   try {
     const result = await pool.query(
       `SELECT
-         COUNT(*)::int AS total_orders,
-         COUNT(*) FILTER (WHERE status IN ('Pending','Confirmed'))::int AS active_orders,
-         COALESCE(SUM(total_price) FILTER (WHERE status IN ('Confirmed','Delivered')), 0) AS total_spent
-       FROM orders WHERE buyer_id = $1`,
-      [buyerId]
+         COUNT(*) FILTER (WHERE status IN ('Confirmed','Delivered'))::int AS total_sales,
+         COALESCE(SUM(total_price) FILTER (WHERE status IN ('Confirmed','Delivered')), 0) AS revenue,
+         (SELECT COUNT(*) FROM vegetables WHERE farmer_id = $1)::int AS active
+       FROM orders WHERE farmer_id = $1`,
+      [farmerId]
     );
     const row = result.rows[0];
     res.json({
       success: true,
       data: {
-        totalOrders: row.total_orders,
-        activeOrders: row.active_orders,
-        totalSpent: Number(row.total_spent),
+        totalSales: row.total_sales,
+        revenue: Number(row.revenue),
+        active: row.active,
       },
     });
   } catch (err) {
-    console.error('getBuyerStats error:', err.message);
+    console.error('getFarmerStats error:', err.message);
     res.status(500).json({ success: false, error: 'Could not load stats.' });
   }
 };
 
-module.exports = { placeOrder, getOrdersForBuyer, getBuyerStats };
+module.exports = { getOrdersForFarmer, updateOrderStatus, getFarmerStats };

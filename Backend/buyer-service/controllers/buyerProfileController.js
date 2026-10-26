@@ -14,7 +14,7 @@ async function getBuyerProfile(req, res) {
     const result = await pool.query(
       `SELECT id, first_name, last_name, business_name, business_reg_no,
               business_type, mobile, email, district, volume_requirement,
-              payment_method, created_at
+              payment_method
        FROM buyers WHERE id = $1`,
       [id]
     );

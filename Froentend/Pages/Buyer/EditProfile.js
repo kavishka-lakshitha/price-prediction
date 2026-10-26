@@ -174,14 +174,14 @@ export default function EditProfile({ navigation, route }) {
 
     // Build payload - only send password fields if user filled them
     const payload = {
-      first_name: form.firstName.trim(),
-      last_name:  form.lastName.trim(),
+      firstName: form.firstName.trim(),
+      lastName:  form.lastName.trim(),
       mobile:     form.mobile.trim(),
       district:   form.district,
     };
     if (form.newPassword) {
-      payload.current_password = form.currentPassword;
-      payload.new_password     = form.newPassword;
+      payload.currentPassword = form.currentPassword;
+      payload.newPassword     = form.newPassword;
     }
 
     try {
