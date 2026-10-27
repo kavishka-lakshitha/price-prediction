@@ -5,15 +5,14 @@ import { useFonts, Poppins_400Regular, Poppins_500Medium, Poppins_600SemiBold, P
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { Ionicons } from "@expo/vector-icons";
 import { BASE_URL } from "../../config";
-
-const THEME = { primary:"#4a6741",primaryDark:"#2e5c29",primaryBg:"#e8f5e9",gold:"#b07d00",bg:"#f7f9f4",card:"#ffffff",border:"#dce8dc",textDark:"#1c3d1a",textMid:"#4a6741",textLight:"#7a9e76" };
+import { buyerColors as THEME } from "../../theme/buyer";
 
 const MENU_ITEMS = [
   { icon:"receipt-outline",     lib:"ion", label:"My Orders",      screen:"MyOrders",      color:"#1565c0", bg:"#e3f2fd" },
   { icon:"heart-outline",       lib:"ion", label:"Saved Farms",    screen:"SavedFarms",    color:"#c62828", bg:"#ffebee" },
   { icon:"chatbubble-outline",  lib:"ion", label:"Messages",       screen:"ChatList",      color:"#6a1b9a", bg:"#f3e5f5" },
   { icon:"notifications-outline",lib:"ion",label:"Notifications",  screen:"Notifications", color:"#b07d00", bg:"#fff8e1" },
-  { icon:"pencil-outline",      lib:"ion", label:"Edit Profile",   screen:"EditProfile",   color:"#4a6741", bg:"#e8f5e9" },
+  { icon:"pencil-outline",      lib:"ion", label:"Edit Profile",   screen:"EditProfile",   color:"#C2410C", bg:"#FFF1E8" },
 ];
 
 function InfoRow({icon,label,value}) {

@@ -5,8 +5,7 @@ import { useFonts, Poppins_400Regular, Poppins_500Medium, Poppins_600SemiBold, P
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { Ionicons } from "@expo/vector-icons";
 import { BASE_URL } from "../../config";
-
-const THEME = { primary:"#4a6741",primaryDark:"#2e5c29",primaryBg:"#e8f5e9",gold:"#b07d00",bg:"#f7f9f4",card:"#ffffff",border:"#dce8dc",textDark:"#1c3d1a",textMid:"#4a6741",textLight:"#7a9e76" };
+import { buyerColors as THEME } from "../../theme/buyer";
 
 // Matches the real order.status values stored in the database
 // (Pending | Confirmed | Delivered | Cancelled — set by the farmer's View Orders screen)

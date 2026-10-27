@@ -1,7 +1,7 @@
 // SignUp.js
 // VegLink LK — Farmer & Buyer Registration Screen
 
-import React, { useState, useContext } from "react";
+import React, { useState, useContext, useRef } from "react";
 import {
   View,
   Text,
@@ -13,10 +13,19 @@ import {
   KeyboardAvoidingView,
   Alert,
   ActivityIndicator,
+  StatusBar,
 } from "react-native";
 import { Picker } from "@react-native-picker/picker";
+import { Ionicons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import styles from "./SignUpStyle";
 import { ConfigContext } from "../ConfigContext";
+import { colors } from "../theme";
+
+// ─── Sign-up artwork (different image per role) ────────────────────────────
+const FARMER_IMAGE = require("../assets/Images/FarmerSignup.jpg");
+const BUYER_IMAGE  = require("../assets/Images/BuyerSignup.jpg");
 
 // ─── Districts ─────────────────────────────────────────────────────────────
 const DISTRICTS = [
@@ -29,13 +38,30 @@ const DISTRICTS = [
 ];
 
 // ─── Validation Helpers ────────────────────────────────────────────────────
+const NAME_RE    = /^[A-Za-z\u0D80-\u0DFF\s.'-]{2,50}$/;
+const EMAIL_RE   = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const NIC_RE     = /^([0-9]{9}[VvXx]|[0-9]{12})$/;
+const BIZ_REG_RE = /^[A-Za-z0-9][A-Za-z0-9\/\-. ]{3,49}$/;
+const BIZ_NAME_RE = /^[A-Za-z0-9\u0D80-\u0DFF\s&.'-]{3,100}$/;
+
+// Accepts 77 123 4567, 0771234567 or +94 77 123 4567.
+const normalizePhone = (value) => {
+  let digits = String(value).replace(/\D/g, "");
+  if (digits.startsWith("94") && digits.length === 11) digits = digits.slice(2);
+  if (digits.startsWith("0") && digits.length === 10) digits = digits.slice(1);
+  return digits;
+};
+
+const cleanPhoneInput = (value) => value.replace(/[^\d\s+\-()]/g, "");
+
 const validate = {
-  name:     (v) => /^[A-Za-z\s]{2,50}$/.test(v.trim()),
-  nic:      (v) => /^([0-9]{9}[VvXx]|[0-9]{12})$/.test(v.trim()),
-  phone:    (v) => /^[0-9]{9,10}$/.test(v.trim()),
-  email:    (v) => v === "" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()),
-  password: (v) => v.length >= 6,
-  bizReg:   (v) => v.trim().length >= 3,
+  name:     (v) => NAME_RE.test(v.trim()),
+  nic:      (v) => NIC_RE.test(v.trim()),
+  phone:    (v) => /^7\d{8}$/.test(normalizePhone(v)),
+  email:    (v) => v.trim().length <= 100 && EMAIL_RE.test(v.trim()),
+  password: (v) => v.length >= 8 && /[A-Za-z]/.test(v) && /\d/.test(v),
+  bizName:  (v) => BIZ_NAME_RE.test(v.trim()),
+  bizReg:   (v) => BIZ_REG_RE.test(v.trim()),
 };
 
 // ─── Safe JSON reader ──────────────────────────────────────────────────────
@@ -60,7 +86,8 @@ async function readJson(response) {
 
 // ─── Reusable Components ───────────────────────────────────────────────────
 function Field({ label, placeholder, value, onChangeText, keyboardType,
-  secureTextEntry, autoCapitalize, style, error }) {
+  secureTextEntry, autoCapitalize, style, error, maxLength, onFocus,
+  autoComplete, textContentType }) {
   const [focused, setFocused] = useState(false);
   return (
     <View style={[styles.formGroup, style]}>
@@ -78,7 +105,10 @@ function Field({ label, placeholder, value, onChangeText, keyboardType,
         keyboardType={keyboardType || "default"}
         secureTextEntry={secureTextEntry}
         autoCapitalize={autoCapitalize || "words"}
-        onFocus={() => setFocused(true)}
+        maxLength={maxLength}
+        autoComplete={autoComplete}
+        textContentType={textContentType}
+        onFocus={() => { setFocused(true); onFocus && onFocus(); }}
         onBlur={() => setFocused(false)}
       />
       {error && (
@@ -90,7 +120,7 @@ function Field({ label, placeholder, value, onChangeText, keyboardType,
   );
 }
 
-function PhoneField({ value, onChangeText, error }) {
+function PhoneField({ value, onChangeText, error, onFocus }) {
   const [focused, setFocused] = useState(false);
   return (
     <View style={styles.formGroup}>
@@ -108,10 +138,13 @@ function PhoneField({ value, onChangeText, error }) {
           placeholder="77 123 4567"
           placeholderTextColor="#a0b090"
           value={value}
-          onChangeText={onChangeText}
+          onChangeText={(v) => onChangeText(cleanPhoneInput(v))}
           keyboardType="phone-pad"
           autoCapitalize="none"
-          onFocus={() => setFocused(true)}
+          maxLength={14}
+          autoComplete="tel"
+          textContentType="telephoneNumber"
+          onFocus={() => { setFocused(true); onFocus && onFocus(); }}
           onBlur={() => setFocused(false)}
         />
       </View>
@@ -188,7 +221,7 @@ function SectionDivider({ title }) {
 // ═══════════════════════════════════════════════════════════════════════════
 // FARMER FORM — Farm details fields ඉවත් කළා ✅
 // ═══════════════════════════════════════════════════════════════════════════
-function FarmerForm({ navigation }) {
+function FarmerForm({ navigation, onPasswordFocus }) {
   const { baseUrl } = useContext(ConfigContext);
   const [loading,   setLoading]  = useState(false);
   const [firstName, setFirst]    = useState("");
@@ -197,32 +230,48 @@ function FarmerForm({ navigation }) {
   const [phone,     setPhone]    = useState("");
   const [email,     setEmail]    = useState("");
   const [district,  setDistrict] = useState("Select District");
-  const [farmName,  setFarmName] = useState(""); // required by backend — was missing
   const [password,  setPass]     = useState("");
   const [confirm,   setConfirm]  = useState("");
 
   // ── Errors state ──
   const [errors, setErrors] = useState({});
 
+  const bind = (setter, key) => (value) => {
+    setter(value);
+    if (errors[key]) setErrors((prev) => ({ ...prev, [key]: null }));
+  };
+
   const validateAll = () => {
     const e = {};
-    if (!validate.name(firstName))
-      e.firstName = "First name must be 2–50 letters only";
-    if (!validate.name(lastName))
-      e.lastName = "Last name must be 2–50 letters only";
-    if (!validate.nic(nic))
+    if (!firstName.trim())
+      e.firstName = "First name is required";
+    else if (!validate.name(firstName))
+      e.firstName = "Enter a valid first name (2–50 letters)";
+    if (!lastName.trim())
+      e.lastName = "Last name is required";
+    else if (!validate.name(lastName))
+      e.lastName = "Enter a valid last name (2–50 letters)";
+    if (!nic.trim())
+      e.nic = "NIC number is required";
+    else if (!validate.nic(nic))
       e.nic = "Enter valid NIC (e.g. 891234567V or 199012345678)";
-    if (!validate.phone(phone))
-      e.phone = "Enter valid 9–10 digit mobile number";
-    if (!validate.email(email))
+    if (!phone.trim())
+      e.phone = "Mobile number is required";
+    else if (!validate.phone(phone))
+      e.phone = "Enter a valid mobile number (e.g. 77 123 4567)";
+    if (!email.trim())
+      e.email = "Email is required";
+    else if (!validate.email(email))
       e.email = "Enter a valid email address";
     if (district === "Select District")
       e.district = "Please select your district";
-    if (!farmName.trim() || farmName.trim().length < 2)
-      e.farmName = "Enter your farm name";
-    if (!validate.password(password))
-      e.password = "Password must be at least 6 characters";
-    if (password !== confirm)
+    if (!password)
+      e.password = "Password is required";
+    else if (!validate.password(password))
+      e.password = "Use at least 8 characters with letters and numbers";
+    if (!confirm)
+      e.confirm = "Please confirm your password";
+    else if (password !== confirm)
       e.confirm = "Passwords do not match";
     setErrors(e);
     return Object.keys(e).length === 0;
@@ -237,8 +286,13 @@ function FarmerForm({ navigation }) {
         method:  "POST",
         headers: { "Content-Type": "application/json", "ngrok-skip-browser-warning": "true" },
         body: JSON.stringify({
-          firstName, lastName, nic, phone, email,
-          district, farmName, password,
+          firstName: firstName.trim(),
+          lastName:  lastName.trim(),
+          nic:       nic.trim().toUpperCase(),
+          phone:     normalizePhone(phone),
+          email:     email.trim().toLowerCase(),
+          district,
+          password,
         }),
       });
       const data = await readJson(response);
@@ -250,7 +304,7 @@ function FarmerForm({ navigation }) {
             text: "Go to Sign In",
             onPress: () => {
               setFirst(""); setLast(""); setNic(""); setPhone("");
-              setEmail(""); setDistrict("Select District"); setFarmName("");
+              setEmail(""); setDistrict("Select District");
               setPass(""); setConfirm(""); setErrors({});
               navigation.navigate("SignInFarmer");
             },
@@ -272,58 +326,54 @@ function FarmerForm({ navigation }) {
       <View style={styles.twoCol}>
         <Field
           label="First Name" placeholder="Ranjith"
-          value={firstName} onChangeText={setFirst}
-          style={styles.halfField} error={errors.firstName}
+          value={firstName} onChangeText={bind(setFirst, "firstName")}
+          style={styles.halfField} error={errors.firstName} maxLength={50}
         />
         <Field
           label="Last Name" placeholder="Kumara"
-          value={lastName} onChangeText={setLast}
-          style={styles.halfField} error={errors.lastName}
+          value={lastName} onChangeText={bind(setLast, "lastName")}
+          style={styles.halfField} error={errors.lastName} maxLength={50}
         />
       </View>
 
       <Field
         label="NIC Number" placeholder="891234567V"
-        value={nic} onChangeText={setNic}
-        autoCapitalize="characters" error={errors.nic}
+        value={nic} onChangeText={(v) => bind(setNic, "nic")(v.toUpperCase())}
+        autoCapitalize="characters" error={errors.nic} maxLength={12}
       />
 
       <PhoneField
-        value={phone} onChangeText={setPhone}
+        value={phone} onChangeText={bind(setPhone, "phone")}
         error={errors.phone}
       />
 
       <Field
-        label="Email (Optional)" placeholder="yourname@gmail.com"
-        value={email} onChangeText={setEmail}
+        label="Email" placeholder="yourname@gmail.com"
+        value={email} onChangeText={bind(setEmail, "email")}
         keyboardType="email-address" autoCapitalize="none"
-        error={errors.email}
+        autoComplete="email" textContentType="emailAddress"
+        error={errors.email} maxLength={100}
       />
 
       <DistrictPicker
-        value={district} onChange={setDistrict}
+        value={district}
+        onChange={(v) => { setDistrict(v); if (errors.district) setErrors((p) => ({ ...p, district: null })); }}
         error={errors.district}
-      />
-
-      <Field
-        label="Farm Name" placeholder="Green Valley Farm"
-        value={farmName} onChangeText={setFarmName}
-        error={errors.farmName}
       />
 
       <SectionDivider title="Account Security" />
 
       <Field
-        label="Password" placeholder="Min. 6 characters"
-        value={password} onChangeText={setPass}
-        secureTextEntry autoCapitalize="none"
-        error={errors.password}
+        label="Password" placeholder="Min. 8 characters (letters & numbers)"
+        value={password} onChangeText={bind(setPass, "password")}
+        secureTextEntry autoCapitalize="none" error={errors.password}
+        maxLength={64} onFocus={onPasswordFocus}
       />
       <Field
         label="Confirm Password" placeholder="Re-enter password"
-        value={confirm} onChangeText={setConfirm}
-        secureTextEntry autoCapitalize="none"
-        error={errors.confirm}
+        value={confirm} onChangeText={bind(setConfirm, "confirm")}
+        secureTextEntry autoCapitalize="none" error={errors.confirm}
+        maxLength={64} onFocus={onPasswordFocus}
       />
 
       <TouchableOpacity
@@ -344,7 +394,7 @@ function FarmerForm({ navigation }) {
 // ═══════════════════════════════════════════════════════════════════════════
 // BUYER FORM
 // ═══════════════════════════════════════════════════════════════════════════
-function BuyerForm({ navigation }) {
+function BuyerForm({ navigation, onPasswordFocus }) {
   const { baseUrl } = useContext(ConfigContext);
   const [loading,  setLoading]  = useState(false);
   const [firstName,setFirst]    = useState("");
@@ -355,34 +405,53 @@ function BuyerForm({ navigation }) {
   const [phone,    setPhone]    = useState("");
   const [email,    setEmail]    = useState("");
   const [district, setDistrict] = useState("Select District");
-  const [volume,   setVolume]   = useState("500 kg–2 T");
-  const [payment,  setPayment]  = useState("Bank Transfer");
   const [password, setPass]     = useState("");
   const [confirm,  setConfirm]  = useState("");
 
   const [errors, setErrors] = useState({});
 
+  const bind = (setter, key) => (value) => {
+    setter(value);
+    if (errors[key]) setErrors((prev) => ({ ...prev, [key]: null }));
+  };
+
   const validateAll = () => {
     const e = {};
-    if (!validate.name(firstName))
-      e.firstName = "First name must be 2–50 letters only";
-    if (!validate.name(lastName))
-      e.lastName = "Last name must be 2–50 letters only";
-    if (!bizName.trim() || bizName.trim().length < 3)
-      e.bizName = "Business name must be at least 3 characters";
-    if (!validate.bizReg(bizReg))
-      e.bizReg = "Enter a valid business registration number";
+    if (!firstName.trim())
+      e.firstName = "First name is required";
+    else if (!validate.name(firstName))
+      e.firstName = "Enter a valid first name (2–50 letters)";
+    if (!lastName.trim())
+      e.lastName = "Last name is required";
+    else if (!validate.name(lastName))
+      e.lastName = "Enter a valid last name (2–50 letters)";
+    if (!bizName.trim())
+      e.bizName = "Business name is required";
+    else if (!validate.bizName(bizName))
+      e.bizName = "Enter a valid business name (3–100 characters)";
+    if (!bizReg.trim())
+      e.bizReg = "Business registration number is required";
+    else if (!validate.bizReg(bizReg))
+      e.bizReg = "Enter a valid registration number (e.g. PV/1234/2023)";
     if (bizType === "Select Business Type")
       e.bizType = "Please select your business type";
-    if (!validate.phone(phone))
-      e.phone = "Enter valid 9–10 digit mobile number";
-    if (!validate.email(email))
+    if (!phone.trim())
+      e.phone = "Mobile number is required";
+    else if (!validate.phone(phone))
+      e.phone = "Enter a valid mobile number (e.g. 77 123 4567)";
+    if (!email.trim())
+      e.email = "Email is required";
+    else if (!validate.email(email))
       e.email = "Enter a valid email address";
     if (district === "Select District")
       e.district = "Please select your district";
-    if (!validate.password(password))
-      e.password = "Password must be at least 6 characters";
-    if (password !== confirm)
+    if (!password)
+      e.password = "Password is required";
+    else if (!validate.password(password))
+      e.password = "Use at least 8 characters with letters and numbers";
+    if (!confirm)
+      e.confirm = "Please confirm your password";
+    else if (password !== confirm)
       e.confirm = "Passwords do not match";
     setErrors(e);
     return Object.keys(e).length === 0;
@@ -397,8 +466,15 @@ function BuyerForm({ navigation }) {
         method:  "POST",
         headers: { "Content-Type": "application/json", "ngrok-skip-browser-warning": "true" },
         body: JSON.stringify({
-          firstName, lastName, bizName, bizReg, bizType,
-          phone, email, district, volume, payment, password,
+          firstName: firstName.trim(),
+          lastName:  lastName.trim(),
+          bizName:   bizName.trim(),
+          bizReg:    bizReg.trim().toUpperCase(),
+          bizType,
+          phone:     normalizePhone(phone),
+          email:     email.trim().toLowerCase(),
+          district,
+          password,
         }),
       });
       const data = await readJson(response);
@@ -411,8 +487,7 @@ function BuyerForm({ navigation }) {
             onPress: () => {
               setFirst(""); setLast(""); setBizName(""); setBizReg("");
               setBizType("Select Business Type"); setPhone(""); setEmail("");
-              setDistrict("Select District"); setVolume("500 kg–2 T");
-              setPayment("Bank Transfer"); setPass(""); setConfirm("");
+              setDistrict("Select District"); setPass(""); setConfirm("");
               setErrors({});
               navigation.navigate("SignInBuyer");
             },
@@ -434,26 +509,27 @@ function BuyerForm({ navigation }) {
       <View style={styles.twoCol}>
         <Field
           label="First Name" placeholder="Kamal"
-          value={firstName} onChangeText={setFirst}
-          style={styles.halfField} error={errors.firstName}
+          value={firstName} onChangeText={bind(setFirst, "firstName")}
+          style={styles.halfField} error={errors.firstName} maxLength={50}
         />
         <Field
           label="Last Name" placeholder="Jayasinghe"
-          value={lastName} onChangeText={setLast}
-          style={styles.halfField} error={errors.lastName}
+          value={lastName} onChangeText={bind(setLast, "lastName")}
+          style={styles.halfField} error={errors.lastName} maxLength={50}
         />
       </View>
 
       <View style={styles.twoCol}>
         <Field
           label="Business Name" placeholder="FreshMart Kandy"
-          value={bizName} onChangeText={setBizName}
-          style={styles.halfField} error={errors.bizName}
+          value={bizName} onChangeText={bind(setBizName, "bizName")}
+          style={styles.halfField} error={errors.bizName} maxLength={100}
         />
         <Field
           label="Business Reg. No" placeholder="PV/1234/2023"
-          value={bizReg} onChangeText={setBizReg}
-          style={styles.halfField} error={errors.bizReg}
+          value={bizReg} onChangeText={(v) => bind(setBizReg, "bizReg")(v.toUpperCase())}
+          style={styles.halfField} error={errors.bizReg} maxLength={50}
+          autoCapitalize="characters"
         />
       </View>
 
@@ -475,45 +551,38 @@ function BuyerForm({ navigation }) {
         </Text>
       )}
 
-      <PhoneField value={phone} onChangeText={setPhone} error={errors.phone} />
+      <PhoneField
+        value={phone} onChangeText={bind(setPhone, "phone")}
+        error={errors.phone}
+      />
 
       <Field
         label="Business Email" placeholder="info@freshmart.lk"
-        value={email} onChangeText={setEmail}
+        value={email} onChangeText={bind(setEmail, "email")}
         keyboardType="email-address" autoCapitalize="none"
-        error={errors.email}
+        autoComplete="email" textContentType="emailAddress"
+        error={errors.email} maxLength={100}
       />
 
-      <DistrictPicker value={district} onChange={setDistrict} error={errors.district} />
-
-      <SectionDivider title="Purchasing Details" />
-
-      <View style={styles.twoCol}>
-        <PickerField
-          label="Monthly Volume" value={volume} onChange={setVolume}
-          options={["< 500 kg","500 kg–2 T","2–10 Tons","10+ Tons"]}
-          style={styles.halfField}
-        />
-        <PickerField
-          label="Payment Method" value={payment} onChange={setPayment}
-          options={["Bank Transfer","Cash on Delivery","Credit (30 days)","eZ Cash / FriMi"]}
-          style={styles.halfField}
-        />
-      </View>
+      <DistrictPicker
+        value={district}
+        onChange={(v) => { setDistrict(v); if (errors.district) setErrors((p) => ({ ...p, district: null })); }}
+        error={errors.district}
+      />
 
       <SectionDivider title="Account Security" />
 
       <Field
-        label="Password" placeholder="Min. 6 characters"
-        value={password} onChangeText={setPass}
-        secureTextEntry autoCapitalize="none"
-        error={errors.password}
+        label="Password" placeholder="Min. 8 characters (letters & numbers)"
+        value={password} onChangeText={bind(setPass, "password")}
+        secureTextEntry autoCapitalize="none" error={errors.password}
+        maxLength={64} onFocus={onPasswordFocus}
       />
       <Field
         label="Confirm Password" placeholder="Re-enter password"
-        value={confirm} onChangeText={setConfirm}
-        secureTextEntry autoCapitalize="none"
-        error={errors.confirm}
+        value={confirm} onChangeText={bind(setConfirm, "confirm")}
+        secureTextEntry autoCapitalize="none" error={errors.confirm}
+        maxLength={64} onFocus={onPasswordFocus}
       />
 
       <TouchableOpacity
@@ -523,8 +592,8 @@ function BuyerForm({ navigation }) {
         disabled={loading}
       >
         {loading
-          ? <ActivityIndicator color="#1a2410" />
-          : <Text style={[styles.btnPrimaryText, { color: "#1a2410" }]}>
+          ? <ActivityIndicator color="#ffffff" />
+          : <Text style={styles.btnPrimaryText}>
               Create Buyer Account
             </Text>
         }
@@ -539,59 +608,134 @@ function BuyerForm({ navigation }) {
 export default function SignUp({ navigation }) {
   const [type, setType] = useState("farmer");
   const isFarmer = type === "farmer";
+  const scrollRef = useRef(null);
+  const insets = useSafeAreaInsets();
+
+  const scrollToPassword = () => {
+    setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 300);
+  };
+
+  const changeRole = (nextType) => {
+    if (nextType === type) return;
+    setType(nextType);
+    setTimeout(() => scrollRef.current?.scrollTo({ y: 0, animated: true }), 50);
+  };
 
   return (
     <KeyboardAvoidingView
       style={{ flex: 1, backgroundColor: "#f7f9f4" }}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
     >
-      <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
+      <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
+      <ScrollView
+        ref={scrollRef}
+        style={{ flex: 1 }}
+        contentContainerStyle={{ flexGrow: 1, paddingBottom: 240 }}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        showsVerticalScrollIndicator={false}
+      >
 
         <ImageBackground
-          source={require("../assets/Images/OpenpageImage.png")}
+          source={isFarmer ? FARMER_IMAGE : BUYER_IMAGE}
           style={styles.topImage}
+          resizeMode="cover"
         >
-          <Text style={styles.title}>Welcome</Text>
-          <Text style={styles.subtitle}>Fresh Lanka</Text>
+          <LinearGradient
+            pointerEvents="none"
+            colors={isFarmer
+              ? ["rgba(5,20,8,0.62)", "rgba(5,20,8,0.12)", "rgba(5,20,8,0.9)"]
+              : ["rgba(59,20,6,0.62)", "rgba(59,20,6,0.1)", "rgba(59,20,6,0.9)"]}
+            locations={[0, 0.38, 1]}
+            style={styles.heroGradient}
+          />
+
+          <View style={[styles.heroTop, { paddingTop: insets.top + 10 }]}>
+            <TouchableOpacity
+              style={styles.backBtn}
+              onPress={() => navigation.goBack()}
+              activeOpacity={0.8}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            >
+              <Ionicons name="arrow-back" size={20} color={colors.onDark} />
+            </TouchableOpacity>
+
+            <View style={styles.heroBrand}>
+              <Ionicons name="leaf" size={14} color={isFarmer ? colors.green200 : "#FED7AA"} />
+              <Text style={styles.heroBrandText}>
+                Fresh<Text style={isFarmer ? styles.heroBrandAccent : styles.heroBrandAccentBuyer}>Lanka</Text>
+              </Text>
+            </View>
+
+            <View style={styles.heroSpacer} />
+          </View>
+
+          <View style={styles.heroContent}>
+            <View style={[styles.heroBadge, !isFarmer && styles.heroBadgeBuyer]}>
+              <Text style={[styles.heroBadgeText, !isFarmer && styles.heroBadgeTextBuyer]}>
+                {isFarmer ? "FARMER REGISTRATION" : "BUYER REGISTRATION"}
+              </Text>
+            </View>
+            <Text style={styles.heroTitle}>
+              {isFarmer ? "Sell your harvest" : "Source fresh produce"}
+            </Text>
+            <Text style={styles.heroSubtitle}>
+              {isFarmer
+                ? "Join FreshLanka and reach buyers island-wide."
+                : "Buy directly from verified farmers at fair prices."}
+            </Text>
+          </View>
         </ImageBackground>
 
         <View style={styles.formCard}>
 
           {/* Role Toggle */}
-          <View style={styles.roleToggle}>
+          <View style={[styles.roleToggle, !isFarmer && styles.roleToggleBuyer]}>
             <TouchableOpacity
-              style={[styles.roleBtn, isFarmer && styles.roleBtnActiveGreen]}
-              onPress={() => setType("farmer")}
+              style={[styles.roleBtn, isFarmer && styles.roleBtnActive]}
+              onPress={() => changeRole("farmer")}
               activeOpacity={0.85}
             >
-              <Text style={[styles.roleBtnText, isFarmer && styles.roleBtnTextWhite]}>
-                🧑‍🌾  Farmer
+              <Ionicons
+                name="leaf-outline"
+                size={16}
+                color={isFarmer ? colors.onDark : colors.green700}
+              />
+              <Text style={[styles.roleBtnText, isFarmer && styles.roleBtnTextActive]}>
+                Farmer
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
-              style={[styles.roleBtn, !isFarmer && styles.roleBtnActiveGold]}
-              onPress={() => setType("buyer")}
+              style={[styles.roleBtn, !isFarmer && styles.roleBtnActive, !isFarmer && styles.roleBtnActiveBuyer]}
+              onPress={() => changeRole("buyer")}
               activeOpacity={0.85}
             >
-              <Text style={[styles.roleBtnText, !isFarmer && styles.roleBtnTextDark]}>
-                🛒  Buyer
+              <Ionicons
+                name="cart-outline"
+                size={16}
+                color={!isFarmer ? colors.onDark : "#C2410C"}
+              />
+              <Text style={[styles.roleBtnText, !isFarmer && styles.roleBtnTextActive]}>
+                Buyer
               </Text>
             </TouchableOpacity>
           </View>
 
           {/* Info Box */}
-          <View style={[styles.infoBox, !isFarmer && styles.infoBoxGold]}>
-            <Text style={styles.infoBoxCheck}>{isFarmer ? "🌿" : "🛒"}</Text>
-            <Text style={[styles.infoBoxText, !isFarmer && styles.infoBoxTextGold]}>
+          <View style={[styles.infoBox, !isFarmer && styles.infoBoxBuyer]}>
+            <View style={styles.infoIcon}>
+              <Ionicons name="shield-checkmark" size={15} color={isFarmer ? colors.green700 : "#C2410C"} />
+            </View>
+            <Text style={[styles.infoBoxText, !isFarmer && styles.infoBoxTextBuyer]}>
               {isFarmer
-                ? "Register free — list surplus vegetables and reach thousands of buyers island-wide."
-                : "Source fresh surplus directly from verified farmers at below-market prices."}
+                ? "Free registration. List your produce and reach verified buyers island-wide."
+                : "Buy fresh produce directly from verified farmers at fair, transparent prices."}
             </Text>
           </View>
 
           {isFarmer
-            ? <FarmerForm navigation={navigation} />
-            : <BuyerForm  navigation={navigation} />
+            ? <FarmerForm navigation={navigation} onPasswordFocus={scrollToPassword} />
+            : <BuyerForm  navigation={navigation} onPasswordFocus={scrollToPassword} />
           }
 
           <TouchableOpacity
@@ -600,7 +744,7 @@ export default function SignUp({ navigation }) {
           >
             <Text style={styles.loginLinkText}>
               Already have an account?{"  "}
-              <Text style={[styles.loginLinkBold, !isFarmer && { color: "#b07d00" }]}>
+              <Text style={[styles.loginLinkBold, !isFarmer && styles.loginLinkBoldBuyer]}>
                 Sign In
               </Text>
             </Text>

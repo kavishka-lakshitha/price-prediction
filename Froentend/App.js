@@ -3,6 +3,7 @@ import { LogBox } from "react-native";
 LogBox.ignoreLogs(["setLayoutAnimationEnabledExperimental"]);
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 import { ConfigProvider } from "./ConfigContext";
 import { LanguageProvider } from "./i18n/LanguageContext";
 
@@ -51,6 +52,7 @@ export default function App() {
   return (
     <ConfigProvider>
       <LanguageProvider>
+      <SafeAreaProvider>
       <NavigationContainer>
         <Stack.Navigator screenOptions={{ headerShown: false }}>
 
@@ -103,6 +105,7 @@ export default function App() {
 
         </Stack.Navigator>
       </NavigationContainer>
+      </SafeAreaProvider>
       </LanguageProvider>
     </ConfigProvider>
   );

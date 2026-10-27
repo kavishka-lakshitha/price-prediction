@@ -11,13 +11,7 @@ import {
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { BASE_URL } from "../../config";
 import { useLanguage } from "../../i18n/LanguageContext";
-
-const THEME = {
-  primary:"#4a6741", primaryDark:"#2e5c29", primaryBg:"#e8f5e9",
-  gold:"#b07d00", goldLight:"#fff8e1",
-  bg:"#f7f9f4", card:"#ffffff", border:"#dce8dc",
-  textDark:"#1c3d1a", textMid:"#4a6741", textLight:"#7a9e76",
-};
+import { buyerColors as THEME } from "../../theme/buyer";
 
 const SL_DISTRICTS = [
   "Colombo","Gampaha","Kalutara","Kandy","Matale","Nuwara Eliya",

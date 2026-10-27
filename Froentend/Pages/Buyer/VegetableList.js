@@ -6,7 +6,7 @@ import {
 import { useAppFonts } from "../../theme/fonts";
 import { Ionicons } from "@expo/vector-icons";
 import { BASE_URL, FARMER_URL } from "../../config";
-import { colors, spacing, radius, fonts, shadow } from "../../theme";
+import { colors, spacing, radius, fonts, shadow } from "../../theme/buyer";
 import { Screen, STATUS_TOP } from "../../components/ui";
 
 const CATEGORIES = [

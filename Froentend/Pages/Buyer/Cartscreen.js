@@ -202,7 +202,7 @@ export default function CartScreen({ navigation }) {
               </TouchableOpacity>
 
               {isUpdating
-                ? <ActivityIndicator size="small" color="#4CAF50" style={{ width: 28 }} />
+                ? <ActivityIndicator size="small" color="#EA580C" style={{ width: 28 }} />
                 : <Text style={styles.qtyVal}>{item.quantity}</Text>
               }
 
@@ -223,7 +223,7 @@ export default function CartScreen({ navigation }) {
   function EmptyCart() {
     return (
       <View style={styles.emptyWrap}>
-        <Ionicons name="cart-outline" size={72} color="#C8E6C9" />
+        <Ionicons name="cart-outline" size={72} color="#FED7AA" />
         <Text style={styles.emptyTitle}>Cart is empty</Text>
         <Text style={styles.emptySubtitle}>Add fresh vegetables to get started</Text>
         <TouchableOpacity
@@ -240,7 +240,7 @@ export default function CartScreen({ navigation }) {
   if (loading) {
     return (
       <SafeAreaView style={styles.container}>
-        <ActivityIndicator size="large" color="#4CAF50" style={{ marginTop: 40 }} />
+        <ActivityIndicator size="large" color="#EA580C" style={{ marginTop: 40 }} />
       </SafeAreaView>
     );
   }
@@ -280,7 +280,7 @@ export default function CartScreen({ navigation }) {
         }
         ListEmptyComponent={EmptyCart}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#4CAF50" />
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#EA580C" />
         }
         ListFooterComponent={
           cartItems.length > 0 ? (
@@ -323,7 +323,7 @@ export default function CartScreen({ navigation }) {
 
 // ─── STYLES ───────────────────────────────────────────────────────────────────
 const styles = StyleSheet.create({
-  container:    { flex: 1, backgroundColor: "#F5F5F5" },
+  container:    { flex: 1, backgroundColor: "#FFF9F3" },
 
   header: {
     flexDirection: "row", alignItems: "center",
@@ -355,12 +355,12 @@ const styles = StyleSheet.create({
     flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start",
   },
   itemName:    { fontSize: 15, fontWeight: "700", flex: 1 },
-  itemFarmer:  { fontSize: 11, color: "#4CAF50", marginTop: 2 },
+  itemFarmer:  { fontSize: 11, color: "#EA580C", marginTop: 2 },
   itemDistrict:{ fontSize: 11, color: "#999" },
   itemBottom: {
     flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 6,
   },
-  itemPrice: { fontSize: 15, fontWeight: "700", color: "#2E7D32" },
+  itemPrice: { fontSize: 15, fontWeight: "700", color: "#C2410C" },
   qtyBox: {
     flexDirection: "row", backgroundColor: "#f1f1f1",
     borderRadius: 10, paddingHorizontal: 6, paddingVertical: 4,
@@ -383,14 +383,14 @@ const styles = StyleSheet.create({
     borderTopWidth: 0.5, borderTopColor: "#eee", paddingTop: 10, marginTop: 4,
   },
   totalLabel: { fontSize: 16, fontWeight: "700" },
-  totalVal:   { fontSize: 16, fontWeight: "700", color: "#2E7D32" },
+  totalVal:   { fontSize: 16, fontWeight: "700", color: "#C2410C" },
 
   checkoutWrap: {
     padding: 16, backgroundColor: "#fff",
     borderTopWidth: 0.5, borderTopColor: "#eee",
   },
   checkoutBtn: {
-    backgroundColor: "#4CAF50", borderRadius: 14,
+    backgroundColor: "#EA580C", borderRadius: 14,
     paddingVertical: 15, flexDirection: "row",
     alignItems: "center", justifyContent: "center", gap: 8,
   },
@@ -400,7 +400,7 @@ const styles = StyleSheet.create({
   emptyTitle:    { fontSize: 18, fontWeight: "700", color: "#333" },
   emptySubtitle: { fontSize: 13, color: "#999" },
   shopBtn: {
-    backgroundColor: "#4CAF50", paddingHorizontal: 24,
+    backgroundColor: "#EA580C", paddingHorizontal: 24,
     paddingVertical: 12, borderRadius: 12, marginTop: 6,
   },
   shopBtnText: { color: "#fff", fontWeight: "700", fontSize: 14 },

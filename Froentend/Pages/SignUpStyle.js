@@ -21,28 +21,90 @@ export default StyleSheet.create({
 
   // ── Top image ──
   topImage: {
-    width: "110%",
-    height: 265,
-    justifyContent: "flex-end",
-    alignItems: "flex-start",
-    paddingHorizontal: 24,
-    paddingBottom: 28,
+    width: "100%",
+    height: 260,
+    justifyContent: "space-between",
+    overflow: "hidden",
   },
-  title: {
-    fontSize: 18,
+  heroGradient: {
+    ...StyleSheet.absoluteFillObject,
+  },
+  heroTop: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 18,
+    paddingBottom: 12,
+  },
+  backBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: "rgba(5,20,8,0.36)",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.3)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  heroBrand: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+  },
+  heroBrandText: {
+    fontSize: 14.5,
     fontWeight: "800",
     color: C.white,
-    letterSpacing: -0.5,
-    textShadowColor: "rgba(0,0,0,0.35)",
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 6,
+    letterSpacing: -0.2,
+    textShadowColor: "rgba(0,0,0,0.4)",
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 4,
   },
-  subtitle: {
-    fontSize: 32,
-    fontWeight: "900",
-    color: "rgba(255,255,255,0.88)",
-    marginTop: 2,
-    textShadowColor: "rgba(0,0,0,0.25)",
+  heroBrandAccent: { color: "#C8E6C9" },
+  heroBrandAccentBuyer: { color: "#FED7AA" },
+  heroSpacer: { width: 38, height: 38 },
+  heroContent: {
+    paddingHorizontal: 22,
+    paddingBottom: 36,
+  },
+  heroBadge: {
+    alignSelf: "flex-start",
+    backgroundColor: "rgba(255,255,255,0.16)",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.34)",
+    borderRadius: 6,
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    marginBottom: 8,
+  },
+  heroBadgeText: {
+    fontSize: 9.5,
+    fontWeight: "700",
+    color: "#E8F5E9",
+    letterSpacing: 0.8,
+  },
+  heroBadgeBuyer: {
+    backgroundColor: "rgba(124,45,18,0.26)",
+    borderColor: "rgba(254,215,170,0.7)",
+  },
+  heroBadgeTextBuyer: { color: "#FFEDD5" },
+  heroTitle: {
+    fontSize: 27,
+    fontWeight: "800",
+    color: C.white,
+    lineHeight: 33,
+    letterSpacing: -0.6,
+    textShadowColor: "rgba(0,0,0,0.38)",
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 7,
+  },
+  heroSubtitle: {
+    fontSize: 12.5,
+    color: "rgba(255,255,255,0.9)",
+    lineHeight: 18,
+    marginTop: 4,
+    maxWidth: 310,
+    textShadowColor: "rgba(0,0,0,0.3)",
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 4,
   },
@@ -50,83 +112,92 @@ export default StyleSheet.create({
   // ── Form card ──
   formCard: {
     backgroundColor: "#ffffff",
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    marginTop: -20,          // overlap image slightly
+    borderTopLeftRadius: 26,
+    borderTopRightRadius: 26,
+    marginTop: -22,
     paddingHorizontal: 20,
-    paddingTop: 24,
-    flex: 1,
+    paddingTop: 22,
+    paddingBottom: 8,
   },
 
   // ── Role toggle ──
   roleToggle: {
     flexDirection: "row",
-    backgroundColor: "#edf2e8",
-    borderRadius: 12,
+    backgroundColor: "#F1F8F0",
+    borderWidth: 1,
+    borderColor: "#E4EAE0",
+    borderRadius: 14,
     padding: 4,
-    marginBottom: 20,
+    marginBottom: 18,
+    gap: 4,
+  },
+  roleToggleBuyer: {
+    backgroundColor: "#FFF7ED",
+    borderColor: "#F2D8C4",
   },
   roleBtn: {
     flex: 1,
-    paddingVertical: 11,
-    borderRadius: 9,
+    flexDirection: "row",
     alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    paddingVertical: 11,
+    borderRadius: 11,
   },
-  roleBtnActiveGreen: {
-    backgroundColor: "#1a7a3c",
+  roleBtnActive: {
+    backgroundColor: "#2E7D32",
     shadowColor: "#1a7a3c",
     shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.28,
-    shadowRadius: 8,
-    elevation: 4,
-  },
-  roleBtnActiveGold: {
-    backgroundColor: "#e6a817",
-    shadowColor: "#e6a817",
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.32,
+    shadowOpacity: 0.24,
     shadowRadius: 8,
     elevation: 4,
   },
   roleBtnText: {
-    fontSize: 14,
+    fontSize: 13.5,
     fontWeight: "600",
-    color: "#6b7a5e",
+    color: "#5F7263",
   },
-  roleBtnTextWhite: { color: "#ffffff" },
-  roleBtnTextDark:  { color: "#1a2410" },
-
-  infoBoxGold: {
-    backgroundColor: "#fdf3d9",
-    borderLeftColor: "#e6a817",
-  },
-  infoBoxTextGold: {
-    color: "#b07d00",
+  roleBtnTextActive: { color: "#ffffff" },
+  roleBtnActiveBuyer: {
+    backgroundColor: "#C2410C",
+    shadowColor: "#7C2D12",
   },
 
   // ── Info box ──
   infoBox: {
     flexDirection: "row",
-    alignItems: "flex-start",
+    alignItems: "center",
     backgroundColor: C.greenPale,
+    borderWidth: 1,
+    borderColor: "#DCEBDD",
     borderLeftWidth: 3,
     borderLeftColor: C.green,
-    borderRadius: 10,
+    borderRadius: 12,
     padding: 12,
     marginBottom: 18,
-    gap: 8,
+    gap: 9,
   },
-  infoBoxCheck: {
-    fontSize: 14,
-    marginTop: 1,
+  infoIcon: {
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    backgroundColor: C.white,
+    alignItems: "center",
+    justifyContent: "center",
   },
   infoBoxText: {
     flex: 1,
-    fontSize: 13,
-    color: C.green,
+    fontSize: 12.5,
+    color: "#205C2B",
     lineHeight: 19,
     fontWeight: "500",
   },
+  infoBoxBuyer: {
+    backgroundColor: "#FFF1E8",
+    borderColor: "#F2D8C4",
+    borderLeftColor: "#C2410C",
+  },
+  infoBoxTextBuyer: { color: "#7C2D12" },
 
   // ── Form fields ──
   formGroup: {
@@ -250,8 +321,8 @@ export default StyleSheet.create({
   },
 
   btnGold: {
-    backgroundColor: "#e6a817",
-    shadowColor: "#e6a817",
+    backgroundColor: "#C2410C",
+    shadowColor: "#7C2D12",
   },
 
   // ── Login link ──
@@ -267,4 +338,5 @@ export default StyleSheet.create({
     color: C.green,
     fontWeight: "700",
   },
+  loginLinkBoldBuyer: { color: "#C2410C" },
 });

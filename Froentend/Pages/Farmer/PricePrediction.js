@@ -195,8 +195,13 @@ export default function PricePrediction({ navigation, route }) {
           <View style={styles.loadingWrap}>
             <Ionicons name="cloud-offline-outline" size={32} color={THEME.textLight} />
             <Text style={styles.loadingText}>{error}</Text>
-            <TouchableOpacity onPress={() => loadPrediction(selected, district)} style={{ marginTop: 8 }}>
-              <Text style={{ color: THEME.primary, fontFamily: "Poppins_700Bold" }}>Retry</Text>
+            <TouchableOpacity
+              onPress={() => loadPrediction(selected, district)}
+              style={styles.retryBtn}
+              activeOpacity={0.85}
+            >
+              <Ionicons name="refresh" size={15} color="#fff" />
+              <Text style={styles.retryText}>Try again</Text>
             </TouchableOpacity>
           </View>
         ) : prediction ? (
@@ -315,7 +320,16 @@ const styles = StyleSheet.create({
     flexDirection:"row", alignItems:"center",
     paddingHorizontal: 20, paddingTop: 52, paddingBottom: 14, gap: 12,
   },
-  backBtn:     { marginRight: 4 },
+  backBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    backgroundColor: THEME.card,
+    borderWidth: 1,
+    borderColor: THEME.border,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   headerTitle: { fontSize: 20, fontFamily:"Poppins_800ExtraBold", color: THEME.textDark },
   headerSub:   { fontSize: 12, fontFamily:"Poppins_400Regular",   color: THEME.textLight },
   aiBadge: {
@@ -328,7 +342,7 @@ const styles = StyleSheet.create({
   chipScroll:  { maxHeight: 48, marginBottom: 4 },
   chip: {
     paddingHorizontal: 16, paddingVertical: 8,
-    borderRadius: 20, backgroundColor: THEME.card,
+    borderRadius: 10, backgroundColor: THEME.card,
     borderWidth: 1, borderColor: THEME.border,
   },
   chipActive:     { backgroundColor: THEME.primary, borderColor: THEME.primary },
@@ -339,6 +353,12 @@ const styles = StyleSheet.create({
 
   loadingWrap: { alignItems:"center", marginTop: 80, gap: 14, paddingHorizontal: 30 },
   loadingText: { fontSize: 14, fontFamily:"Poppins_500Medium", color: THEME.textLight, textAlign: "center" },
+  retryBtn: {
+    flexDirection: "row", alignItems: "center", gap: 6,
+    backgroundColor: THEME.primary, paddingHorizontal: 18, paddingVertical: 10,
+    borderRadius: 10, marginTop: 10,
+  },
+  retryText: { fontSize: 12.5, fontFamily:"Poppins_700Bold", color: "#fff" },
 
   card: {
     backgroundColor: THEME.card, borderRadius: 18,

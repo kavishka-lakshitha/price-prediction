@@ -5,8 +5,10 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { BASE_URL, FARMER_URL } from "../../config";
-import { colors, spacing, radius, fonts, shadow } from "../../theme";
+import buyerTheme from "../../theme/buyer";
 import { vegetableImage } from "../../constants/images";
+
+const { colors, spacing, radius, fonts, shadow } = buyerTheme;
 
 // ─── HELPERS ──────────────────────────────────────────────────────────────────
 function formatDate(dateStr) {

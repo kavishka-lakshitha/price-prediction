@@ -19,6 +19,7 @@ import {
 } from "@expo-google-fonts/poppins";
 import Svg, { Polyline, Circle } from "react-native-svg";
 import { FARMER_URL } from "../../config";
+import { colors } from "../../theme";
 import { useLanguage } from "../../i18n/LanguageContext";
 
 // The ML model currently only supports these 4 vegetables (see ML Services/predict_api.py /meta).
@@ -29,12 +30,6 @@ const VEG_META = {
   Onion:   { emoji: "🧅", category: "Root Vegetables" },
   Cabbage: { emoji: "🥬", category: "Leafy Greens" },
 };
-const CATEGORIES = [
-  { value: "All", tKey: "all" },
-  { value: "Root Vegetables", tKey: "rootVegetables" },
-  { value: "Leafy Greens", tKey: "leafyGreens" },
-];
-
 // ── Sparkline chart ────────────────────────────────────────────────────────────
 function Sparkline({ prices, trend }) {
   const W = 100, H = 36;
@@ -78,7 +73,7 @@ function TrendBadge({ trend, changePct }) {
 }
 
 // ── Vegetable Card ─────────────────────────────────────────────────────────────
-function VegetableCard({ item, onPress, isWatched, onToggleWatch }) {
+function VegetableCard({ item, onPress, isWatched, onToggleWatch, t }) {
   const isUp   = item.trend === "up";
   const isDown = item.trend === "down";
   const meta   = VEG_META[item.vegetable] || { emoji: "🥗" };
@@ -112,7 +107,7 @@ function VegetableCard({ item, onPress, isWatched, onToggleWatch }) {
       {/* ── Price row ── */}
       <View style={MP.priceRow}>
         <View style={MP.priceBlock}>
-          <Text style={MP.priceLabel}>CURRENT</Text>
+          <Text style={MP.priceLabel}>{t("currentPrice").toUpperCase()}</Text>
           <Text style={MP.priceValue}>Rs {item.currentPrice}</Text>
           <Text style={MP.priceUnit}>per kg</Text>
         </View>
@@ -123,7 +118,7 @@ function VegetableCard({ item, onPress, isWatched, onToggleWatch }) {
         </View>
 
         <View style={[MP.priceBlock, MP.priceBlockRight]}>
-          <Text style={MP.priceLabel}>PREDICTED</Text>
+          <Text style={MP.priceLabel}>{t("predictedPrice").toUpperCase()}</Text>
           <Text style={[
             MP.priceValue,
             { color: isUp ? "#15803d" : isDown ? "#dc2626" : "#b45309" }
@@ -168,7 +163,6 @@ export default function MarketPrices({ navigation, route }) {
   });
 
   const [search, setSearch]     = useState("");
-  const [activeCategory, setActiveCategory] = useState("All");
   const [items, setItems]       = useState([]);
   const [loading, setLoading]   = useState(true);
   const [error, setError]       = useState(null);
@@ -240,12 +234,9 @@ export default function MarketPrices({ navigation, route }) {
 
   useEffect(() => { load(); loadWatchlist(); }, [load, loadWatchlist]);
 
-  const filtered = items.filter(v => {
-    const meta = VEG_META[v.vegetable] || {};
-    const matchSearch   = v.vegetable.toLowerCase().includes(search.toLowerCase());
-    const matchCategory = activeCategory === "All" || meta.category === activeCategory;
-    return matchSearch && matchCategory;
-  });
+  const filtered = items.filter(v =>
+    v.vegetable.toLowerCase().includes(search.toLowerCase())
+  );
 
   const rising  = items.filter(v => v.trend === "up").length;
   const falling = items.filter(v => v.trend === "down").length;
@@ -264,12 +255,19 @@ export default function MarketPrices({ navigation, route }) {
 
       {/* ── Header ── */}
       <View style={MP.header}>
-        <TouchableOpacity style={MP.backBtn} onPress={() => navigation.goBack()}>
-          <Ionicons name="arrow-back" size={20} color="rgba(255,255,255,0.8)" />
-          <Text style={MP.backText}>Back</Text>
-        </TouchableOpacity>
-        <Text style={MP.headerTitle}>{t("marketPrices")} 📈</Text>
-        <Text style={MP.headerSub}>{district} · {t("todaysForecast")}</Text>
+        <View style={MP.headerTop}>
+          <TouchableOpacity style={MP.backBtn} onPress={() => navigation.goBack()} activeOpacity={0.8}>
+            <Ionicons name="arrow-back" size={20} color={colors.onDark} />
+          </TouchableOpacity>
+          <View style={{ flex: 1 }}>
+            <Text style={MP.headerTitle}>{t("marketPrices")}</Text>
+            <Text style={MP.headerSub}>{district} · {t("todaysForecast")}</Text>
+          </View>
+          <View style={MP.livePill}>
+            <View style={MP.liveDot} />
+            <Text style={MP.liveText}>{t("live")}</Text>
+          </View>
+        </View>
 
         <View style={MP.headerStats}>
           <View style={MP.headerStat}>
@@ -301,24 +299,6 @@ export default function MarketPrices({ navigation, route }) {
         )}
       </View>
 
-      {/* ── Category filter ── */}
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={MP.filterRow}
-      >
-        {CATEGORIES.map(cat => (
-          <TouchableOpacity
-            key={cat.value}
-            style={[MP.filterChip, activeCategory === cat.value && MP.filterChipActive]}
-            onPress={() => setActiveCategory(cat.value)}
-          >
-            <Text style={[MP.filterChipText, activeCategory === cat.value && MP.filterChipTextActive]}>
-              {t(cat.tKey)}
-            </Text>
-          </TouchableOpacity>
-        ))}
-      </ScrollView>
 
       {/* ── Cards ── */}
       <ScrollView
@@ -332,9 +312,11 @@ export default function MarketPrices({ navigation, route }) {
           </View>
         ) : error ? (
           <View style={MP.emptyBox}>
+            <MaterialCommunityIcons name="cloud-offline-outline" size={34} color="#9ab59a" />
             <Text style={MP.emptyText}>{error}</Text>
-            <TouchableOpacity onPress={load} style={{ marginTop: 10 }}>
-              <Text style={{ color: "#2d7a4f", fontFamily: "Poppins_700Bold" }}>Retry</Text>
+            <TouchableOpacity onPress={load} style={MP.retryBtn} activeOpacity={0.85}>
+              <Ionicons name="refresh" size={15} color="#fff" />
+              <Text style={MP.retryText}>{t("retry")}</Text>
             </TouchableOpacity>
           </View>
         ) : filtered.length === 0 ? (
@@ -348,6 +330,7 @@ export default function MarketPrices({ navigation, route }) {
               item={item}
               isWatched={!!watched[`${item.vegetable}|${item.district}`]}
               onToggleWatch={() => toggleWatch(item)}
+              t={t}
               onPress={() => navigation.navigate("PricePrediction", {
                 vegetable: item.vegetable,
                 district,

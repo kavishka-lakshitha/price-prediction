@@ -59,7 +59,6 @@ function computeFreshnessAlerts(listings) {
 // ── Quick Actions ──────────────────────────────────────────────────────────────
 const QUICK_CARDS = [
   { key: "addVegetable",  lib: "mci", icon: "sprout",                 tint: "#E8F5E9", color: "#2E7D32" },
-  { key: "priceForecast", lib: "mci", icon: "chart-line",             tint: "#FFF3E0", color: "#E65100" },
   { key: "viewOrders",    lib: "mci", icon: "clipboard-text-outline", tint: "#E3F2FD", color: "#1565C0" },
   { key: "aiAssistant",   lib: "mci", icon: "robot-outline",          tint: "#E0F2F1", color: "#00695C" },
   { key: "sellDecisions", lib: "mci", icon: "scale-balance",          tint: "#FDECEA", color: "#C0392B" },
@@ -98,7 +97,6 @@ export default function FarmerHome({ navigation, route }) {
   const token     = route?.params?.token;
   const farmerId  = route?.params?.id;
 
-  const [pricePredictions, setPricePredictions] = useState([]);
   const [recentOrders,     setRecentOrders]     = useState([]);
   const [stats,            setStats]            = useState({ totalSales: 0, revenue: 0, active: 0 });
   const [loading,          setLoading]          = useState(true);
@@ -121,8 +119,7 @@ export default function FarmerHome({ navigation, route }) {
         "ngrok-skip-browser-warning": "true",
       };
 
-      const [predRes, ordersRes, statsRes, alertsRes, weatherRes, listingsRes] = await Promise.allSettled([
-        fetch(`${FARMER_URL}/api/predictions/all?district=${encodeURIComponent(district)}`, { headers }),
+      const [ordersRes, statsRes, alertsRes, weatherRes, listingsRes] = await Promise.allSettled([
         fetch(`${FARMER_URL}/orders/farmer/${farmerId}?limit=3`, { headers }),
         fetch(`${FARMER_URL}/farmers/${farmerId}/stats`, { headers }),
         fetch(`${FARMER_URL}/api/watchlist/alerts?farmerId=${farmerId}`, { headers }),
@@ -141,18 +138,6 @@ export default function FarmerHome({ navigation, route }) {
       if (alertsRes.status === "fulfilled" && alertsRes.value.ok) {
         const d = await alertsRes.value.json();
         if (d.success) setPriceAlerts(d.data);
-      }
-      if (predRes.status === "fulfilled" && predRes.value.ok) {
-        const d = await predRes.value.json();
-        if (d.success) {
-          setPricePredictions((d.data || []).map(p => ({
-            name: p.vegetable,
-            market: `${p.district} market`,
-            current: Math.round(Number(p.currentPrice) || 0),
-            predicted: Math.round(Number(p.predictedPrice) || 0),
-            trend: p.trend,
-          })));
-        }
       }
       if (ordersRes.status === "fulfilled" && ordersRes.value.ok) {
         const d = await ordersRes.value.json();
@@ -193,7 +178,6 @@ export default function FarmerHome({ navigation, route }) {
     if (key === "addVegetable")  navigation?.navigate("AddVegetable", { farmerId, id: farmerId, token, district });
     if (key === "aiAssistant")   goAIChat();
     if (key === "viewOrders")    navigation?.navigate("ViewOrders", { farmerId, token, district });
-    if (key === "priceForecast") navigation?.navigate("MarketPrices", { farmerId, token, district });
     if (key === "sellDecisions") navigation?.navigate("SellDecisions", { farmerId, token, district });
     if (key === "messages")      navigation?.navigate("FarmerChatList", { farmerId, token });
   };
@@ -446,58 +430,6 @@ export default function FarmerHome({ navigation, route }) {
           </TouchableOpacity>
         </View>
 
-        {/* ── Price Predictions ── */}
-        <View style={[s.block, { paddingTop: 4 }]}>
-          <SectionHeader
-            icon="trending-up-outline"
-            title={t("pricePredictions")}
-            actionLabel={t("seeAll")}
-            onAction={() => navigation?.navigate("MarketPrices", { farmerId, token, district })}
-          />
-
-          {loading ? (
-            <ActivityIndicator color={colors.green600} style={{ marginTop: 20 }} />
-          ) : pricePredictions.length === 0 ? (
-            <Text style={s.emptyText}>No price data available</Text>
-          ) : (
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ gap: 12, paddingRight: 4, paddingBottom: 4 }}
-            >
-              {pricePredictions.map((item, i) => (
-                <View key={i} style={s.predCard}>
-                  <View style={[s.predIcon, { backgroundColor: item.iconBg || colors.green50 }]}>
-                    <Icon lib={item.lib || "mci"} name={item.icon || "leaf"} size={22} color={item.iconColor || colors.green700} />
-                  </View>
-                  <Text style={s.predName} numberOfLines={1}>{item.name}</Text>
-                  <Text style={s.predMarket} numberOfLines={1}>{item.market}</Text>
-
-                  <View style={s.predDivider} />
-
-                  <View style={s.predRow}>
-                    <Text style={s.predKey}>Current</Text>
-                    <Text style={s.predCurrent}>Rs. {item.current}</Text>
-                  </View>
-                  <View style={s.predRow}>
-                    <Text style={s.predKey}>Predicted</Text>
-                    <View style={{ flexDirection: "row", alignItems: "center", gap: 3 }}>
-                      <MaterialCommunityIcons
-                        name={item.trend === "up" ? "trending-up" : "trending-down"}
-                        size={13}
-                        color={item.trend === "up" ? colors.green600 : colors.danger}
-                      />
-                      <Text style={[s.predPred, { color: item.trend === "up" ? colors.green600 : colors.danger }]}>
-                        Rs. {item.predicted}
-                      </Text>
-                    </View>
-                  </View>
-                </View>
-              ))}
-            </ScrollView>
-          )}
-        </View>
-
         {/* ── Recent Orders ── */}
         <View style={s.block}>
           <SectionHeader
@@ -697,22 +629,96 @@ const s = StyleSheet.create({
   subsidySub: { fontFamily: fonts.regular, fontSize: 11, color: colors.info, marginTop: 2 },
 
   // Price predictions
-  predCard: {
-    width: 156, backgroundColor: colors.surface, borderRadius: radius.lg,
-    borderWidth: 1, borderColor: colors.border, padding: spacing.sm + 2,
-    ...shadow.soft,
+  forecastCard: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.xl,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: spacing.md,
+    ...shadow.card,
   },
-  predIcon: {
-    width: 44, height: 44, borderRadius: radius.md,
-    alignItems: "center", justifyContent: "center", marginBottom: 10,
+  forecastHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: spacing.sm,
+    marginBottom: spacing.sm,
   },
-  predName: { fontFamily: fonts.bold, fontSize: 13.5, color: colors.textDark },
-  predMarket: { fontFamily: fonts.regular, fontSize: 10.5, color: colors.textMuted, marginTop: 1 },
-  predDivider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.divider, marginVertical: 10 },
-  predRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 5 },
-  predKey: { fontFamily: fonts.regular, fontSize: 10.5, color: colors.textMuted },
-  predCurrent: { fontFamily: fonts.semibold, fontSize: 12.5, color: colors.green700 },
-  predPred: { fontFamily: fonts.bold, fontSize: 12.5 },
+  forecastHeaderLeft: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
+    flex: 1,
+  },
+  forecastHeaderIcon: {
+    width: 38, height: 38, borderRadius: radius.md,
+    backgroundColor: colors.green100,
+    alignItems: "center", justifyContent: "center",
+  },
+  forecastTitle: { fontFamily: fonts.bold, fontSize: 15.5, color: colors.textDark },
+  forecastSub: { fontFamily: fonts.regular, fontSize: 10.5, color: colors.textMuted, marginTop: 1 },
+  livePill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    backgroundColor: colors.green50,
+    borderWidth: 1,
+    borderColor: colors.green100,
+    paddingHorizontal: 9,
+    paddingVertical: 5,
+    borderRadius: radius.xs,
+  },
+  liveDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.green500 },
+  liveText: { fontFamily: fonts.bold, fontSize: 9.5, color: colors.green700, letterSpacing: 0.6 },
+
+  forecastRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    paddingVertical: 11,
+  },
+  forecastRowBorder: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.divider },
+  forecastVegIcon: {
+    width: 36, height: 36, borderRadius: radius.sm,
+    backgroundColor: colors.green50,
+    alignItems: "center", justifyContent: "center",
+  },
+  forecastName: { fontFamily: fonts.bold, fontSize: 13.5, color: colors.textDark },
+  forecastMarket: { fontFamily: fonts.regular, fontSize: 10.5, color: colors.textMuted, marginTop: 1 },
+  forecastPriceBlock: { alignItems: "flex-end" },
+  forecastPrice: { fontFamily: fonts.extrabold, fontSize: 15, color: colors.textDark, letterSpacing: -0.2 },
+  forecastCurrent: { fontFamily: fonts.regular, fontSize: 9.5, color: colors.textMuted, marginTop: 1 },
+  forecastDelta: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 2,
+    borderRadius: radius.xs,
+    paddingHorizontal: 6,
+    paddingVertical: 4,
+    minWidth: 46,
+    justifyContent: "center",
+  },
+  forecastDeltaText: { fontFamily: fonts.bold, fontSize: 10 },
+  forecastEmpty: {
+    fontFamily: fonts.regular,
+    fontSize: 12.5,
+    color: colors.textMuted,
+    textAlign: "center",
+    paddingVertical: 22,
+  },
+  forecastBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    backgroundColor: colors.green50,
+    borderWidth: 1,
+    borderColor: colors.green100,
+    borderRadius: radius.md,
+    paddingVertical: 12,
+    marginTop: spacing.sm,
+  },
+  forecastBtnText: { fontFamily: fonts.bold, fontSize: 12.5, color: colors.green700 },
 
   // Orders
   orderCard: {

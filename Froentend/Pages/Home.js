@@ -24,14 +24,14 @@ function RoleCard({ tint, icon, title, subtitle, onPress }) {
   return (
     <TouchableOpacity activeOpacity={0.9} onPress={onPress} style={styles.roleCard}>
       <View style={[styles.roleIcon, { backgroundColor: tint.bg }]}>
-        <Ionicons name={icon} size={24} color={tint.fg} />
+        <Ionicons name={icon} size={21} color={tint.fg} />
       </View>
       <View style={{ flex: 1 }}>
         <Text style={styles.roleTitle}>{title}</Text>
         <Text style={styles.roleSubtitle}>{subtitle}</Text>
       </View>
       <View style={[styles.roleChevron, { backgroundColor: tint.bg }]}>
-        <Ionicons name="arrow-forward" size={16} color={tint.fg} />
+        <Ionicons name="arrow-forward" size={14} color={tint.fg} />
       </View>
     </TouchableOpacity>
   );
@@ -116,10 +116,6 @@ export default function Home() {
             <Ionicons name="person-add-outline" size={17} color="#fff" />
             <Text style={styles.createBtnText}>Create a new account</Text>
           </TouchableOpacity>
-
-          <Text style={styles.legal}>
-            Connecting surplus harvests to valuable markets everywhere.
-          </Text>
         </View>
       </ScrollView>
     </View>
@@ -133,7 +129,7 @@ const styles = StyleSheet.create({
   hero: { height: HERO_H, width: "100%", backgroundColor: colors.green900, justifyContent: "space-between" },
   heroScrim: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: "rgba(9, 22, 11, 0.42)",
+    backgroundColor: "rgba(14, 42, 11, 0.5)",
   },
 
   brandRow: {
@@ -172,57 +168,51 @@ const styles = StyleSheet.create({
 
   // ── Sheet ──
   sheet: {
-    marginTop: -radius.xxl,
-    backgroundColor: colors.surface,
+    marginTop: -radius.xl,
+    backgroundColor: colors.green50,
     borderTopLeftRadius: radius.xxl,
     borderTopRightRadius: radius.xxl,
-    paddingHorizontal: spacing.xl,
-    paddingTop: spacing.sm,
-    paddingBottom: spacing.lg,
+    borderTopWidth: 1,
+    borderColor: "#DCEBDD",
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.xs,
+    paddingBottom: spacing.md,
     ...shadow.card,
   },
   grabber: {
-    alignSelf: "center", width: 40, height: 4, borderRadius: 2,
-    backgroundColor: colors.border, marginBottom: spacing.md,
+    alignSelf: "center", width: 38, height: 4, borderRadius: 2,
+    backgroundColor: colors.green200, marginBottom: 10,
   },
-  sheetTitle: { fontFamily: fonts.bold, fontSize: 16, color: colors.textDark, marginBottom: spacing.md },
+  sheetTitle: { fontFamily: fonts.bold, fontSize: 15, color: colors.green800, marginBottom: 10 },
 
   roleCard: {
     flexDirection: "row",
     alignItems: "center",
-    gap: spacing.md,
+    gap: spacing.sm,
     backgroundColor: colors.surface,
-    borderRadius: radius.lg,
+    borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: colors.border,
-    padding: spacing.md,
-    marginBottom: spacing.sm + 4,
+    borderColor: "#DCEBDD",
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 10,
+    marginBottom: 9,
     ...shadow.soft,
   },
-  roleIcon: { width: 50, height: 50, borderRadius: radius.md, alignItems: "center", justifyContent: "center" },
-  roleTitle: { fontFamily: fonts.bold, fontSize: 16, color: colors.textDark },
-  roleSubtitle: { fontFamily: fonts.regular, fontSize: 12.5, color: colors.textSub, marginTop: 3, lineHeight: 18 },
-  roleChevron: { width: 34, height: 34, borderRadius: 17, alignItems: "center", justifyContent: "center" },
+  roleIcon: { width: 42, height: 42, borderRadius: 12, alignItems: "center", justifyContent: "center" },
+  roleTitle: { fontFamily: fonts.bold, fontSize: 15, color: colors.textDark },
+  roleSubtitle: { fontFamily: fonts.regular, fontSize: 11.5, color: colors.textSub, marginTop: 1, lineHeight: 16 },
+  roleChevron: { width: 30, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center" },
 
   createBtn: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
-    paddingVertical: 15,
+    paddingVertical: 13,
     borderRadius: radius.md,
     backgroundColor: colors.green600,
-    marginTop: spacing.xs,
+    marginTop: 3,
     ...shadow.soft,
   },
-  createBtnText: { fontFamily: fonts.semibold, fontSize: 14.5, color: "#fff" },
-
-  legal: {
-    textAlign: "center",
-    fontFamily: fonts.regular,
-    fontSize: 11,
-    color: colors.textMuted,
-    marginTop: spacing.lg,
-    lineHeight: 16,
-  },
+  createBtnText: { fontFamily: fonts.semibold, fontSize: 14, color: "#fff" },
 });

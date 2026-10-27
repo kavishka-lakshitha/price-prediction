@@ -4,8 +4,7 @@ import { View, Text, FlatList, TouchableOpacity, TextInput, StatusBar, ActivityI
 import { useFonts, Poppins_400Regular, Poppins_500Medium, Poppins_600SemiBold, Poppins_700Bold, Poppins_800ExtraBold } from "@expo-google-fonts/poppins";
 import { Ionicons } from "@expo/vector-icons";
 import { BASE_URL } from "../../config";
-
-const THEME = { primary:"#4a6741",primaryDark:"#2e5c29",primaryBg:"#e8f5e9",gold:"#b07d00",bg:"#f7f9f4",card:"#ffffff",border:"#dce8dc",textDark:"#1c3d1a",textMid:"#4a6741",textLight:"#7a9e76" };
+import { buyerColors as THEME } from "../../theme/buyer";
 
 function formatTime(d){return new Date(d).toLocaleTimeString("en-US",{hour:"2-digit",minute:"2-digit",hour12:true});}
 

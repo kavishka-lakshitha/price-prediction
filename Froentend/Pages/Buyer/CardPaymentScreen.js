@@ -266,7 +266,7 @@ const styles = StyleSheet.create({
 
   // Card visual
   cardPreview: {
-    backgroundColor: "#2E7D32",
+    backgroundColor: "#7C2D12",
     borderRadius: 18, padding: 22, marginBottom: 20,
     elevation: 4, shadowColor: "#000",
     shadowOpacity: 0.15, shadowRadius: 10,
@@ -275,14 +275,14 @@ const styles = StyleSheet.create({
   cardTop: {
     flexDirection: "row", justifyContent: "space-between", marginBottom: 24,
   },
-  cardBankLabel: { color: "#A5D6A7", fontSize: 13, fontWeight: "600" },
+  cardBankLabel: { color: "#FED7AA", fontSize: 13, fontWeight: "600" },
   cardTypeLabel: { fontSize: 14, color: "#fff" },
   cardNumberPreview: {
     color: "#fff", fontSize: 20, fontWeight: "700",
     letterSpacing: 2, marginBottom: 24,
   },
   cardBottom:    { flexDirection: "row", justifyContent: "space-between" },
-  cardFieldLabel:{ color: "#A5D6A7", fontSize: 9, fontWeight: "600" },
+  cardFieldLabel:{ color: "#FED7AA", fontSize: 9, fontWeight: "600" },
   cardFieldVal:  { color: "#fff", fontSize: 13, fontWeight: "600", marginTop: 2 },
 
   // Form
@@ -312,10 +312,10 @@ const styles = StyleSheet.create({
     borderTopWidth: 0.5, borderTopColor: "#eee",
   },
   payBtn: {
-    backgroundColor: "#4CAF50", borderRadius: 14,
+    backgroundColor: "#C2410C", borderRadius: 14,
     paddingVertical: 16, flexDirection: "row",
     alignItems: "center", justifyContent: "center", gap: 8,
   },
-  payBtnDisabled: { backgroundColor: "#A5D6A7" },
+  payBtnDisabled: { backgroundColor: "#FDBA74" },
   payText: { color: "#fff", fontSize: 16, fontWeight: "700" },
 });

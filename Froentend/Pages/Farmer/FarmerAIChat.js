@@ -2,9 +2,10 @@
 import React, { useState, useRef, useEffect } from "react";
 import {
   View, Text, TextInput, TouchableOpacity, FlatList,
-  StatusBar, SafeAreaView, ActivityIndicator, KeyboardAvoidingView,
+  StatusBar, ActivityIndicator, KeyboardAvoidingView,
   Platform, StyleSheet, Animated,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   useFonts, Poppins_400Regular, Poppins_500Medium,
   Poppins_600SemiBold, Poppins_700Bold, Poppins_800ExtraBold,
@@ -135,6 +136,7 @@ export default function FarmerAIChat({ navigation, route }) {
 
   const flatListRef = useRef(null);
   const inputRef    = useRef(null);
+  const insets      = useSafeAreaInsets();
 
   const [fontsLoaded] = useFonts({
     Poppins_400Regular, Poppins_500Medium,
@@ -326,11 +328,11 @@ export default function FarmerAIChat({ navigation, route }) {
 
   // ─── RENDER ────────────────────────────────────────────────────────────────
   return (
-    <SafeAreaView style={styles.container}>
+    <View style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor={THEME.primaryDark} />
 
       {/* ── HEADER ────────────────────────────────────────────────────── */}
-      <View style={styles.header}>
+      <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Ionicons name="arrow-back" size={22} color="#fff" />
         </TouchableOpacity>
@@ -365,7 +367,7 @@ export default function FarmerAIChat({ navigation, route }) {
       {/* ── MESSAGES ──────────────────────────────────────────────────── */}
       <KeyboardAvoidingView
         style={{ flex: 1 }}
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
         keyboardVerticalOffset={0}
       >
         <FlatList
@@ -374,6 +376,8 @@ export default function FarmerAIChat({ navigation, route }) {
           keyExtractor={m => m.id}
           contentContainerStyle={styles.messageList}
           showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
           onContentSizeChange={() => flatListRef.current?.scrollToEnd({ animated: true })}
           renderItem={({ item, index }) => (
             <MessageBubble message={item} isLast={index === messages.length - 1} />
@@ -431,6 +435,7 @@ export default function FarmerAIChat({ navigation, route }) {
             <FlatList
               horizontal
               showsHorizontalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
               data={SUGGESTIONS}
               keyExtractor={s => s.label}
               contentContainerStyle={{ paddingHorizontal: 14, gap: 8 }}
@@ -449,7 +454,7 @@ export default function FarmerAIChat({ navigation, route }) {
         )}
 
         {/* ── INPUT BAR ─────────────────────────────────────────────── */}
-        <View style={styles.inputBar}>
+        <View style={[styles.inputBar, { paddingBottom: Math.max(insets.bottom, 10) }]}>
           <TouchableOpacity
             style={styles.suggestionToggle}
             onPress={() => setShowSuggestions(s => !s)}
@@ -471,6 +476,10 @@ export default function FarmerAIChat({ navigation, route }) {
             multiline
             maxLength={500}
             returnKeyType="send"
+            onFocus={() => {
+              setShowSuggestions(false);
+              setTimeout(() => flatListRef.current?.scrollToEnd({ animated: true }), 250);
+            }}
             onSubmitEditing={() => sendMessage()}
           />
 
@@ -479,6 +488,7 @@ export default function FarmerAIChat({ navigation, route }) {
             onPress={() => sendMessage()}
             disabled={!input.trim() || loading}
             activeOpacity={0.8}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           >
             {loading
               ? <ActivityIndicator size="small" color="#fff" />
@@ -487,7 +497,7 @@ export default function FarmerAIChat({ navigation, route }) {
           </TouchableOpacity>
         </View>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -499,8 +509,7 @@ const styles = StyleSheet.create({
   header: {
     backgroundColor: THEME.primaryDark,
     flexDirection:"row", alignItems:"center",
-    paddingHorizontal: 16, paddingVertical: 14,
-    paddingTop: Platform.OS === "android" ? 44 : 14,
+    paddingHorizontal: 16, paddingBottom: 14,
     gap: 12,
   },
   backBtn:    {},

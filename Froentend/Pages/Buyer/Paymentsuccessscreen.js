@@ -90,7 +90,7 @@ export default function PaymentSuccessScreen({ navigation, route }) {
             style={styles.trackBtn}
             onPress={() => navigation.navigate("OrderTracking", { orderId })}
           >
-            <Ionicons name="location-outline" size={18} color="#4CAF50" />
+            <Ionicons name="location-outline" size={18} color="#C2410C" />
             <Text style={styles.trackText}> Track Order</Text>
           </TouchableOpacity>
 
@@ -120,13 +120,13 @@ const styles = StyleSheet.create({
   subtitle: { fontSize: 14, color: "#888", marginTop: 6, textAlign: "center" },
 
   orderIdCard: {
-    backgroundColor: "#F1F8E9", borderRadius: 12,
+    backgroundColor: "#FFF1E8", borderRadius: 12,
     paddingHorizontal: 20, paddingVertical: 12,
     alignItems: "center", marginTop: 24, marginBottom: 8,
-    borderWidth: 0.5, borderColor: "#C8E6C9", minWidth: 220,
+    borderWidth: 0.5, borderColor: "#F2D8C4", minWidth: 220,
   },
   orderIdLabel: { fontSize: 11, color: "#888", marginBottom: 4 },
-  orderIdVal:   { fontSize: 15, fontWeight: "700", color: "#2E7D32", fontFamily: "monospace" },
+  orderIdVal:   { fontSize: 15, fontWeight: "700", color: "#C2410C", fontFamily: "monospace" },
 
   amountRow: {
     flexDirection: "row", gap: 8, alignItems: "center", marginBottom: 24,
@@ -146,12 +146,12 @@ const styles = StyleSheet.create({
   btns: { width: "100%", marginTop: 32, gap: 12 },
   trackBtn: {
     flexDirection: "row", alignItems: "center", justifyContent: "center",
-    borderWidth: 1.5, borderColor: "#4CAF50",
+    borderWidth: 1.5, borderColor: "#EA580C",
     borderRadius: 14, paddingVertical: 14,
   },
-  trackText: { color: "#4CAF50", fontSize: 15, fontWeight: "700" },
+  trackText: { color: "#C2410C", fontSize: 15, fontWeight: "700" },
   homeBtn: {
-    backgroundColor: "#4CAF50", borderRadius: 14,
+    backgroundColor: "#C2410C", borderRadius: 14,
     paddingVertical: 14, alignItems: "center",
   },
   homeText: { color: "#fff", fontSize: 15, fontWeight: "700" },

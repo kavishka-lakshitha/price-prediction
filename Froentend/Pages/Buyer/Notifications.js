@@ -5,13 +5,12 @@ import { useFonts, Poppins_400Regular, Poppins_500Medium, Poppins_600SemiBold, P
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { Ionicons } from "@expo/vector-icons";
 import { BASE_URL } from "../../config";
-
-const THEME = { primary:"#4a6741",primaryDark:"#2e5c29",primaryBg:"#e8f5e9",gold:"#b07d00",bg:"#f7f9f4",card:"#ffffff",border:"#dce8dc",textDark:"#1c3d1a",textMid:"#4a6741",textLight:"#7a9e76" };
+import { buyerColors as THEME } from "../../theme/buyer";
 const NOTIF_ICONS = {
   order_update:{icon:"package-variant",color:"#1565c0",bg:"#e3f2fd"},
   new_message: {icon:"message-text",  color:"#6a1b9a",bg:"#f3e5f5"},
   price_alert: {icon:"trending-up",   color:"#b07d00",bg:"#fff8e1"},
-  default:     {icon:"bell",          color:"#4a6741",bg:"#e8f5e9"},
+  default:     {icon:"bell",          color:"#C2410C",bg:"#FFF1E8"},
 };
 function timeAgo(d){const diff=Math.floor((Date.now()-new Date(d))/60000);if(diff<1)return "Just now";if(diff<60)return diff+"m ago";if(diff<1440)return Math.floor(diff/60)+"h ago";return Math.floor(diff/1440)+"d ago";}
 

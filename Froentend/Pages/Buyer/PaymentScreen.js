@@ -52,8 +52,8 @@ const PAYMENT_METHODS = [
     label: "Cash on Delivery",
     subtitle: "Pay when you receive",
     icon: "cash-outline",
-    color: "#2E7D32",
-    bg: "#E8F5E9",
+    color: "#C2410C",
+    bg: "#FFF1E8",
     popular: false,
   },
 ];
@@ -254,7 +254,7 @@ export default function PaymentScreen({ navigation, route }) {
           <Text style={styles.sectionTitle}>Delivery Details</Text>
           <View style={styles.inputCard}>
             <View style={styles.inputRow}>
-              <Ionicons name="location-outline" size={18} color="#4CAF50" />
+              <Ionicons name="location-outline" size={18} color="#C2410C" />
               <TextInput
                 style={styles.input}
                 placeholder="Delivery address"
@@ -266,7 +266,7 @@ export default function PaymentScreen({ navigation, route }) {
             </View>
             <View style={styles.inputDivider} />
             <View style={styles.inputRow}>
-              <Ionicons name="call-outline" size={18} color="#4CAF50" />
+              <Ionicons name="call-outline" size={18} color="#C2410C" />
               <TextInput
                 style={styles.input}
                 placeholder="Mobile number  (07X XXXXXXX)"
@@ -326,7 +326,7 @@ export default function PaymentScreen({ navigation, route }) {
 
         {/* ── SECURE NOTE ─────────────────────────────────────────────────── */}
         <View style={styles.secureNote}>
-          <Ionicons name="shield-checkmark-outline" size={14} color="#4CAF50" />
+          <Ionicons name="shield-checkmark-outline" size={14} color="#C2410C" />
           <Text style={styles.secureText}>
             {" "}Payments are 256-bit SSL encrypted and secure
           </Text>
@@ -396,7 +396,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 0.5, borderTopColor: "#eee", paddingTop: 8, marginTop: 2,
   },
   totalLabel: { fontSize: 15, fontWeight: "700" },
-  totalVal:   { fontSize: 15, fontWeight: "700", color: "#2E7D32" },
+  totalVal:   { fontSize: 15, fontWeight: "700", color: "#C2410C" },
 
   inputCard: {
     backgroundColor: "#fff", borderRadius: 14, padding: 6,
@@ -415,7 +415,7 @@ const styles = StyleSheet.create({
     elevation: 2, shadowColor: "#000", shadowOpacity: 0.05,
     shadowRadius: 6, shadowOffset: { width: 0, height: 2 },
   },
-  methodCardActive: { borderColor: "#4CAF50", backgroundColor: "#FAFFFE" },
+    methodCardActive: { borderColor: "#EA580C", backgroundColor: "#FFF9F3" },
   methodIcon: {
     width: 44, height: 44, borderRadius: 12,
     justifyContent: "center", alignItems: "center", marginRight: 12,
@@ -425,19 +425,19 @@ const styles = StyleSheet.create({
   methodLabel:    { fontSize: 15, fontWeight: "600", color: "#111" },
   methodSubtitle: { fontSize: 12, color: "#888", marginTop: 2 },
   popularBadge: {
-    backgroundColor: "#E8F5E9", paddingHorizontal: 6,
+    backgroundColor: "#FFF1E8", paddingHorizontal: 6,
     paddingVertical: 2, borderRadius: 5,
   },
-  popularText: { fontSize: 10, color: "#2E7D32", fontWeight: "600" },
+  popularText: { fontSize: 10, color: "#C2410C", fontWeight: "600" },
 
   radio: {
     width: 20, height: 20, borderRadius: 10,
     borderWidth: 2, borderColor: "#ddd",
     justifyContent: "center", alignItems: "center",
   },
-  radioActive: { borderColor: "#4CAF50" },
+    radioActive: { borderColor: "#EA580C" },
   radioDot: {
-    width: 10, height: 10, borderRadius: 5, backgroundColor: "#4CAF50",
+    width: 10, height: 10, borderRadius: 5, backgroundColor: "#EA580C",
   },
 
   secureNote: {
@@ -451,10 +451,10 @@ const styles = StyleSheet.create({
     borderTopWidth: 0.5, borderTopColor: "#eee",
   },
   payBtn: {
-    backgroundColor: "#4CAF50", borderRadius: 14,
+    backgroundColor: "#C2410C", borderRadius: 14,
     paddingVertical: 16, flexDirection: "row",
     alignItems: "center", justifyContent: "center", gap: 8,
   },
-  payBtnDisabled: { backgroundColor: "#A5D6A7" },
+  payBtnDisabled: { backgroundColor: "#FDBA74" },
   payText: { color: "#fff", fontSize: 16, fontWeight: "700" },
 });

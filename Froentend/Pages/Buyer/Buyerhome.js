@@ -1,10 +1,10 @@
 // Pages/Buyer/BuyerHome.js
 // FreshLanka — Buyer Home Screen (updated)
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import {
   View, Text, ScrollView, TouchableOpacity,
-  StatusBar, ActivityIndicator, TextInput, Image,
+  StatusBar, ActivityIndicator, TextInput, Image, StyleSheet,
 } from "react-native";
 import {
   useFonts, Poppins_400Regular, Poppins_500Medium,
@@ -14,13 +14,116 @@ import { MaterialCommunityIcons, MaterialIcons, Ionicons } from "@expo/vector-ic
 import { BASE_URL, FARMER_URL } from "../../config";
 import { AppImage } from "../../components/ui";
 import { remote } from "../../constants/images";
+import { buyerColors as THEME } from "../../theme/buyer";
 
-const THEME = {
-  primary:"#4a6741", primaryDark:"#2e5c29", primaryBg:"#e8f5e9",
-  gold:"#b07d00", goldLight:"#fff8e1",
-  bg:"#f7f9f4", card:"#ffffff", border:"#dce8dc",
-  textDark:"#1c3d1a", textMid:"#4a6741", textLight:"#7a9e76",
-};
+const buyerStyles = StyleSheet.create({
+  statCard: {
+    flex: 1,
+    backgroundColor: THEME.card,
+    borderRadius: 14,
+    paddingVertical: 12,
+    paddingHorizontal: 8,
+    borderWidth: 1,
+    borderColor: THEME.border,
+    alignItems: "center",
+    shadowColor: THEME.primaryDark,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.06,
+    elevation: 2,
+  },
+  statIcon: {
+    width: 32, height: 32, borderRadius: 10,
+    alignItems: "center", justifyContent: "center", marginBottom: 6,
+  },
+  statValue: {
+    fontSize: 17, fontFamily: "Poppins_800ExtraBold", color: THEME.textDark,
+  },
+  statLabel: {
+    fontSize: 9.5, fontFamily: "Poppins_500Medium", color: THEME.textLight, marginTop: 2,
+  },
+  quickCard: {
+    width: "48.5%",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    backgroundColor: THEME.card,
+    borderRadius: 14,
+    paddingVertical: 13,
+    paddingHorizontal: 12,
+    borderWidth: 1,
+    borderColor: THEME.border,
+    shadowColor: THEME.primaryDark,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.06,
+    elevation: 2,
+  },
+  quickIcon: {
+    width: 40, height: 40, borderRadius: 11,
+    alignItems: "center", justifyContent: "center",
+  },
+  quickTitle: {
+    fontSize: 12, fontFamily: "Poppins_700Bold", color: THEME.textDark,
+  },
+  quickSub: {
+    fontSize: 9.5, fontFamily: "Poppins_400Regular", color: THEME.textLight, marginTop: 2,
+  },
+  primaryAction: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    backgroundColor: THEME.primary,
+    borderRadius: 16,
+    paddingVertical: 15,
+    paddingHorizontal: 16,
+    shadowColor: THEME.primaryDark,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.24,
+    elevation: 5,
+  },
+  primaryIcon: {
+    width: 42, height: 42, borderRadius: 13,
+    alignItems: "center", justifyContent: "center",
+    backgroundColor: "rgba(255,255,255,0.18)",
+    borderWidth: 1, borderColor: "rgba(255,255,255,0.24)",
+  },
+  primaryTitle: {
+    fontSize: 15.5, fontFamily: "Poppins_700Bold", color: "#ffffff",
+  },
+  primarySub: {
+    fontSize: 11, fontFamily: "Poppins_400Regular",
+    color: "rgba(255,255,255,0.8)", marginTop: 2,
+  },
+  actionRow: {
+    flexDirection: "row", gap: 9, marginTop: 10,
+  },
+  secondaryAction: {
+    flex: 1,
+    alignItems: "center",
+    backgroundColor: THEME.card,
+    borderRadius: 14,
+    paddingVertical: 13,
+    paddingHorizontal: 6,
+    borderWidth: 1,
+    borderColor: THEME.border,
+    shadowColor: THEME.primaryDark,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.06,
+    elevation: 2,
+  },
+  secondaryIcon: {
+    width: 36, height: 36, borderRadius: 11,
+    alignItems: "center", justifyContent: "center", marginBottom: 7,
+    backgroundColor: THEME.primaryBg,
+  },
+  secondaryTitle: {
+    fontSize: 11, fontFamily: "Poppins_700Bold",
+    color: THEME.textDark, textAlign: "center",
+  },
+});
 
 const SL_DISTRICTS = [
   "Colombo","Gampaha","Kalutara","Kandy","Matale","Nuwara Eliya",
@@ -28,11 +131,10 @@ const SL_DISTRICTS = [
   "Moneragala","Ratnapura","Kegalle",
 ];
 
-const QUICK_ACTIONS = [
-  { label:"Browse\nVegetables", icon:"storefront-outline", lib:"ion", iconColor:"#2e7d32", iconBg:"#e8f5e9", screen:"VegetableList" },
-  { label:"Find\nFarmers",      icon:"search-outline",     lib:"ion", iconColor:"#c2410c", iconBg:"#fff3e0", screen:"BuyerMatch"    },
-  { label:"My\nOrders",         icon:"receipt-outline",   lib:"ion", iconColor:"#1565c0", iconBg:"#e3f2fd", screen:"MyOrders"       },
-  { label:"Messages",           icon:"chatbubble-outline",lib:"ion", iconColor:"#6a1b9a", iconBg:"#f3e5f5", screen:"ChatList"       },
+const SECONDARY_ACTIONS = [
+  { label:"Find Farmers", icon:"search-outline",     screen:"BuyerMatch" },
+  { label:"My Orders",    icon:"receipt-outline",    screen:"MyOrders"   },
+  { label:"Messages",     icon:"chatbubble-outline", screen:"ChatList"   },
 ];
 
 function Icon({lib,name,size,color}) {
@@ -51,7 +153,7 @@ function getVegIcon(name="") {
   if(n.includes("broccoli"))return {icon:"broccoli", color:"#388e3c",bg:"#e8f5e9"};
   if(n.includes("potato"))  return {icon:"food", color:"#795548",bg:"#efebe9"};
   if(n.includes("onion"))   return {icon:"circle-slice-8", color:"#7b1fa2",bg:"#f3e5f5"};
-  return {icon:"leaf", color:"#4a6741",bg:"#e8f5e9"};
+  return {icon:"leaf", color:"#C2410C",bg:"#FFF1E8"};
 }
 
 // Handles the real photos JSONB shape: [{ filename, url, is_cover }]
@@ -91,45 +193,25 @@ function SectionHeader({iconLib,iconName,title,onSeeAll}) {
 }
 
 function DistrictScroll() {
-  const scrollRef = useRef(null);
-  const offsetX   = useRef(0);
-  const doubled   = [...SL_DISTRICTS, ...SL_DISTRICTS];
-
-  useEffect(()=>{
-    let frame;
-    const SPEED = 0.6;
-    const TOTAL_WIDTH = SL_DISTRICTS.length * 110;
-    const tick = ()=>{
-      offsetX.current += SPEED;
-      if(offsetX.current >= TOTAL_WIDTH) offsetX.current = 0;
-      scrollRef.current?.scrollTo({x: offsetX.current, animated: false});
-      frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    return ()=> cancelAnimationFrame(frame);
-  },[]);
-
   return (
-    <View style={{marginBottom:20}}>
+    <View style={{marginBottom:22}}>
       <View style={{flexDirection:"row",alignItems:"center",paddingHorizontal:20,marginBottom:10,gap:8}}>
         <Ionicons name="location-outline" size={15} color={THEME.primary}/>
-        <Text style={{fontSize:13,fontFamily:"Poppins_600SemiBold",color:THEME.textDark}}>
+        <Text style={{fontSize:13,fontFamily:"Poppins_700Bold",color:THEME.textDark}}>
           Farms delivering island-wide
         </Text>
       </View>
       <ScrollView
-        ref={scrollRef}
         horizontal
         showsHorizontalScrollIndicator={false}
-        scrollEnabled={false}
         contentContainerStyle={{paddingHorizontal:20,gap:8}}>
-        {doubled.map((d,i)=>(
+        {SL_DISTRICTS.map((d,i)=>(
           <View key={i} style={{
-            backgroundColor:THEME.card,borderRadius:20,paddingHorizontal:14,paddingVertical:7,
+            backgroundColor:THEME.card,borderRadius:10,paddingHorizontal:14,paddingVertical:7,
             borderWidth:1,borderColor:THEME.border,flexDirection:"row",alignItems:"center",gap:5,
           }}>
             <Ionicons name="pin-outline" size={11} color={THEME.primary}/>
-            <Text style={{fontSize:12,fontFamily:"Poppins_500Medium",color:THEME.textMid,whiteSpace:"nowrap"}}>{d}</Text>
+            <Text style={{fontSize:12,fontFamily:"Poppins_500Medium",color:THEME.textMid}}>{d}</Text>
           </View>
         ))}
       </ScrollView>
@@ -193,48 +275,59 @@ export default function BuyerHome({navigation,route}) {
 
   return (
     <View style={{flex:1,backgroundColor:THEME.bg}}>
-      <StatusBar barStyle="dark-content" backgroundColor={THEME.bg}/>
+      <StatusBar barStyle="light-content" backgroundColor={THEME.primaryDark}/>
 
       {/* Header */}
       <View style={{
-        flexDirection:"row",alignItems:"center",justifyContent:"space-between",
-        paddingHorizontal:20,paddingTop:52,paddingBottom:16,backgroundColor:THEME.bg,
+        backgroundColor:THEME.primaryDark,
+        paddingHorizontal:20,paddingTop:52,paddingBottom:22,
       }}>
-        <View style={{flex:1}}>
-          <View style={{flexDirection:"row",alignItems:"center",gap:6,marginBottom:2}}>
-            <Ionicons name="sunny-outline" size={14} color={THEME.gold}/>
-            <Text style={{fontSize:13,fontFamily:"Poppins_500Medium",color:THEME.gold}}>
-              Welcome back!
-            </Text>
+        <View style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between"}}>
+          <View style={{flexDirection:"row",alignItems:"center",gap:8}}>
+            <View style={{
+              width:32,height:32,borderRadius:10,
+              backgroundColor:"rgba(255,255,255,0.14)",
+              borderWidth:1,borderColor:"rgba(255,255,255,0.24)",
+              alignItems:"center",justifyContent:"center",
+            }}>
+              <Ionicons name="leaf" size={16} color="#fff"/>
+            </View>
+            <Text style={{fontSize:16,fontFamily:"Poppins_700Bold",color:"#fff"}}>FreshLanka</Text>
           </View>
-          <Text style={{fontSize:24,fontFamily:"Poppins_800ExtraBold",color:THEME.textDark,lineHeight:30}}>
-            {firstName} {lastName} 👋
-          </Text>
-          <Text style={{fontSize:12,fontFamily:"Poppins_400Regular",color:THEME.textLight,marginTop:2}}>
-            Find fresh vegetables from local farmers
-          </Text>
+
+          <View style={{flexDirection:"row",gap:10}}>
+            <TouchableOpacity
+              onPress={()=>navigation.navigate("Notifications",navParams)}
+              style={{width:38,height:38,borderRadius:11,backgroundColor:"rgba(255,255,255,0.14)",borderWidth:1,borderColor:"rgba(255,255,255,0.2)",alignItems:"center",justifyContent:"center",position:"relative"}}>
+              <Ionicons name="notifications-outline" size={19} color="#fff"/>
+              <View style={{position:"absolute",top:8,right:8,width:8,height:8,borderRadius:4,backgroundColor:"#ffb74d",borderWidth:1.5,borderColor:THEME.primaryDark}}/>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={()=>navigation.navigate("BuyerProfile",navParams)}
+              style={{width:38,height:38,borderRadius:11,backgroundColor:"rgba(255,255,255,0.14)",borderWidth:1,borderColor:"rgba(255,255,255,0.2)",alignItems:"center",justifyContent:"center"}}>
+              <Ionicons name="person-outline" size={19} color="#fff"/>
+            </TouchableOpacity>
+          </View>
         </View>
 
-        <View style={{flexDirection:"row",gap:10}}>
-          <TouchableOpacity
-            onPress={()=>navigation.navigate("Notifications",navParams)}
-            style={{width:40,height:40,borderRadius:12,backgroundColor:THEME.primaryBg,alignItems:"center",justifyContent:"center",position:"relative"}}>
-            <Ionicons name="notifications-outline" size={20} color={THEME.primary}/>
-            <View style={{position:"absolute",top:8,right:8,width:8,height:8,borderRadius:4,backgroundColor:"#e53935",borderWidth:1.5,borderColor:THEME.bg}}/>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            onPress={()=>navigation.navigate("BuyerProfile",navParams)}
-            style={{width:40,height:40,borderRadius:12,backgroundColor:THEME.primaryBg,alignItems:"center",justifyContent:"center"}}>
-            <Ionicons name="person-outline" size={20} color={THEME.primary}/>
-          </TouchableOpacity>
+        <View style={{marginTop:18}}>
+          <Text style={{fontSize:12,fontFamily:"Poppins_500Medium",color:"rgba(255,255,255,0.68)"}}>
+            Welcome back
+          </Text>
+          <Text style={{fontSize:25,fontFamily:"Poppins_800ExtraBold",color:"#fff",lineHeight:31,marginTop:2}}>
+            {firstName} {lastName}
+          </Text>
+          <Text style={{fontSize:12,fontFamily:"Poppins_400Regular",color:"rgba(255,255,255,0.72)",marginTop:4}}>
+            Find fresh vegetables from local farmers
+          </Text>
         </View>
       </View>
 
       <ScrollView style={{flex:1}} showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:40}}>
 
         {/* Search Bar */}
-        <View style={{paddingHorizontal:20,marginBottom:15}}>
+        <View style={{paddingHorizontal:20,marginTop:16,marginBottom:16}}>
           <View style={{
             flexDirection:"row",alignItems:"center",backgroundColor:THEME.card,
             borderRadius:12,paddingHorizontal:14,paddingVertical:4,
@@ -242,7 +335,7 @@ export default function BuyerHome({navigation,route}) {
           }}>
             <Ionicons name="search-outline" size={15} color={THEME.textLight}/>
             <TextInput
-              style={{fontSize:14,fontFamily:"Poppins_400Regular",color:THEME.textDark}}
+              style={{flex:1,fontSize:14,fontFamily:"Poppins_400Regular",color:THEME.textDark,paddingVertical:10}}
               placeholder="Search vegetables, farms..."
               placeholderTextColor={THEME.textLight}
               value={searchQuery}
@@ -264,7 +357,7 @@ export default function BuyerHome({navigation,route}) {
             <AppImage source={remote.harvest} radius={0} style={{ height: 140 }} />
             <View style={{
               position: "absolute", left: 0, right: 0, bottom: 0,
-              padding: 14, backgroundColor: "rgba(10,26,12,0.5)",
+              padding: 14, backgroundColor: "rgba(67,20,7,0.52)",
             }}>
               <Text style={{ fontFamily: "Poppins_700Bold", fontSize: 15, color: "#fff" }}>
                 Farm-fresh, every day
@@ -276,102 +369,58 @@ export default function BuyerHome({navigation,route}) {
           </View>
         </View>
 
-        {/* Real Stats Row (from database — orders you've actually placed) */}
-        {!loading && stats.totalOrders > 0 && (
-          <View style={{ flexDirection:"row", marginHorizontal:20, marginBottom:19, gap:10 }}>
-            <View style={{ flex:1, backgroundColor:THEME.card, borderRadius:14, padding:12, borderWidth:1, borderColor:THEME.border, alignItems:"center" }}>
-              <Text style={{ fontSize:18, fontFamily:"Poppins_800ExtraBold", color:THEME.textDark }}>{stats.totalOrders}</Text>
-              <Text style={{ fontSize:10, fontFamily:"Poppins_500Medium", color:THEME.textLight, marginTop:2 }}>Total Orders</Text>
+        {/* Buyer stats (from database) */}
+        <View style={{ flexDirection:"row", marginHorizontal:20, marginBottom:20, gap:10 }}>
+          <View style={buyerStyles.statCard}>
+            <View style={[buyerStyles.statIcon, { backgroundColor:THEME.primaryBg }]}>
+              <Ionicons name="receipt-outline" size={16} color={THEME.primary}/>
             </View>
-            <View style={{ flex:1, backgroundColor:THEME.card, borderRadius:14, padding:12, borderWidth:1, borderColor:THEME.border, alignItems:"center" }}>
-              <Text style={{ fontSize:18, fontFamily:"Poppins_800ExtraBold", color:THEME.textDark }}>{stats.activeOrders}</Text>
-              <Text style={{ fontSize:10, fontFamily:"Poppins_500Medium", color:THEME.textLight, marginTop:2 }}>Active</Text>
-            </View>
-            <View style={{ flex:1, backgroundColor:THEME.card, borderRadius:14, padding:12, borderWidth:1, borderColor:THEME.border, alignItems:"center" }}>
-              <Text style={{ fontSize:18, fontFamily:"Poppins_800ExtraBold", color:THEME.textDark }}>Rs {stats.totalSpent >= 1000 ? `${(stats.totalSpent/1000).toFixed(1)}K` : stats.totalSpent}</Text>
-              <Text style={{ fontSize:10, fontFamily:"Poppins_500Medium", color:THEME.textLight, marginTop:2 }}>Total Spent</Text>
-            </View>
+            <Text style={buyerStyles.statValue}>{loading ? "–" : stats.totalOrders}</Text>
+            <Text style={buyerStyles.statLabel}>Total Orders</Text>
           </View>
-        )}
-
-        {/* 20% OFF Promo Card — moved above the Quick Action cards */}
-        <View style={{marginHorizontal:20,marginBottom:19}}>
-          <View style={{
-            backgroundColor:"#1b5e20",borderRadius:18,padding:18,
-            flexDirection:"row",alignItems:"center",justifyContent:"space-between",
-            overflow:"hidden",
-          }}>
-            <View style={{
-              position:"absolute",right:-30,top:-30,
-              width:120,height:120,borderRadius:60,
-              backgroundColor:"rgba(255,255,255,0.07)",
-            }}/>
-            <View style={{
-              position:"absolute",right:40,bottom:-40,
-              width:100,height:100,borderRadius:50,
-              backgroundColor:"rgba(255,255,255,0.05)",
-            }}/>
-            <View style={{flex:1}}>
-              <View style={{
-                backgroundColor:"rgba(255,255,255,0.15)",
-                alignSelf:"flex-start",borderRadius:20,
-                paddingHorizontal:10,paddingVertical:4,marginBottom:8,
-              }}>
-                <Text style={{fontSize:10,fontFamily:"Poppins_600SemiBold",color:"#fff"}}>
-                  🎉 LIMITED OFFER
-                </Text>
-              </View>
-              <Text style={{fontSize:22,fontFamily:"Poppins_800ExtraBold",color:"#FFD54F"}}>
-                20% OFF
-              </Text>
-              <Text style={{fontSize:13,fontFamily:"Poppins_500Medium",color:"rgba(255,255,255,0.9)",marginTop:2}}>
-                On all fresh vegetables today
-              </Text>
-              <TouchableOpacity
-                onPress={()=>navigation.navigate("VegetableList",navParams)}
-                style={{
-                  backgroundColor:"#FFD54F",borderRadius:10,
-                  paddingHorizontal:16,paddingVertical:8,
-                  alignSelf:"flex-start",marginTop:12,
-                  flexDirection:"row",alignItems:"center",gap:6,
-                }}>
-                <Text style={{fontSize:12,fontFamily:"Poppins_700Bold",color:"#1b5e20"}}>
-                  Shop Now
-                </Text>
-                <MaterialIcons name="arrow-forward" size={14} color="#1b5e20"/>
-              </TouchableOpacity>
+          <View style={buyerStyles.statCard}>
+            <View style={[buyerStyles.statIcon, { backgroundColor:"#fff3e0" }]}>
+              <Ionicons name="time-outline" size={16} color="#c2410c"/>
             </View>
-            <View style={{alignItems:"center",justifyContent:"center",marginLeft:10}}>
-              <Text style={{fontSize:56}}>🥦</Text>
+            <Text style={buyerStyles.statValue}>{loading ? "–" : stats.activeOrders}</Text>
+            <Text style={buyerStyles.statLabel}>Active</Text>
+          </View>
+          <View style={buyerStyles.statCard}>
+            <View style={[buyerStyles.statIcon, { backgroundColor:"#e3f2fd" }]}>
+              <Ionicons name="wallet-outline" size={16} color="#1565c0"/>
             </View>
+            <Text style={buyerStyles.statValue} numberOfLines={1}>
+              {loading ? "–" : `Rs ${stats.totalSpent >= 1000 ? `${(stats.totalSpent/1000).toFixed(1)}K` : stats.totalSpent}`}
+            </Text>
+            <Text style={buyerStyles.statLabel}>Total Spent</Text>
           </View>
         </View>
 
-        {/* Quick Action Cards */}
-        <View style={{paddingHorizontal:10,marginBottom:19}}>
-          <View style={{flexDirection:"row",gap:10,marginBottom:10}}>
-            {QUICK_ACTIONS.map((action,i)=>(
-              <TouchableOpacity key={i} activeOpacity={0.75}
+        {/* Main actions */}
+        <View style={{paddingHorizontal:20,marginBottom:22}}>
+          <TouchableOpacity
+            activeOpacity={0.88}
+            onPress={()=>navigation.navigate("VegetableList",navParams)}
+            style={buyerStyles.primaryAction}>
+            <View style={buyerStyles.primaryIcon}>
+              <Ionicons name="storefront-outline" size={22} color="#ffffff"/>
+            </View>
+            <View style={{ flex:1 }}>
+              <Text style={buyerStyles.primaryTitle}>Browse Vegetables</Text>
+              <Text style={buyerStyles.primarySub}>Fresh listings from local farms</Text>
+            </View>
+            <Ionicons name="arrow-forward" size={19} color="rgba(255,255,255,0.9)"/>
+          </TouchableOpacity>
+
+          <View style={buyerStyles.actionRow}>
+            {SECONDARY_ACTIONS.map((action,i)=>(
+              <TouchableOpacity key={i} activeOpacity={0.82}
                 onPress={()=>navigation.navigate(action.screen,navParams)}
-                style={{
-                  flex:1,backgroundColor:THEME.card,borderRadius:16,
-                  paddingVertical:18,paddingHorizontal:10,
-                  alignItems:"center",justifyContent:"center",
-                  borderWidth:1,borderColor:THEME.border,
-                  shadowColor:THEME.primaryDark,
-                  shadowRadius:8,shadowOffset:{width:0,height:3},elevation:2,
-                }}>
-                <View style={{
-                  width:44,height:44,borderRadius:12,
-                  backgroundColor:action.iconBg,
-                  alignItems:"center",justifyContent:"center",marginBottom:8,
-                }}>
-                  <Icon lib={action.lib} name={action.icon} size={22} color={action.iconColor}/>
+                style={buyerStyles.secondaryAction}>
+                <View style={buyerStyles.secondaryIcon}>
+                  <Ionicons name={action.icon} size={18} color={THEME.primary}/>
                 </View>
-                <Text style={{
-                  fontSize:11,fontFamily:"Poppins_600SemiBold",
-                  color:THEME.textDark,textAlign:"center",lineHeight:15,
-                }}>{action.label}</Text>
+                <Text style={buyerStyles.secondaryTitle} numberOfLines={2}>{action.label}</Text>
               </TouchableOpacity>
             ))}
           </View>
