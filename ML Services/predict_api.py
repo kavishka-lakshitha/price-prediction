@@ -1,190 +1,324 @@
 """
-FreshLanka - Vegetable Price Prediction API
---------------------------------------------
-Serves the trained RandomForestRegressor model (veg_price_model.pkl).
+FreshLanka - Price Forecast Service (FastAPI)
+=============================================
+Serves the models produced by train_model.py (model/forecast_models.joblib).
+Forecasts 1, 2 and 4 weeks ahead with an 80% price range, for 9 vegetables at the
+Dambulla and Pettah markets (retail and wholesale), from observed market prices.
 
-Fixes vs the original version:
-  1. CORS enabled so the Node backend / Expo app can call this service.
-  2. Vegetable / Region inputs are validated against what the model was
-     actually trained on -> unsupported values now return a clear 400
-     error instead of silently producing a meaningless prediction.
-  3. temperature / rainfall / humidity / crop_yield_score are now OPTIONAL.
-     If not supplied, real current weather is fetched live from the free
-     Open-Meteo API using each district's coordinates. If that call fails
-     (no internet / API down) we fall back to a documented seasonal
-     estimate so the endpoint never crashes.
-  4. A simple confidence score (0-100) is now returned, based on how much
-     the individual trees in the forest agree with each other.
-  5. /meta endpoint lets the backend / app ask "what vegetables and
-     regions does the model actually support" instead of hardcoding it
-     in three different places.
+Endpoints
+  GET  /                       status, data freshness
+  GET  /meta                   supported vegetables / markets / price types, district->market map, accuracy
+  GET  /forecast               ?vegetable=Carrot&market=Dambulla&price_type=Wholesale
+  GET  /forecast/all           ?market=Dambulla&price_type=Wholesale   (every vegetable)
+  POST /predict                forecast from a weekly price history you supply (e.g. FreshLanka listings)
+  GET  /history                ?vegetable=&market=&price_type=&weeks=26
+  POST /prices                 add newer observed weekly prices (needs header X-Admin-Key = ML_ADMIN_KEY)
+
+Run:  uvicorn predict_api:app --port 8001
 """
-
-from fastapi import FastAPI, HTTPException
-from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, Field
+import json
+import os
+import sys
+import threading
+from datetime import date
 from typing import List, Optional
+
 import joblib
 import numpy as np
 import pandas as pd
-import requests
+from fastapi import FastAPI, Header, HTTPException, Query
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
 
-app = FastAPI(title="FreshLanka Price Prediction API")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import price_features as pf
 
-# ── CORS (needed so the farmer-service / Expo app can call this API) ───────
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],   # tighten to your real domains once deployed
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+# Optional settings file "ML Services/.env" (KEY=VALUE lines), e.g. ML_ADMIN_KEY=...
+_env = os.path.join(pf.HERE, ".env")
+if os.path.exists(_env):
+    for _line in open(_env, encoding="utf-8"):
+        _k, _, _v = _line.strip().partition("=")
+        if _k and not _k.startswith("#") and _v and _k not in os.environ:
+            os.environ[_k.strip()] = _v.strip().strip('"')
 
-model = joblib.load("veg_price_model.pkl")
-feature_cols = joblib.load("feature_cols.pkl")
+MODEL_DIR = os.path.join(pf.HERE, "model")
+BUNDLE = joblib.load(os.path.join(MODEL_DIR, "forecast_models.joblib"))
+FEATURES = BUNDLE["feature_cols"]
+HORIZONS = sorted(BUNDLE["horizons"])
+for _h in BUNDLE["horizons"].values():          # single-row predictions are faster without worker threads
+    for _m in _h["members"]:
+        if hasattr(_m, "n_jobs"):
+            _m.n_jobs = 1
+META = json.load(open(os.path.join(MODEL_DIR, "model_meta.json"), encoding="utf-8"))
+SEASONAL = json.load(open(os.path.join(MODEL_DIR, "seasonal.json"), encoding="utf-8"))
+VEGETABLES, MARKETS, TYPES = META["vegetables"], META["markets"], META["price_types"]
+TYPICAL = META["typical_error_by_vegetable"]          # {horizon: {veg: {mae, mape}}}
+OUTDATED_AFTER_WEEKS = 3        # forecasts from older data are flagged as outdated
+MIN_WEEKS = 8
 
-ALLOWED_VEGETABLES = sorted(c.replace("vegetable_", "") for c in feature_cols if c.startswith("vegetable_"))
-ALLOWED_REGIONS = sorted(c.replace("Region_", "") for c in feature_cols if c.startswith("Region_"))
+app = FastAPI(title="FreshLanka Price Forecast API", version="2.0")
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
-# Approx district coordinates, used to fetch live weather (Open-Meteo, no API key needed)
-DISTRICT_COORDS = {
-    "Ampara": (7.30, 81.68), "Anuradhapura": (8.31, 80.40), "Badulla": (6.99, 81.06),
-    "Batticaloa": (7.72, 81.70), "Colombo": (6.93, 79.85), "Galle": (6.05, 80.22),
-    "Gampaha": (7.09, 80.00), "Hambantota": (6.12, 81.12), "Jaffna": (9.66, 80.02),
-    "Kalutara": (6.58, 79.96), "Kandy": (7.29, 80.63), "Kegalle": (7.25, 80.35),
-    "Kilinochchi": (9.40, 80.40), "Kurunegala": (7.48, 80.36), "Mannar": (8.98, 79.90),
-    "Matale": (7.47, 80.62), "Matara": (5.95, 80.55), "Monaragala": (6.87, 81.35),
-    "Mullaitivu": (9.27, 80.81), "Nuwara Eliya": (6.97, 80.77), "Polonnaruwa": (7.94, 81.00),
-    "Puttalam": (8.03, 79.83), "Ratnapura": (6.68, 80.40), "Trincomalee": (8.57, 81.23),
-    "Vavuniya": (8.75, 80.50),
-}
-
-# Fallback seasonal averages, used only if the live weather call fails.
-FALLBACK_WEATHER = {"temperature": 28.0, "rainfall": 45.0, "humidity": 75.0}
-DEFAULT_CROP_YIELD_SCORE = 0.75  # neutral placeholder until real yield data is tracked
-
-
-class PredictionInput(BaseModel):
-    vegetable: str
-    region: str
-    date: str
-    temperature: Optional[float] = None
-    rainfall: Optional[float] = None
-    humidity: Optional[float] = None
-    crop_yield_score: Optional[float] = None
-    recent_prices: List[float] = Field(..., min_items=1, description="Last up to 7 known prices, oldest to newest")
+_lock = threading.Lock()
+STATE = {}
 
 
-def fetch_live_weather(region: str):
-    """Fetch current weather for a district from Open-Meteo. Falls back to seasonal defaults on failure."""
-    coords = DISTRICT_COORDS.get(region)
-    if not coords:
-        return FALLBACK_WEATHER
-    lat, lon = coords
-    try:
-        resp = requests.get(
-            "https://api.open-meteo.com/v1/forecast",
-            params={
-                "latitude": lat,
-                "longitude": lon,
-                "current": "temperature_2m,relative_humidity_2m,precipitation",
-            },
-            timeout=4,
-        )
-        resp.raise_for_status()
-        cur = resp.json().get("current", {})
-        return {
-            "temperature": cur.get("temperature_2m", FALLBACK_WEATHER["temperature"]),
-            "rainfall": cur.get("precipitation", FALLBACK_WEATHER["rainfall"]),
-            "humidity": cur.get("relative_humidity_2m", FALLBACK_WEATHER["humidity"]),
-        }
-    except Exception:
-        return FALLBACK_WEATHER
+def today():
+    override = os.environ.get("FRESHLANKA_TODAY")       # lets tests pin "today"
+    return pd.Timestamp(override) if override else pd.Timestamp(date.today())
 
 
-def model_confidence(input_df: pd.DataFrame) -> float:
-    """Rough confidence score: less spread across the forest's trees = higher confidence."""
-    tree_preds = np.array([tree.predict(input_df)[0] for tree in model.estimators_])
-    mean = tree_preds.mean()
-    std = tree_preds.std()
-    if mean == 0:
-        return 50.0
-    spread_pct = (std / abs(mean)) * 100
-    confidence = max(40.0, min(97.0, 100 - spread_pct * 4))
-    return round(confidence, 1)
+def reload_data():
+    """Load observed prices (+ updates) and pre-compute the feature row for the next
+    week of every series, so /forecast answers instantly."""
+    prices = pf.load_prices()
+    d = pf.build_features(pf.make_panel(prices, extend_weeks=1))
+    last_obs = prices.groupby("sid")["week"].max()
+    nxt = d[d["week"] == d["sid"].map(last_obs) + pd.Timedelta(weeks=1)]
+    nxt = pf.usable(nxt).set_index("sid")
+    with _lock:
+        STATE.update(prices=prices, next_rows=nxt, last_obs=last_obs,
+                     data_last_week=prices["week"].max())
 
 
-@app.post("/predict")
-def predict(data: PredictionInput):
-    if data.vegetable not in ALLOWED_VEGETABLES:
-        raise HTTPException(
-            status_code=400,
-            detail=f"Unsupported vegetable '{data.vegetable}'. Supported: {ALLOWED_VEGETABLES}",
-        )
-    if data.region not in ALLOWED_REGIONS:
-        raise HTTPException(
-            status_code=400,
-            detail=f"Unsupported region '{data.region}'. Supported: {ALLOWED_REGIONS}",
-        )
+reload_data()
 
-    try:
-        date = pd.to_datetime(data.date)
-    except Exception:
-        raise HTTPException(status_code=400, detail="date must be in YYYY-MM-DD format")
 
-    prices = data.recent_prices
-    lag_1 = prices[-1]
-    lag_7 = prices[0] if len(prices) >= 7 else prices[-1]
-    rolling_mean_7 = sum(prices[-7:]) / len(prices[-7:])
+# ---------------------------------------------------------------- core
+def _check(veg, market, ptype):
+    if veg not in VEGETABLES:
+        raise HTTPException(400, f"Unsupported vegetable '{veg}'. Supported: {VEGETABLES}")
+    if market not in MARKETS:
+        raise HTTPException(400, f"Unsupported market '{market}'. Supported: {MARKETS}")
+    if ptype not in TYPES:
+        raise HTTPException(400, f"Unsupported price type '{ptype}'. Supported: {TYPES}")
 
-    weather = FALLBACK_WEATHER.copy()
-    if data.temperature is None or data.rainfall is None or data.humidity is None:
-        weather = fetch_live_weather(data.region)
 
-    temperature = data.temperature if data.temperature is not None else weather["temperature"]
-    rainfall = data.rainfall if data.rainfall is not None else weather["rainfall"]
-    humidity = data.humidity if data.humidity is not None else weather["humidity"]
-    crop_yield_score = data.crop_yield_score if data.crop_yield_score is not None else DEFAULT_CROP_YIELD_SCORE
+def _forecast_row(row):
+    """row: one feature row (Series) for forecast week `row.week`, last price = row.lag_1."""
+    X = pf.feature_matrix(pd.DataFrame([row]), FEATURES)
+    last = float(row["lag_1"])
+    out = []
+    for h in HORIZONS:
+        m = BUNDLE["horizons"][h]
+        e = float(np.mean([mm.predict(X)[0] for mm in m["members"]]))
+        lo = float(m["lo"].predict(X)[0]) - m["q"]
+        hi = float(m["hi"].predict(X)[0]) + m["q"]
+        lo, hi = min(lo, e), max(hi, e)
+        price = last * np.exp(e)
+        typ = TYPICAL[str(h)].get(row["veg"], {})
+        out.append({"horizon_weeks": h, "week": str((row["week"] + pd.Timedelta(weeks=h - 1)).date()),
+                    "predicted_price": round(price, 2), "low": round(last * np.exp(lo), 2), "high": round(last * np.exp(hi), 2),
+                    "change_pct": round((np.exp(e) - 1) * 100, 1),
+                    "typical_error": typ.get("mae"), "typical_error_pct": typ.get("mape")})
+    return last, out
 
-    row = {
-        "Temperature (°C)": temperature,
-        "Rainfall (mm)": rainfall,
-        "Humidity (%)": humidity,
-        "Crop Yield Impact Score": crop_yield_score,
-        "year": date.year,
-        "month": date.month,
-        "day": date.day,
-        "dayofweek": date.dayofweek,
-        "dayofyear": date.dayofyear,
-        "lag_1": lag_1,
-        "lag_7": lag_7,
-        "rolling_mean_7": rolling_mean_7,
-        f"vegetable_{data.vegetable}": 1,
-        f"Region_{data.region}": 1,
-    }
 
-    input_df = pd.DataFrame([row])
-    input_df = input_df.reindex(columns=feature_cols, fill_value=0)
+def _seasonal(sid, when):
+    s = SEASONAL.get(sid)
+    if not s:
+        return None
+    woy = str(int(when.isocalendar()[1]))
+    nxt = s["next_4_weeks"].get(woy) or s["next_4_weeks"].get(str(min(int(woy), 52)))
+    idx = s["month_index"].get(str(when.month))
+    out = {"month": int(when.month), "month_index": idx,
+           "month_vs_year_pct": round((idx - 1) * 100, 1) if idx else None, "next_4_weeks": None}
+    if nxt:
+        reliable = nxt["same_direction_share"] >= 0.7 and nxt["years"] >= 5 and abs(nxt["median_change_pct"]) >= 3
+        direction = "up" if nxt["median_change_pct"] > 0 else "down"
+        out["next_4_weeks"] = {**nxt, "pattern": direction if reliable else "no clear pattern"}
+    # typical price at this time of year (same weeks +/-2, last 3 years of observed data)
+    p = STATE["prices"]; g = p[p.sid == sid]
+    g = g[g.week > g.week.max() - pd.Timedelta(weeks=160)]
+    w = g.week.dt.isocalendar().week.astype(int).values
+    dist = np.minimum((w - int(woy)) % 52, (int(woy) - w) % 52)
+    near = g.price.values[dist <= 2]
+    if len(near):
+        out["typical_price_this_time_of_year"] = {"mean": round(float(near.mean()), 1),
+                                                  "min": round(float(near.min()), 1), "max": round(float(near.max()), 1),
+                                                  "weeks_used": int(len(near))}
+    return out
 
-    prediction = float(model.predict(input_df)[0])
-    confidence = model_confidence(input_df)
 
-    return {
-        "predicted_price": round(prediction, 2),
-        "confidence": confidence,
-        "used_weather": {
-            "temperature": temperature, "rainfall": rainfall,
-            "humidity": humidity, "crop_yield_score": crop_yield_score,
-            "source": "provided" if data.temperature is not None else "live_or_fallback",
-        },
-    }
+def _recent(sid, end_week, n=12):
+    p = STATE["prices"]
+    g = p[(p.sid == sid) & (p.week < end_week)].sort_values("week").tail(n)
+    return [{"week": str(w.date()), "price": round(float(v), 2)} for w, v in zip(g.week, g.price)]
+
+
+def _response(row, veg, market, ptype, source, recent):
+    last, fc = _forecast_row(row)
+    as_of = row["week"] - pd.Timedelta(weeks=1)
+    age = int((today() - as_of).days // 7)
+    return {"vegetable": veg, "market": market, "price_type": ptype, "source": source,
+            "last_price": round(last, 2), "data_as_of": str(as_of.date()),
+            "weeks_since_data": age, "is_outdated": age > OUTDATED_AFTER_WEEKS,
+            "forecasts": fc, "predicted_price": fc[0]["predicted_price"], "predicted_change_pct": fc[0]["change_pct"],
+            "typical_error": fc[0]["typical_error"], "recent_prices": recent,
+            "seasonal": _seasonal(f"{veg}|{ptype}|{market}", today()),
+            "range_coverage": META["range_coverage_target"]}
+
+
+def features_at(sid, week):
+    """Feature row for forecasting `week` from observed prices before it (used for
+    as_of back-tests and by the tests to prove the features equal the training ones)."""
+    with _lock:
+        p = STATE["prices"]
+    p = p[(p.week < week) & (p.week >= week - pd.Timedelta(weeks=60))]
+    d = pf.build_features(pf.make_panel(p, extend_weeks=1))
+    row = pf.usable(d[(d.sid == sid) & (d.week == week)])
+    return None if row.empty else row.iloc[0].copy()
+
+
+def forecast_latest(veg, market, ptype, as_of=None):
+    _check(veg, market, ptype)
+    sid = f"{veg}|{ptype}|{market}"
+    if as_of is not None:
+        row = features_at(sid, pf.monday(as_of) + pd.Timedelta(weeks=1))
+    else:
+        with _lock:
+            rows = STATE["next_rows"]
+        row = rows.loc[sid].copy() if sid in rows.index else None
+        if row is not None:
+            row["sid"] = sid
+    if row is None:
+        raise HTTPException(404, f"Not enough recent observed prices for {veg} ({ptype}, {market}).")
+    row["veg"], row["type"], row["market"] = veg, ptype, market
+    return _response(row, veg, market, ptype, "market_data", _recent(sid, row["week"]))
+
+
+# ---------------------------------------------------------------- endpoints
+@app.get("/")
+def status():
+    last = STATE["data_last_week"]
+    return {"status": "ok", "model": META["model"], "horizons_weeks": HORIZONS,
+            "data_last_week": str(last.date()), "weeks_since_data": int((today() - last).days // 7),
+            "trained_at": META["trained_at"]}
 
 
 @app.get("/meta")
 def meta():
-    """Lets the backend / app discover what the model actually supports."""
-    return {"vegetables": ALLOWED_VEGETABLES, "regions": ALLOWED_REGIONS}
+    return {"vegetables": VEGETABLES, "markets": MARKETS, "price_types": TYPES, "horizons_weeks": HORIZONS,
+            "district_market": META["district_market"], "regions": META["regions"],
+            "data_last_week": str(STATE["data_last_week"].date()), "trained_at": META["trained_at"],
+            "test_period": META["evaluation_test_period"], "test_mae": META["test_mae"], "test_mape": META["test_mape"],
+            "naive_mae": META["naive_mae"], "range_coverage": META["range_coverage"],
+            "typical_error_by_vegetable": TYPICAL, "outdated_after_weeks": OUTDATED_AFTER_WEEKS}
 
 
-@app.get("/")
-def home():
-    return {"message": "Vegetable Price Prediction API running"}
+@app.get("/forecast")
+def forecast(vegetable: str, market: str, price_type: str = "Wholesale",
+             as_of: Optional[str] = Query(None, description="Back-test: forecast using only prices up to this week (YYYY-MM-DD)")):
+    when = None
+    if as_of:
+        try:
+            when = pd.to_datetime(as_of, format="%Y-%m-%d")
+        except Exception:
+            raise HTTPException(400, "as_of must be in YYYY-MM-DD format")
+    return forecast_latest(vegetable, market, price_type, when)
+
+
+@app.get("/forecast/all")
+def forecast_all(market: str, price_type: str = "Wholesale"):
+    if market not in MARKETS:
+        raise HTTPException(400, f"Unsupported market '{market}'. Supported: {MARKETS}")
+    out = []
+    for v in VEGETABLES:
+        try:
+            out.append(forecast_latest(v, market, price_type))
+        except HTTPException:
+            pass
+    return {"market": market, "price_type": price_type, "forecasts": out}
+
+
+@app.get("/history")
+def history(vegetable: str, market: str, price_type: str = "Wholesale", weeks: int = Query(26, ge=1, le=520)):
+    _check(vegetable, market, price_type)
+    return {"vegetable": vegetable, "market": market, "price_type": price_type,
+            "prices": _recent(f"{vegetable}|{price_type}|{market}", STATE["data_last_week"] + pd.Timedelta(weeks=1), weeks)}
+
+
+class PredictionInput(BaseModel):
+    vegetable: str
+    market: str = Field(..., description="Market whose price behaviour the series follows (Dambulla or Pettah)")
+    price_type: str = "Wholesale"
+    week: str = Field(..., description="First week to forecast (YYYY-MM-DD); the last price is for the week before")
+    weekly_prices: List[Optional[float]] = Field(..., min_length=1, max_length=60,
+                                                 description="Weekly prices, oldest to newest, one per week, null = no price that week")
+
+
+@app.post("/predict")
+def predict(data: PredictionInput):
+    _check(data.vegetable, data.market, data.price_type)
+    try:
+        week = pf.monday(pd.to_datetime(data.week, format="%Y-%m-%d"))
+    except Exception:
+        raise HTTPException(400, "week must be in YYYY-MM-DD format")
+    p = list(data.weekly_prices)
+    if any(x is not None and x <= 0 for x in p):
+        raise HTTPException(400, "weekly_prices must be greater than zero")
+    if sum(x is not None for x in p[-12:]) < MIN_WEEKS:
+        raise HTTPException(400, f"at least {MIN_WEEKS} of the last 12 weeks need a price")
+    if any(x is None for x in p[-4:]):
+        raise HTTPException(400, "the last 4 weeks before the forecast week must all have a price")
+    weeks = [week - pd.Timedelta(weeks=len(p) - i) for i in range(len(p))]
+    custom = pd.DataFrame({"veg": data.vegetable, "type": data.price_type, "market": data.market,
+                           "week": weeks, "price": p}).dropna()
+    custom["sid"], custom["is_custom"] = "custom", True
+    with _lock:
+        real = STATE["prices"]
+    lo_w = week - pd.Timedelta(weeks=60)
+    real = real[(real.week >= lo_w) & (real.week < week)]
+    parts = [pf.make_panel(custom, extend_weeks=1)]
+    if len(real):
+        parts.insert(0, pf.make_panel(real, extend_weeks=1))
+    d = pf.build_features(pd.concat(parts, ignore_index=True))
+    row = d[(d.sid == "custom") & (d.week == week)]
+    if row.empty or row[pf.REQUIRED_LAGS].isna().any(axis=None):
+        raise HTTPException(400, "not enough weekly prices to build a forecast")
+    recent = [{"week": str(w.date()), "price": round(float(v), 2)} for w, v in zip(custom.week, custom.price)][-12:]
+    return _response(row.iloc[0], data.vegetable, data.market, data.price_type, "custom", recent)
+
+
+class PriceRow(BaseModel):
+    week: str
+    vegetable: str
+    market: str
+    price_type: str
+    price: float = Field(..., gt=0)
+
+
+class PriceUpload(BaseModel):
+    prices: List[PriceRow] = Field(..., min_length=1, max_length=5000)
+
+
+@app.post("/prices", status_code=201)
+def add_prices(body: PriceUpload, x_admin_key: Optional[str] = Header(None)):
+    key = os.environ.get("ML_ADMIN_KEY")
+    if not key:
+        raise HTTPException(503, "Price updates are disabled: set ML_ADMIN_KEY for the ML service.")
+    if x_admin_key != key:
+        raise HTTPException(401, "Invalid admin key.")
+    rows = []
+    for r in body.prices:
+        _check(r.vegetable, r.market, r.price_type)
+        try:
+            wk = pf.monday(pd.to_datetime(r.week, format="%Y-%m-%d"))
+        except Exception:
+            raise HTTPException(400, f"invalid week '{r.week}' (use YYYY-MM-DD)")
+        if wk > today():
+            raise HTTPException(400, f"week {r.week} is in the future")
+        rows.append({"week": str(wk.date()), "vegetable": r.vegetable, "market": r.market,
+                     "price_type": r.price_type, "price": round(r.price, 2)})
+    added = append_updates(pd.DataFrame(rows))
+    reload_data()
+    return {"added": added, "data_last_week": str(STATE["data_last_week"].date())}
+
+
+def append_updates(new):
+    """Merge weekly rows into data/price_updates.csv (same series+week -> replaced)."""
+    cols = ["week", "vegetable", "market", "price_type", "price"]
+    old = pd.read_csv(pf.UPDATES_FILE) if os.path.exists(pf.UPDATES_FILE) else pd.DataFrame(columns=cols)
+    allr = (pd.concat([old, new[cols]], ignore_index=True) if len(old) else new[cols].copy()).drop_duplicates(subset=cols[:4], keep="last")
+    allr.sort_values(cols[:4]).to_csv(pf.UPDATES_FILE, index=False)
+    return int(len(new))

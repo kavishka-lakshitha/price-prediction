@@ -39,7 +39,7 @@ export default function SavedFarms({navigation,route}) {
     <View style={{flex:1,backgroundColor:THEME.bg}}>
       <StatusBar barStyle="dark-content" backgroundColor={THEME.bg}/>
       <View style={{flexDirection:"row",alignItems:"center",paddingHorizontal:20,paddingTop:52,paddingBottom:16}}>
-        <TouchableOpacity onPress={()=>navigation.goBack()} style={{marginRight:12}}><Ionicons name="arrow-back" size={22} color={THEME.textDark}/></TouchableOpacity>
+        <TouchableOpacity accessibilityLabel="Back" onPress={()=>navigation.goBack()} style={{marginRight:12}}><Ionicons name="arrow-back" size={22} color={THEME.textDark}/></TouchableOpacity>
         <Text style={{fontSize:20,fontFamily:"Poppins_800ExtraBold",color:THEME.textDark}}>Saved Farms</Text>
       </View>
 

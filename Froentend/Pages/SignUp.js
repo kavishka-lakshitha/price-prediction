@@ -22,20 +22,15 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import styles from "./SignUpStyle";
 import { ConfigContext } from "../ConfigContext";
 import { colors } from "../theme";
+import { useAuth, homeParams } from "../context/AuthContext";
+import { DISTRICTS as ALL_DISTRICTS } from "../utils/validation";
 
 // ─── Sign-up artwork (different image per role) ────────────────────────────
 const FARMER_IMAGE = require("../assets/Images/FarmerSignup.jpg");
 const BUYER_IMAGE  = require("../assets/Images/BuyerSignup.jpg");
 
 // ─── Districts ─────────────────────────────────────────────────────────────
-const DISTRICTS = [
-  "Select District",
-  "Nuwara Eliya", "Kandy", "Colombo", "Galle", "Jaffna",
-  "Badulla", "Kurunegala", "Matara", "Ratnapura", "Anuradhapura",
-  "Polonnaruwa", "Trincomalee", "Batticaloa", "Ampara", "Hambantota",
-  "Vavuniya", "Puttalam", "Kegalle", "Monaragala", "Kalutara",
-  "Gampaha", "Matale",
-];
+const DISTRICTS = ["Select District", ...ALL_DISTRICTS];
 
 // ─── Validation Helpers ────────────────────────────────────────────────────
 const NAME_RE    = /^[A-Za-z\u0D80-\u0DFF\s.'-]{2,50}$/;
@@ -222,6 +217,7 @@ function SectionDivider({ title }) {
 // FARMER FORM — Farm details fields ඉවත් කළා ✅
 // ═══════════════════════════════════════════════════════════════════════════
 function FarmerForm({ navigation, onPasswordFocus }) {
+  const auth = useAuth();
   const { baseUrl } = useContext(ConfigContext);
   const [loading,   setLoading]  = useState(false);
   const [firstName, setFirst]    = useState("");
@@ -297,25 +293,18 @@ function FarmerForm({ navigation, onPasswordFocus }) {
       });
       const data = await readJson(response);
       if (data.success) {
-        Alert.alert(
-          "✅ Account Created!",
-          `Welcome ${firstName} ${lastName}!\n\nYour farmer account is ready. You can now sign in.`,
-          [{
-            text: "Go to Sign In",
-            onPress: () => {
-              setFirst(""); setLast(""); setNic(""); setPhone("");
-              setEmail(""); setDistrict("Select District");
-              setPass(""); setConfirm(""); setErrors({});
-              navigation.navigate("SignInFarmer");
-            },
-          }]
-        );
+        // The server returns a token, so the new farmer is signed in straight away
+        await auth.signIn("farmer", data.token, data.user);
+        navigation.reset({ index: 0, routes: [{ name: "FarmerHome", params: homeParams("farmer", data.token, data.user) }] });
+        Alert.alert("Welcome to FreshLanka!", `Your farmer account is ready, ${firstName}.`);
+      } else if (data.fields) {
+        setErrors((prev) => ({ ...prev, ...data.fields })); // show the server's message under each field
       } else {
-        Alert.alert("❌ Registration Failed", data.error || "Failed to create account");
+        Alert.alert("Registration failed", data.error || "Failed to create account");
       }
     } catch (err) {
       console.error("Farmer register error:", err);
-      Alert.alert("Connection Problem", err.message || "Cannot connect to server. Check your connection.");
+      Alert.alert("Connection problem", err.message || "Cannot connect to server. Check your connection.");
     } finally {
       setLoading(false);
     }
@@ -395,6 +384,7 @@ function FarmerForm({ navigation, onPasswordFocus }) {
 // BUYER FORM
 // ═══════════════════════════════════════════════════════════════════════════
 function BuyerForm({ navigation, onPasswordFocus }) {
+  const auth = useAuth();
   const { baseUrl } = useContext(ConfigContext);
   const [loading,  setLoading]  = useState(false);
   const [firstName,setFirst]    = useState("");
@@ -479,26 +469,17 @@ function BuyerForm({ navigation, onPasswordFocus }) {
       });
       const data = await readJson(response);
       if (data.success) {
-        Alert.alert(
-          "✅ Account Created!",
-          `Welcome ${firstName} ${lastName}!\n\nYour buyer account is ready. You can now sign in.`,
-          [{
-            text: "Go to Sign In",
-            onPress: () => {
-              setFirst(""); setLast(""); setBizName(""); setBizReg("");
-              setBizType("Select Business Type"); setPhone(""); setEmail("");
-              setDistrict("Select District"); setPass(""); setConfirm("");
-              setErrors({});
-              navigation.navigate("SignInBuyer");
-            },
-          }]
-        );
+        await auth.signIn("buyer", data.token, data.user);
+        navigation.reset({ index: 0, routes: [{ name: "Buyerhome", params: homeParams("buyer", data.token, data.user) }] });
+        Alert.alert("Welcome to FreshLanka!", `Your buyer account is ready, ${firstName}.`);
+      } else if (data.fields) {
+        setErrors((prev) => ({ ...prev, ...data.fields }));
       } else {
-        Alert.alert("❌ Registration Failed", data.error || "Failed to create account");
+        Alert.alert("Registration failed", data.error || "Failed to create account");
       }
     } catch (err) {
       console.error("Buyer register error:", err);
-      Alert.alert("Connection Problem", err.message || "Cannot connect to server. Check your connection.");
+      Alert.alert("Connection problem", err.message || "Cannot connect to server. Check your connection.");
     } finally {
       setLoading(false);
     }
@@ -651,7 +632,7 @@ export default function SignUp({ navigation }) {
           />
 
           <View style={[styles.heroTop, { paddingTop: insets.top + 10 }]}>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityLabel="Back"
               style={styles.backBtn}
               onPress={() => navigation.goBack()}
               activeOpacity={0.8}

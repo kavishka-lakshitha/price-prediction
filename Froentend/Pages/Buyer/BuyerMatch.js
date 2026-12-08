@@ -99,7 +99,7 @@ export default function BuyerMatch({ navigation, route }) {
 
       {/* ── HEADER ── */}
       <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 20, paddingTop: 52, paddingBottom: 14, gap: 12 }}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
+        <TouchableOpacity accessibilityLabel="Back" onPress={() => navigation.goBack()}>
           <Ionicons name="arrow-back" size={22} color={THEME.textDark} />
         </TouchableOpacity>
         <View>

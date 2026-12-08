@@ -4,13 +4,15 @@ import { View, Text, FlatList, TouchableOpacity, TextInput, StatusBar, ActivityI
 import { useFonts, Poppins_400Regular, Poppins_500Medium, Poppins_600SemiBold, Poppins_700Bold, Poppins_800ExtraBold } from "@expo-google-fonts/poppins";
 import { Ionicons } from "@expo/vector-icons";
 import { FARMER_URL } from "../../config";
+import { useSession } from "../../context/AuthContext";
 
 const THEME = { primary:"#4a6741",primaryDark:"#2e5c29",primaryBg:"#e8f5e9",gold:"#b07d00",bg:"#f7f9f4",card:"#ffffff",border:"#dce8dc",textDark:"#1c3d1a",textMid:"#4a6741",textLight:"#7a9e76" };
 
 function formatTime(d){return new Date(d).toLocaleTimeString("en-US",{hour:"2-digit",minute:"2-digit",hour12:true});}
 
 export default function FarmerChatScreen({navigation,route}) {
-  const {buyerId,buyerName,token,farmerId,orderId}=route?.params||{};
+  const {buyerId,buyerName,orderId}=route?.params||{};
+  const {token,farmerId}=useSession(route);
   const [messages,setMessages]=useState([]);
   const [text,setText]=useState("");
   const [loading,setLoading]=useState(true);
@@ -35,12 +37,14 @@ export default function FarmerChatScreen({navigation,route}) {
 
   async function sendMessage(){
     if(!text.trim())return;
+    if(text.trim().length>1000){Alert.alert("Message too long","A message can be at most 1000 characters.");return;}
     const content=text.trim();setText("");setSending(true);
     try{
       const res=await fetch(`${FARMER_URL}/messages`,{method:"POST",headers:{"Content-Type":"application/json","ngrok-skip-browser-warning":"true",Authorization:"Bearer "+token},body:JSON.stringify({receiver_id:buyerId,receiver_type:"buyer",content,order_id:orderId||null})});
       const data=await res.json();
       if(data.success){setMessages(prev=>[...prev,data.data]);setTimeout(()=>flatListRef.current?.scrollToEnd({animated:true}),100);}
-    }catch{Alert.alert("Error","Could not send message");}finally{setSending(false);}
+      else{setText(content);Alert.alert("Message not sent",data.error||"Please try again.");}
+    }catch{setText(content);Alert.alert("Message not sent","Could not reach the server. Your message was kept — try again.");}finally{setSending(false);}
   }
 
   if(!fontsLoaded) return <ActivityIndicator style={{flex:1}} color={THEME.primary}/>;
@@ -49,7 +53,7 @@ export default function FarmerChatScreen({navigation,route}) {
     <View style={{flex:1,backgroundColor:THEME.bg}}>
       <StatusBar barStyle="dark-content" backgroundColor={THEME.bg}/>
       <View style={{flexDirection:"row",alignItems:"center",paddingHorizontal:20,paddingTop:52,paddingBottom:14,borderBottomWidth:1,borderBottomColor:THEME.border,backgroundColor:THEME.card}}>
-        <TouchableOpacity onPress={()=>navigation.goBack()} style={{marginRight:12}}><Ionicons name="arrow-back" size={22} color={THEME.textDark}/></TouchableOpacity>
+        <TouchableOpacity accessibilityLabel="Back" onPress={()=>navigation.goBack()} style={{marginRight:12}}><Ionicons name="arrow-back" size={22} color={THEME.textDark}/></TouchableOpacity>
         <View style={{width:38,height:38,borderRadius:19,backgroundColor:THEME.primaryBg,alignItems:"center",justifyContent:"center",marginRight:10}}>
           <Text style={{fontSize:15,fontFamily:"Poppins_800ExtraBold",color:THEME.primary}}>{(buyerName||"B")[0].toUpperCase()}</Text>
         </View>
@@ -79,7 +83,7 @@ export default function FarmerChatScreen({navigation,route}) {
           />
           <View style={{flexDirection:"row",alignItems:"center",padding:16,borderTopWidth:1,borderTopColor:THEME.border,backgroundColor:THEME.card,gap:10}}>
             <View style={{flex:1,backgroundColor:THEME.bg,borderRadius:24,paddingHorizontal:16,paddingVertical:10,borderWidth:1,borderColor:THEME.border}}>
-              <TextInput style={{fontSize:14,fontFamily:"Poppins_400Regular",color:THEME.textDark,maxHeight:100}} placeholder="Type a message..." placeholderTextColor={THEME.textLight} value={text} onChangeText={setText} multiline returnKeyType="send" onSubmitEditing={sendMessage}/>
+              <TextInput style={{fontSize:14,fontFamily:"Poppins_400Regular",color:THEME.textDark,maxHeight:100}} placeholder="Type a message..." maxLength={1000} accessibilityLabel="Message" placeholderTextColor={THEME.textLight} value={text} onChangeText={setText} multiline returnKeyType="send" onSubmitEditing={sendMessage}/>
             </View>
             <TouchableOpacity activeOpacity={0.8} onPress={sendMessage} disabled={sending||!text.trim()}
               style={{width:44,height:44,borderRadius:22,backgroundColor:text.trim()?THEME.primary:THEME.border,alignItems:"center",justifyContent:"center"}}>

@@ -14,6 +14,7 @@ import {
 } from "@expo-google-fonts/poppins";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { FARMER_URL } from "../../config";
+import { useSession } from "../../context/AuthContext";
 
 const THEME = {
   bg: "#f7f9f4", card: "#ffffff", border: "#dce8dc",
@@ -28,9 +29,7 @@ const VERDICT_CONFIG = {
 };
 
 export default function SellDecisions({ navigation, route }) {
-  const farmerId = route?.params?.farmerId || route?.params?.id;
-  const token = route?.params?.token;
-  const district = route?.params?.district;
+  const { farmerId, token, district } = useSession(route);
 
   const [verdicts, setVerdicts] = useState([]);
   const [loading, setLoading]   = useState(true);
@@ -48,7 +47,7 @@ export default function SellDecisions({ navigation, route }) {
     setError(null);
     try {
       const res  = await fetch(`${FARMER_URL}/api/ai/verdicts?farmerId=${farmerId}&district=${encodeURIComponent(district || "")}`, {
-        headers: { "ngrok-skip-browser-warning": "true" },
+        headers: { "ngrok-skip-browser-warning": "true", Authorization: `Bearer ${token}` },
       });
       const data = await res.json();
       if (data.success) setVerdicts(data.data);
@@ -58,7 +57,7 @@ export default function SellDecisions({ navigation, route }) {
     } finally {
       setLoading(false);
     }
-  }, [farmerId, district]);
+  }, [farmerId, district, token]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -88,7 +87,7 @@ export default function SellDecisions({ navigation, route }) {
       <StatusBar barStyle="dark-content" backgroundColor={THEME.bg} />
 
       <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 20, paddingTop: 52, paddingBottom: 14, gap: 12 }}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
+        <TouchableOpacity accessibilityLabel="Back" onPress={() => navigation.goBack()}>
           <Ionicons name="arrow-back" size={22} color={THEME.textDark} />
         </TouchableOpacity>
         <View>
@@ -159,13 +158,13 @@ export default function SellDecisions({ navigation, route }) {
                     {v.reason}
                   </Text>
 
-                  {v.dataSource !== "real" && (
+                  {v.dataSource !== "market" && (
                     <Text style={{ fontSize: 10, fontFamily: "Poppins_400Regular", color: "#b07d00", marginTop: 6 }}>
                       ⚠ {v.dataSource === "listing-only"
                         ? "Based on listing age only — price prediction not available for this vegetable yet."
-                        : v.dataSource === "limited"
-                        ? "Based on limited local price data."
-                        : "Based on an estimated starting price — no listings yet for comparison."}
+                        : v.dataSource === "marketplace"
+                        ? "Price trend from FreshLanka listing prices near you (market data is old)."
+                        : "Market price data is old, so this advice uses listing age and demand only."}
                     </Text>
                   )}
                 </View>

@@ -1,108 +1,38 @@
-# FreshLanka Setup & Testing Guide
+# FreshLanka — Quick Setup (Windows + Android phone)
 
-## ✅ Current Status
+## First time only
+1. Install **PostgreSQL**, **Node.js 18+**, **Python 3.10–3.13**, and **Expo Go** on your phone.
+2. Create the database and run the migrations in order:
+   ```bash
+   psql -U postgres -c "CREATE DATABASE freshlanka;"
+   cd Backend/migrations
+   for %f in (0*.sql) do psql -U postgres -d freshlanka -f %f
+   ```
+3. ML service packages:
+   ```bash
+   cd "ML Services"
+   python -m venv .venv
+   .venv\Scripts\pip install -r requirements.txt
+   ```
+4. Check `Backend/farmer-service/.env` and `Backend/buyer-service/.env` (DB password, `JWT_SECRET` must be the **same** in both).
+5. Right-click `allow-firewall.bat` → **Run as administrator**. Set your Wi-Fi to **Private network**.
 
-### Backend
-- ✅ Server running on `http://localhost:5000`
-- ✅ Farmer registration endpoint fixed and working
-- ✅ Buyer registration endpoint fixed and working
-- ✅ Database connection verified
+## Every time
+1. Start PostgreSQL.
+2. Double-click **`start-backend.bat`** → 3 windows open (ML :8001, farmer :5002, buyer :5003).
+3. Double-click **`start-app.bat`** → scan the QR code with Expo Go.
 
-### Database
-- ✅ PostgreSQL connected
-- ✅ Farmers table with all columns (id, first_name, last_name, nic, mobile, email, district, farm_name, land_size, farming_practice, surplus_capacity, password)
-- ✅ Buyers table with all columns (id, first_name, last_name, business_name, business_reg_no, business_type, mobile, email, district, volume_requirement, payment_method, password)
+Phone and PC must be on the same Wi-Fi or hotspot. You never need to edit an IP —
+the app uses the PC address that Expo already knows.
 
-### Frontend
-- ✅ SignUp forms configured
-- ✅ API endpoints ready to receive data
+## If the app says "Cannot reach the server"
+- On the phone's browser open `http://<PC-IP>:5002/health` (the IP is printed by `start-backend.bat`).
+  - Shows `{"status":"ok"}` → restart Expo with `start-app.bat`.
+  - Doesn't load → run `allow-firewall.bat` as Administrator, set Wi-Fi to Private, and check the phone is on the same network.
+- Using `npx expo start --tunnel`? The tunnel only carries the app, not the backend. Use `--lan` (what `start-app.bat` does) or put an ngrok URL in `Froentend/.env`.
 
----
-
-## 🚀 Test Farmer Account Creation
-
-### Test Data
-```
-First Name: Test
-Last Name: Farmer
-NIC: 991234567V
-Mobile: 771234567
-Email: farmer@test.com
-District: Colombo
-Farm Name: Test Farm
-Land Size: 1–5 acres
-Farming Practice: Organic
-Monthly Surplus: 100–500 kg
-Password: Test123456
-Confirm: Test123456
-```
-
-### Expected Result
-- ✅ Account created successfully message
-- ✅ Data saved to database
-- ✅ Redirected to Sign In page
-
----
-
-## 🔍 Verify Data in Database
-
-### Check Farmers Table
+## Tests (optional)
 ```bash
-psql -U postgres -d freshlanka -c "SELECT * FROM farmers;"
+node Backend/tests/run_functional_tests.js   # 73 cases, needs an EMPTY test database
+node Backend/tests/run_checkout_tests.mjs     # 33 cases
 ```
-
-### Check Buyers Table
-```bash
-psql -U postgres -d freshlanka -c "SELECT * FROM buyers;"
-```
-
-### Check Last Registered Farmer
-```bash
-psql -U postgres -d freshlanka -c "SELECT id, first_name, last_name, nic, farm_name, email FROM farmers ORDER BY id DESC LIMIT 1;"
-```
-
----
-
-## 📱 Test on Phone/Emulator
-
-1. Open Expo Go or Android Emulator
-2. Scan the QR code from the terminal
-3. Navigate to Sign Up page
-4. Fill in the form (use test data above)
-5. Click "Create Farmer Account"
-6. Check the database
-
----
-
-## 🛠️ If Something Still Doesn't Work
-
-### Check Server is Running
-```bash
-curl http://localhost:5000/register/farmer
-# Should show 404 or method not allowed (GET not POST)
-```
-
-### View Server Logs
-Watch the terminal where `node server.js` is running for error messages
-
-### Test API Directly
-```bash
-node test_registration.js
-# Should show ✅ test PASSED
-```
-
----
-
-## 📋 Next Features to Build
-
-1. **Login/Sign In** - Authenticate users
-2. **Dashboard** - View farmer/buyer profile
-3. **Product Listing** - Farmers list surplus products
-4. **Search & Browse** - Buyers find products
-5. **Messages** - Communication between users
-6. **Transactions** - Order placement
-
----
-
-Last Updated: March 10, 2026
-All systems operational ✅

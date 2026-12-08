@@ -1,0 +1,205 @@
+{
+  "date": "2026-11-21T07:59:48.097Z",
+  "passed": 33,
+  "total": 33,
+  "results": [
+    {
+      "id": "CK-01",
+      "test": "farmer register rejects bad input with field errors",
+      "result": "Pass",
+      "actual": "firstName,lastName,nic,phone,email,district,password"
+    },
+    {
+      "id": "CK-02",
+      "test": "farmer register ok + no password hash returned",
+      "result": "Pass",
+      "actual": ""
+    },
+    {
+      "id": "CK-03",
+      "test": "buyer register ok, mobile normalised",
+      "result": "Pass",
+      "actual": "0711234567"
+    },
+    {
+      "id": "CK-04",
+      "test": "login trims + lowercases email",
+      "result": "Pass",
+      "actual": ""
+    },
+    {
+      "id": "CK-05",
+      "test": "listing validation",
+      "result": "Pass",
+      "actual": "price,quantity,harvest_date,district"
+    },
+    {
+      "id": "CK-06",
+      "test": "add listing",
+      "result": "Pass",
+      "actual": ""
+    },
+    {
+      "id": "CK-07",
+      "test": "buyer search filter",
+      "result": "Pass",
+      "actual": ""
+    },
+    {
+      "id": "CK-08",
+      "test": "bad id -> 400",
+      "result": "Pass",
+      "actual": ""
+    },
+    {
+      "id": "CK-09",
+      "test": "checkout over stock -> 409",
+      "result": "Pass",
+      "actual": "Only 100 kg of Carrot is available."
+    },
+    {
+      "id": "CK-10",
+      "test": "checkout validation",
+      "result": "Pass",
+      "actual": "items,delivery_address,contact_mobile,payment_method"
+    },
+    {
+      "id": "CK-11",
+      "test": "checkout 2 items",
+      "result": "Pass",
+      "actual": " total=3500"
+    },
+    {
+      "id": "CK-12",
+      "test": "stock reduced",
+      "result": "Pass",
+      "actual": ""
+    },
+    {
+      "id": "CK-13",
+      "test": "farmer notified of new orders",
+      "result": "Pass",
+      "actual": "New order received;New order received"
+    },
+    {
+      "id": "CK-14",
+      "test": "payhere start returns signed link",
+      "result": "Pass",
+      "actual": ""
+    },
+    {
+      "id": "CK-15",
+      "test": "checkout page posts to sandbox with hash",
+      "result": "Pass",
+      "actual": ""
+    },
+    {
+      "id": "CK-16",
+      "test": "tampered link rejected",
+      "result": "Pass",
+      "actual": ""
+    },
+    {
+      "id": "CK-17",
+      "test": "forged notify rejected",
+      "result": "Pass",
+      "actual": ""
+    },
+    {
+      "id": "CK-18",
+      "test": "still unpaid after forged notify",
+      "result": "Pass",
+      "actual": ""
+    },
+    {
+      "id": "CK-19",
+      "test": "valid notify accepted",
+      "result": "Pass",
+      "actual": ""
+    },
+    {
+      "id": "CK-20",
+      "test": "checkout now Paid",
+      "result": "Pass",
+      "actual": ""
+    },
+    {
+      "id": "CK-21",
+      "test": "farmer confirms",
+      "result": "Pass",
+      "actual": ""
+    },
+    {
+      "id": "CK-22",
+      "test": "buyer notified (placed, paid, confirmed)",
+      "result": "Pass",
+      "actual": "Order Confirmed;Payment received;Order placed"
+    },
+    {
+      "id": "CK-23",
+      "test": "cannot mark another user's notification",
+      "result": "Pass",
+      "actual": ""
+    },
+    {
+      "id": "CK-24",
+      "test": "delete with open orders -> 409",
+      "result": "Pass",
+      "actual": "This listing has 1 open order(s). Deliver or cancel them before removing it."
+    },
+    {
+      "id": "CK-25",
+      "test": "buyer cancels",
+      "result": "Pass",
+      "actual": ""
+    },
+    {
+      "id": "CK-26",
+      "test": "delete with history -> soft delete",
+      "result": "Pass",
+      "actual": "Listing removed. Its order history is kept."
+    },
+    {
+      "id": "CK-27",
+      "test": "order history still there",
+      "result": "Pass",
+      "actual": ""
+    },
+    {
+      "id": "CK-28",
+      "test": "removed listing hidden from buyers",
+      "result": "Pass",
+      "actual": ""
+    },
+    {
+      "id": "CK-29",
+      "test": "message too long",
+      "result": "Pass",
+      "actual": ""
+    },
+    {
+      "id": "CK-30",
+      "test": "message to unknown farmer",
+      "result": "Pass",
+      "actual": ""
+    },
+    {
+      "id": "CK-31",
+      "test": "message ok",
+      "result": "Pass",
+      "actual": ""
+    },
+    {
+      "id": "CK-32",
+      "test": "profile validation",
+      "result": "Pass",
+      "actual": ""
+    },
+    {
+      "id": "CK-33",
+      "test": "bad JSON -> 400 friendly",
+      "result": "Pass",
+      "actual": ""
+    }
+  ]
+}

@@ -12,8 +12,12 @@ import {
   StyleSheet,
   Dimensions,
 } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
 
 import { FARMER_URL } from "../config";
+import { useFocusEffect } from "@react-navigation/native";
+import { useSession } from "../context/AuthContext";
+import { farmerApi } from "../services/api";
 import { useLanguage } from "../i18n/LanguageContext";
 import { useAppFonts } from "../theme/fonts";
 import { colors, spacing, radius, fonts, shadow } from "../theme";
@@ -58,11 +62,14 @@ function computeFreshnessAlerts(listings) {
 
 // ── Quick Actions ──────────────────────────────────────────────────────────────
 const QUICK_CARDS = [
-  { key: "addVegetable",  lib: "mci", icon: "sprout",                 tint: "#E8F5E9", color: "#2E7D32" },
-  { key: "viewOrders",    lib: "mci", icon: "clipboard-text-outline", tint: "#E3F2FD", color: "#1565C0" },
-  { key: "aiAssistant",   lib: "mci", icon: "robot-outline",          tint: "#E0F2F1", color: "#00695C" },
-  { key: "sellDecisions", lib: "mci", icon: "scale-balance",          tint: "#FDECEA", color: "#C0392B" },
-  { key: "messages",      lib: "mci", icon: "message-text-outline",   tint: "#F3E5F5", color: "#6A1B9A" },
+  { key: "addVegetable",   lib: "mci", icon: "sprout",                 tint: "#E8F5E9", color: "#2E7D32" },
+  { key: "priceForecast",  lib: "mci", icon: "chart-line",             tint: "#FFF3E0", color: "#EF6C00" },
+  { key: "viewOrders",     lib: "mci", icon: "clipboard-text-outline", tint: "#E3F2FD", color: "#1565C0" },
+  { key: "aiAssistant",    lib: "mci", icon: "robot-outline",          tint: "#E0F2F1", color: "#00695C" },
+  { key: "sellDecisions",  lib: "mci", icon: "scale-balance",          tint: "#FDECEA", color: "#C0392B" },
+  { key: "messages",       lib: "mci", icon: "message-text-outline",   tint: "#F3E5F5", color: "#6A1B9A" },
+  { key: "myListings",     lib: "mci", icon: "format-list-bulleted",   tint: "#F1F8E9", color: "#558B2F" },
+  { key: "myProfile",      lib: "mci", icon: "account-circle-outline", tint: "#ECEFF1", color: "#455A64" },
 ];
 
 function Icon({ lib, name, size, color }) {
@@ -90,12 +97,16 @@ function StatusBadge({ status }) {
 // ── Main Screen ────────────────────────────────────────────────────────────────
 export default function FarmerHome({ navigation, route }) {
 
-  const firstName = route?.params?.firstName || "Farmer";
-  const lastName  = route?.params?.lastName  || "";
-  const farmName  = route?.params?.farmName  || "My Farm";
-  const district  = route?.params?.district  || "";
-  const token     = route?.params?.token;
-  const farmerId  = route?.params?.id;
+  // Params from sign-in, or the saved session when the app is reopened
+  const session   = useSession(route);
+  const u         = session.user || {};
+  const firstName = u.first_name || route?.params?.firstName || "Farmer";
+  const lastName  = u.last_name  || route?.params?.lastName  || "";
+  const farmName  = u.farm_name  || route?.params?.farmName  || "My Farm";
+  const district  = u.district   || session.district || "";
+  const token     = session.token;
+  const farmerId  = session.farmerId;
+  const [unread, setUnread] = useState(0);
 
   const [recentOrders,     setRecentOrders]     = useState([]);
   const [stats,            setStats]            = useState({ totalSales: 0, revenue: 0, active: 0 });
@@ -119,6 +130,7 @@ export default function FarmerHome({ navigation, route }) {
         "ngrok-skip-browser-warning": "true",
       };
 
+      farmerApi.get("/api/notifications", { token }).then((r) => setUnread(r.unreadCount || 0)).catch(() => {});
       const [ordersRes, statsRes, alertsRes, weatherRes, listingsRes] = await Promise.allSettled([
         fetch(`${FARMER_URL}/orders/farmer/${farmerId}?limit=3`, { headers }),
         fetch(`${FARMER_URL}/farmers/${farmerId}/stats`, { headers }),
@@ -163,7 +175,8 @@ export default function FarmerHome({ navigation, route }) {
     }
   }, [district, farmerId, token]);
 
-  useEffect(() => { load(); }, [load]);
+  // Reload whenever the dashboard is shown again (new orders, edited listings…)
+  useFocusEffect(useCallback(() => { load(true); }, [load]));
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
@@ -175,11 +188,14 @@ export default function FarmerHome({ navigation, route }) {
     navigation?.navigate("FarmerAIChat", { token, farmerName: firstName, farmerId, district, ...extra });
 
   const onQuickAction = (key) => {
-    if (key === "addVegetable")  navigation?.navigate("AddVegetable", { farmerId, id: farmerId, token, district });
-    if (key === "aiAssistant")   goAIChat();
-    if (key === "viewOrders")    navigation?.navigate("ViewOrders", { farmerId, token, district });
-    if (key === "sellDecisions") navigation?.navigate("SellDecisions", { farmerId, token, district });
-    if (key === "messages")      navigation?.navigate("FarmerChatList", { farmerId, token });
+    if (key === "addVegetable")   navigation?.navigate("AddVegetable", { farmerId, id: farmerId, token, district });
+    if (key === "priceForecast")  navigation?.navigate("MarketPrices", { farmerId, id: farmerId, token, district });
+    if (key === "aiAssistant")    goAIChat();
+    if (key === "viewOrders")     navigation?.navigate("ViewOrders", { farmerId, token, district });
+    if (key === "sellDecisions")  navigation?.navigate("SellDecisions", { farmerId, token, district });
+    if (key === "messages")       navigation?.navigate("FarmerChatList", { farmerId, token });
+    if (key === "myListings")     navigation?.navigate("MyListings", { farmerId, id: farmerId, token, district });
+    if (key === "myProfile")      navigation?.navigate("FarmerProfile", { farmerId, token });
   };
 
   if (!fontsLoaded) {
@@ -208,9 +224,10 @@ export default function FarmerHome({ navigation, route }) {
       >
 
         {/* ── Hero ── */}
-        <View style={s.hero}>
-          <AppImage source={remote.farmField} radius={0} style={StyleSheet.absoluteFill} />
-          <View style={s.heroScrim} />
+        <View style={s.hero}> 
+          <AppImage source={remote.farmField} radius={0} style={StyleSheet.absoluteFill} resizeMode="cover" /> 
+          <LinearGradient colors={["rgba(5,18,4,0.95)", "rgba(16,40,14,0.8)", "rgba(28,62,22,0.45)"]} locations={[0, 0.5, 1]} style={StyleSheet.absoluteFill} /> 
+          <View style={s.heroScrim} /> 
 
           <View style={s.heroTop}>
             <View style={s.brandRow}>
@@ -230,7 +247,11 @@ export default function FarmerHome({ navigation, route }) {
                 onPress={() => navigation?.navigate("FarmerNotifications", { farmerId, token })}
               >
                 <Ionicons name="notifications-outline" size={19} color={colors.onDark} />
-                {priceAlerts.length > 0 && <View style={s.notifDot} />}
+                {(priceAlerts.length > 0 || unread > 0) && <View style={s.notifDot} />}
+              </TouchableOpacity>
+              <TouchableOpacity style={s.iconBtn} activeOpacity={0.8} accessibilityLabel="My profile"
+                onPress={() => navigation?.navigate("FarmerProfile", { farmerId, token })}>
+                <Ionicons name="person-outline" size={19} color={colors.onDark} />
               </TouchableOpacity>
             </View>
           </View>
@@ -246,56 +267,57 @@ export default function FarmerHome({ navigation, route }) {
         </View>
 
         {/* ── Stats card (overlaps hero) ── */}
-        <View style={s.statsWrap}>
-          <View style={s.statsCard}>
-            <View style={s.statsAccent} />
+        {/* �"?�"? Stats card (overlaps hero) �"?�"? */} 
+        <View style={s.statsWrap}> 
+          <LinearGradient colors={["#ffffff", "#f6fff3"]} start={{x:0,y:0}} end={{x:1,y:1}} style={s.statsCard}> 
+            <View style={s.statsAccent} /> 
 
-            <View style={s.statsHeader}>
-              <View style={s.statsHeaderLeft}>
-                <View style={s.statsHeaderIcon}>
-                  <MaterialCommunityIcons name="chart-box-outline" size={15} color={colors.green700} />
-                </View>
-                <Text style={s.statsHeaderTitle}>{t("farmOverview")}</Text>
-              </View>
-              <Text style={s.statsHeaderFarm} numberOfLines={1}>{farmName}</Text>
-            </View>
+            <View style={s.statsHeader}> 
+              <View style={s.statsHeaderLeft}> 
+                <LinearGradient colors={["#E8F5E9", "#DCEDC8"]} style={s.statsHeaderIcon}> 
+                  <MaterialCommunityIcons name="chart-box-outline" size={16} color={colors.green700} /> 
+                </LinearGradient> 
+                <Text style={s.statsHeaderTitle}>{t("farmOverview")}</Text> 
+              </View> 
+              <Text style={s.statsHeaderFarm} numberOfLines={1}>{farmName}</Text> 
+            </View> 
 
-            <View style={s.statsHeaderDivider} />
+            <View style={s.statsHeaderDivider} /> 
 
-            {loading ? (
-              <ActivityIndicator color={colors.green600} style={{ paddingVertical: 18 }} />
-            ) : (
-              <View style={s.statsRow}>
-                <View style={s.stat}>
-                  <View style={[s.statIcon, { backgroundColor: colors.green100 }]}>
-                    <MaterialCommunityIcons name="trending-up" size={18} color={colors.green700} />
-                  </View>
-                  <Text style={s.statValue}>{Number(stats.totalSales || 0).toLocaleString()}</Text>
-                  <Text style={s.statLabel}>{t("totalSales")}</Text>
-                </View>
+            {loading ? ( 
+              <ActivityIndicator color={colors.green600} style={{ paddingVertical: 18 }} /> 
+            ) : ( 
+              <View style={s.statsRow}> 
+                <View style={s.stat}> 
+                  <LinearGradient colors={["#E8F5E9", "#C8E6C9"]} style={s.statIcon}> 
+                    <MaterialCommunityIcons name="trending-up" size={18} color={colors.green700} /> 
+                  </LinearGradient> 
+                  <Text style={s.statValue}>{Number(stats.totalSales || 0).toLocaleString()}</Text> 
+                  <Text style={s.statLabel}>{t("totalSales")}</Text> 
+                </View> 
 
-                <View style={s.statDivider} />
+                <View style={s.statDivider} /> 
 
-                <View style={s.stat}>
-                  <View style={[s.statIcon, { backgroundColor: colors.amberBg }]}>
-                    <MaterialCommunityIcons name="cash-multiple" size={18} color={colors.amberText} />
-                  </View>
-                  <Text style={s.statValue}>{formattedRevenue}</Text>
-                  <Text style={s.statLabel}>{t("revenue")}</Text>
-                </View>
+                <View style={s.stat}> 
+                  <LinearGradient colors={["#FFF8E1", "#FFE0B2"]} style={s.statIcon}> 
+                    <MaterialCommunityIcons name="cash-multiple" size={18} color={colors.amberText} /> 
+                  </LinearGradient> 
+                  <Text style={s.statValue}>{formattedRevenue}</Text> 
+                  <Text style={s.statLabel}>{t("revenue")}</Text> 
+                </View> 
 
-                <View style={s.statDivider} />
+                <View style={s.statDivider} /> 
 
-                <View style={s.stat}>
-                  <View style={[s.statIcon, { backgroundColor: colors.infoBg }]}>
-                    <MaterialCommunityIcons name="sprout" size={18} color={colors.info} />
-                  </View>
-                  <Text style={s.statValue}>{stats.active}</Text>
-                  <Text style={s.statLabel}>{t("activeListings")}</Text>
-                </View>
-              </View>
-            )}
-          </View>
+                <View style={s.stat}> 
+                  <LinearGradient colors={["#E3F2FD", "#BBDEFB"]} style={s.statIcon}> 
+                    <MaterialCommunityIcons name="sprout" size={18} color={colors.info} /> 
+                  </LinearGradient> 
+                  <Text style={s.statValue}>{stats.active}</Text> 
+                  <Text style={s.statLabel}>{t("activeListings")}</Text> 
+                </View> 
+              </View> 
+            )} 
+          </LinearGradient> 
         </View>
 
         {/* ── Weather ── */}

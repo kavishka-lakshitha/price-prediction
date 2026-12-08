@@ -73,16 +73,28 @@ async function sendMessage(req, res) {
     const senderId   = req.user.id;
     const senderType = req.user.role; // buyer or farmer
 
-    if (!receiver_id || !content?.trim()) {
-      return res.status(400).json({ success: false, error: "receiver_id and content required" });
+    const text = typeof content === "string" ? content.trim() : "";
+    if (!/^\d{1,9}$/.test(String(receiver_id || "")) || !text) {
+      return res.status(400).json({ success: false, error: "receiver_id and a message are required." });
+    }
+    if (text.length > 1000) {
+      return res.status(400).json({ success: false, error: "A message can be at most 1000 characters." });
+    }
+    if (order_id !== undefined && order_id !== null && order_id !== "" && !/^\d{1,9}$/.test(String(order_id))) {
+      return res.status(400).json({ success: false, error: "Invalid order_id." });
+    }
+    // You can only message a farmer that exists
+    const exists = await pool.query("SELECT 1 FROM farmers WHERE id = $1", [receiver_id]);
+    if (!exists.rows.length) {
+      return res.status(404).json({ success: false, error: "That farmer account was not found." });
     }
 
     const result = await pool.query(
       `INSERT INTO messages (sender_id, sender_type, receiver_id, receiver_type, content, order_id)
        VALUES ($1, $2, $3, $4, $5, $6) RETURNING *`,
-      [senderId, senderType, receiver_id, receiver_type || "farmer", content.trim(), order_id || null]
+      [senderId, senderType, receiver_id, "farmer", text, order_id || null]
     );
-    res.json({ success: true, data: result.rows[0] });
+    res.status(201).json({ success: true, data: result.rows[0] });
   } catch (err) {
     console.error("sendMessage error:", err.message);
     res.status(500).json({ success: false, error: "Internal server error" });

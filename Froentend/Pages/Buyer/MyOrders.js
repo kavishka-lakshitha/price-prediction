@@ -1,4 +1,8 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
+import { useFocusEffect } from "@react-navigation/native";
+import { useSession } from "../../context/AuthContext";
+import { buyerApi } from "../../services/api";
+import { ErrorState } from "../../components/feedback";
 import {
   View, Text, FlatList, TouchableOpacity,
   StatusBar, ActivityIndicator,
@@ -52,8 +56,9 @@ function formatDate(d) {
 const FILTER_TABS = ["All", "Pending", "Confirmed", "Delivered", "Cancelled"];
 
 export default function MyOrders({ navigation, route }) {
-  const token   = route?.params?.token;
-  const buyerId = route?.params?.id || route?.params?.buyerId;
+  const { token, buyerId } = useSession(route);
+  const [loadError, setLoadError] = useState(null);
+  const [refreshing, setRefreshing] = useState(false);
   const navParams = { token, buyerId, id: buyerId };
 
   const [orders, setOrders]     = useState([]);
@@ -65,23 +70,20 @@ export default function MyOrders({ navigation, route }) {
     Poppins_600SemiBold, Poppins_700Bold, Poppins_800ExtraBold,
   });
 
-  useEffect(() => {
-    fetchOrders();
-  }, []);
-
   const fetchOrders = async () => {
+    setLoadError(null);
     try {
-      const res  = await fetch(`${BASE_URL}/orders/buyer/${buyerId}`, {
-        headers: { Authorization: `Bearer ${token}`, "ngrok-skip-browser-warning": "true" },
-      });
-      const data = await res.json();
-      if (data.success) setOrders(data.data);
+      const data = await buyerApi.get(`/orders/buyer/${buyerId}`, { token });
+      setOrders(data.data || []);
     } catch (err) {
-      console.error("MyOrders fetch error:", err.message);
+      setLoadError(err.message);
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
   };
+  // reload whenever the screen is shown (status may have changed)
+  useFocusEffect(useCallback(() => { fetchOrders(); }, [buyerId, token]));
 
   const filtered = activeTab === "All"
     ? orders
@@ -147,6 +149,12 @@ export default function MyOrders({ navigation, route }) {
             </Text>
           </View>
         </View>
+        <View style={{ flexDirection:"row", alignItems:"center", gap:6, paddingHorizontal:14, paddingBottom:12 }}>
+          <Ionicons name={order.payment_method === "PayHere" ? "card-outline" : "cash-outline"} size={14} color={THEME.textLight} />
+          <Text style={{ fontSize:11.5, fontFamily:"Poppins_500Medium", color:THEME.textMid }}>
+            {order.payment_method === "PayHere" ? "PayHere" : "Cash on delivery"} · {order.payment_method === "PayHere" ? (order.payment_status || "Unpaid") : order.status === "Delivered" ? "Paid on delivery" : "Pay on delivery"}
+          </Text>
+        </View>
       </TouchableOpacity>
     );
   };
@@ -158,7 +166,7 @@ export default function MyOrders({ navigation, route }) {
       {/* Header */}
       <View style={{ backgroundColor:THEME.primaryDark, paddingHorizontal:16, paddingTop:52, paddingBottom:16 }}>
         <View style={{ flexDirection:"row", alignItems:"center", gap:12, marginBottom:4 }}>
-          <TouchableOpacity onPress={() => navigation.goBack()}
+          <TouchableOpacity accessibilityLabel="Back" onPress={() => navigation.goBack()}
             style={{ width:36, height:36, borderRadius:10, backgroundColor:"rgba(255,255,255,0.15)", alignItems:"center", justifyContent:"center" }}>
             <Ionicons name="arrow-back" size={18} color="#fff" />
           </TouchableOpacity>
@@ -204,6 +212,8 @@ export default function MyOrders({ navigation, route }) {
             Loading your orders...
           </Text>
         </View>
+      ) : loadError ? (
+        <ErrorState message={loadError} onRetry={() => { setLoading(true); fetchOrders(); }} />
       ) : filtered.length === 0 ? (
         <View style={{ flex:1, alignItems:"center", justifyContent:"center", paddingHorizontal:40 }}>
           <Text style={{ fontSize:52 }}>📋</Text>
@@ -227,8 +237,8 @@ export default function MyOrders({ navigation, route }) {
           renderItem={renderOrder}
           contentContainerStyle={{ padding:16 }}
           showsVerticalScrollIndicator={false}
-          onRefresh={fetchOrders}
-          refreshing={loading}
+          onRefresh={() => { setRefreshing(true); fetchOrders(); }}
+          refreshing={refreshing}
         />
       )}
     </View>

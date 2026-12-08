@@ -12,10 +12,12 @@ import {
   Platform,
   UIManager,
   RefreshControl,
+  Linking,
 } from "react-native";
 import { OS } from "./Viewordersstyles";
 import { MaterialIcons, MaterialCommunityIcons, Ionicons } from "@expo/vector-icons";
 import { FARMER_URL } from "../../config";
+import { useSession } from "../../context/AuthContext";
 import {
   useFonts,
   Poppins_400Regular,
@@ -38,11 +40,13 @@ const STATUS_CONFIG = {
 };
 
 // ── Order Card ─────────────────────────────────────────────────────────────────
-function OrderCard({ order, onConfirm, onCancel }) {
+function OrderCard({ order, onConfirm, onCancel, onDeliver, onMessage }) {
   const [expanded, setExpanded] = useState(false);
   const sc = STATUS_CONFIG[order.status] || STATUS_CONFIG.Pending;
   const total = order.quantity * order.pricePerKg;
   const isPending = order.status === "Pending";
+  const isConfirmed = order.status === "Confirmed";
+  const phone = order.buyer.phone && order.buyer.phone !== "—" ? order.buyer.phone : null;
   const photoUri = order.product?.photo
     ? (String(order.product.photo).startsWith("http") ? order.product.photo : `${FARMER_URL}${order.product.photo}`)
     : null;
@@ -139,14 +143,60 @@ function OrderCard({ order, onConfirm, onCancel }) {
                   <Text style={OS.buyerMeta}>{order.buyer.district}</Text>
                 </View>
               </View>
-              <TouchableOpacity style={OS.callBtn}>
-                <MaterialIcons name="call" size={20} color="#2d7a4f" />
-                <Text style={OS.callBtnText}>Call</Text>
-              </TouchableOpacity>
+              <View style={{ gap: 6 }}>
+                <TouchableOpacity style={[OS.callBtn, !phone && { opacity: 0.4 }]} disabled={!phone} onPress={() => Linking.openURL(`tel:${phone}`)}>
+                  <MaterialIcons name="call" size={20} color="#2d7a4f" />
+                  <Text style={OS.callBtnText}>Call</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={OS.callBtn} onPress={() => onMessage(order)}>
+                  <MaterialIcons name="chat-bubble-outline" size={18} color="#2d7a4f" />
+                  <Text style={OS.callBtnText}>Chat</Text>
+                </TouchableOpacity>
+              </View>
             </View>
           </View>
 
-          {/* Action buttons — Pending only */}
+          {/* Delivery & payment */}
+          <View style={OS.buyerSection}>
+            <Text style={OS.sectionLabel}>DELIVERY & PAYMENT</Text>
+            <View style={{ backgroundColor: "#f7faf6", borderRadius: 12, padding: 12, gap: 6 }}>
+              <View style={OS.buyerMetaRow}>
+                <MaterialIcons name="home" size={14} color="#7a9e76" />
+                <Text style={[OS.buyerMeta, { flex: 1 }]}>{order.deliveryAddress || "Address not given — call the buyer"}</Text>
+              </View>
+              <View style={OS.buyerMetaRow}>
+                <MaterialIcons name={order.paymentMethod === "PayHere" ? "credit-card" : "payments"} size={14} color="#7a9e76" />
+                <Text style={OS.buyerMeta}>
+                  {order.paymentMethod === "PayHere" ? `Online (PayHere) · ${order.paymentStatus}` : "Cash on delivery — collect the payment"}
+                </Text>
+              </View>
+              {order.note ? (
+                <View style={OS.buyerMetaRow}>
+                  <MaterialIcons name="sticky-note-2" size={14} color="#7a9e76" />
+                  <Text style={[OS.buyerMeta, { flex: 1 }]}>“{order.note}”</Text>
+                </View>
+              ) : null}
+            </View>
+          </View>
+
+          {/* Confirmed: deliver or cancel */}
+          {isConfirmed && (
+            <>
+              <View style={OS.expandDivider} />
+              <View style={OS.actionRow}>
+                <TouchableOpacity style={OS.cancelBtn} onPress={() => onCancel(order.id)}>
+                  <MaterialIcons name="close" size={17} color="#dc2626" />
+                  <Text style={OS.cancelBtnText}>Cancel</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={OS.confirmBtn} onPress={() => onDeliver(order.id)}>
+                  <MaterialIcons name="local-shipping" size={17} color="#fff" />
+                  <Text style={OS.confirmBtnText}>Mark Delivered</Text>
+                </TouchableOpacity>
+              </View>
+            </>
+          )}
+
+          {/* Pending: confirm or cancel */}
           {isPending && (
             <>
               <View style={OS.expandDivider} />
@@ -182,9 +232,9 @@ function SummaryTabs({ orders }) {
       {Object.entries(counts).map(([status, count]) => {
         const sc = STATUS_CONFIG[status];
         return (
-          <View key={status} style={OS.summaryTab}>
-            <Text style={OS.summaryCount}>{count}</Text>
-            <Text style={OS.summaryStatus}>{status}</Text>
+          <View key={status} style={[OS.summaryTab, { backgroundColor: STATUS_CONFIG[status]?.bg, borderColor: STATUS_CONFIG[status]?.border }]}>
+            <Text style={[OS.summaryCount, { color: STATUS_CONFIG[status]?.color }]}>{count}</Text>
+            <Text style={[OS.summaryStatus, { color: STATUS_CONFIG[status]?.color }]}>{status}</Text>
           </View>
         );
       })}
@@ -194,8 +244,7 @@ function SummaryTabs({ orders }) {
 
 // ── Main Screen ────────────────────────────────────────────────────────────────
 export default function ViewOrders({ navigation, route }) {
-  const { farmerId: farmerIdParam, id, token } = route?.params || {};
-  const farmerId = farmerIdParam || id;
+  const { farmerId, token } = useSession(route);
 
   const [fontsLoaded] = useFonts({
     Poppins_400Regular,
@@ -223,7 +272,12 @@ export default function ViewOrders({ navigation, route }) {
     quantity: Number(o.quantity) || 0,
     pricePerKg: Number(o.pricePerKg) || 0,
     status: o.status,
+    paymentMethod: o.paymentMethod || "COD",
+    paymentStatus: o.paymentStatus || "Unpaid",
+    deliveryAddress: o.deliveryAddress,
+    note: o.note,
     buyer: {
+      id: o.buyer?.id,
       name: o.buyer?.name || "Buyer",
       phone: o.buyer?.phone || "—",
       district: o.buyer?.district || "—",
@@ -284,8 +338,18 @@ export default function ViewOrders({ navigation, route }) {
   };
 
   const handleCancel = (id) => {
+    const o = orders.find(x => x.id === id);
+    if (o) updateStatus(o.rawId, "Cancelled", "Cancel order?", `The buyer will be notified and ${o.quantity} kg goes back into your stock.${o.paymentStatus === "Paid" ? " This order was paid online — you must refund the buyer." : ""}`);
+  };
+
+  const handleDeliver = (id) => {
     const rawId = orders.find(o => o.id === id)?.rawId;
-    if (rawId != null) updateStatus(rawId, "Cancelled", "Cancel Order", "Are you sure you want to cancel?");
+    if (rawId != null) updateStatus(rawId, "Delivered", "Mark as delivered?", "Only do this after the buyer has received the order. This cannot be changed later.");
+  };
+
+  const handleMessage = (order) => {
+    if (!order.buyer.id) return;
+    navigation.navigate("FarmerChatScreen", { buyerId: order.buyer.id, buyerName: order.buyer.name, farmerId, token, orderId: order.rawId });
   };
 
   if (!fontsLoaded) {
@@ -301,7 +365,7 @@ export default function ViewOrders({ navigation, route }) {
       <StatusBar barStyle="light-content" backgroundColor="#1a4a2e" />
 
       <View style={OS.header}>
-        <TouchableOpacity style={OS.backBtn} onPress={() => navigation.goBack()}>
+        <TouchableOpacity accessibilityLabel="Back" style={OS.backBtn} onPress={() => navigation.goBack()}>
           <Ionicons name="arrow-back" size={20} color="rgba(255,255,255,0.8)" />
           <Text style={OS.backText}>Back</Text>
         </TouchableOpacity>
@@ -352,6 +416,8 @@ export default function ViewOrders({ navigation, route }) {
               order={order}
               onConfirm={handleConfirm}
               onCancel={handleCancel}
+              onDeliver={handleDeliver}
+              onMessage={handleMessage}
             />
           ))
         )}

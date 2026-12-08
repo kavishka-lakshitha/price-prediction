@@ -1,40 +1,20 @@
-// ConfigContext.js
-import React, { createContext, useState, useEffect } from 'react';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-export const ConfigContext = createContext();
+// ConfigContext.js — gives screens the farmer-service URL from config.js.
+// Earlier versions saved a URL in AsyncStorage, which kept an old IP forever
+// after the Wi-Fi changed. The URL now always comes from config.js, and any
+// old saved value is cleared on start.
+import React, { createContext, useEffect } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { FARMER_URL } from "./config";
+
+export const ConfigContext = createContext({ baseUrl: FARMER_URL, setBaseUrl: async () => false, loading: false });
+
 export const ConfigProvider = ({ children }) => {
-  const [baseUrl, setBaseUrlState] = useState("http://192.168.43.143:5002");
-  const [loading, setLoading] = useState(true);
   useEffect(() => {
-    loadUrl();
+    AsyncStorage.removeItem("BASE_URL").catch(() => {});
   }, []);
-  const loadUrl = async () => {
-    try {
-      const savedUrl = await AsyncStorage.getItem('BASE_URL');
-      if (savedUrl) {
-        setBaseUrlState(savedUrl);
-      }
-    } catch (err) {
-      console.error('Error loading URL:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
-  const setBaseUrl = async (url) => {
-    try {
-      if (!url.startsWith('http://') && !url.startsWith('https://')) {
-        url = 'http://' + url;
-      }
-      await AsyncStorage.setItem('BASE_URL', url);
-      setBaseUrlState(url);
-      return true;
-    } catch (err) {
-      console.error('Error saving URL:', err);
-      return false;
-    }
-  };
+
   return (
-    <ConfigContext.Provider value={{ baseUrl, setBaseUrl, loading }}>
+    <ConfigContext.Provider value={{ baseUrl: FARMER_URL, setBaseUrl: async () => false, loading: false }}>
       {children}
     </ConfigContext.Provider>
   );

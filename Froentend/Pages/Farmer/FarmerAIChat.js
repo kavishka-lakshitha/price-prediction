@@ -12,6 +12,7 @@ import {
 } from "@expo-google-fonts/poppins";
 import { Ionicons } from "@expo/vector-icons";
 import { FARMER_URL } from "../../config";
+import { useSession } from "../../context/AuthContext";
 
 const THEME = {
   primary:"#4a6741", primaryBg:"#e8f5e9", primaryDark:"#2d4a28",
@@ -119,7 +120,9 @@ function TypingIndicator() {
 
 // ─── MAIN COMPONENT ───────────────────────────────────────────────────────────
 export default function FarmerAIChat({ navigation, route }) {
-  const { token, farmerName, farmerId, district, initialQuery, runFreshnessAgent } = route?.params || {};
+  const session = useSession(route);
+  const { farmerName, initialQuery, runFreshnessAgent } = route?.params || {};
+  const { token, farmerId, district } = session;
 
   const [messages,  setMessages]  = useState([
     {
@@ -158,7 +161,7 @@ export default function FarmerAIChat({ navigation, route }) {
     (async () => {
       try {
         const res  = await fetch(`${FARMER_URL}/api/ai/verdicts?farmerId=${farmerId}&district=${encodeURIComponent(district || "")}`, {
-          headers: { "ngrok-skip-browser-warning": "true" },
+          headers: { "ngrok-skip-browser-warning": "true", Authorization: `Bearer ${token}` },
         });
         const data = await res.json();
         if (data.success) setVerdicts(data.data);
@@ -333,7 +336,7 @@ export default function FarmerAIChat({ navigation, route }) {
 
       {/* ── HEADER ────────────────────────────────────────────────────── */}
       <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+        <TouchableOpacity accessibilityLabel="Back" onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Ionicons name="arrow-back" size={22} color="#fff" />
         </TouchableOpacity>
         <View style={styles.headerInfo}>

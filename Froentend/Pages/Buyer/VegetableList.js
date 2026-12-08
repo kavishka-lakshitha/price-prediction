@@ -8,6 +8,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { BASE_URL, FARMER_URL } from "../../config";
 import { colors, spacing, radius, fonts, shadow } from "../../theme/buyer";
 import { Screen, STATUS_TOP } from "../../components/ui";
+import { useCart } from "../../context/CartContext";
+import { useFeedback } from "../../components/feedback";
 
 const CATEGORIES = [
   { label: "All"    },
@@ -47,6 +49,19 @@ export default function VegetableList({ navigation, route }) {
   const token     = route?.params?.token;
   const buyerId   = route?.params?.id || route?.params?.buyerId;
   const navParams = { token, buyerId, id: buyerId };
+  const cart = useCart();
+  const { toast } = useFeedback();
+  // "+" on a card: add 1 kg (or all that is left, if less) to the cart
+  const quickAdd = (veg, photoUri) => {
+    const available = Number(veg.available_kg ?? veg.quantity ?? 0);
+    if (available <= 0) { toast(`${veg.name} is sold out.`, "error"); return; }
+    const r = cart.add({
+      vegetable_id: veg.id, name: veg.name, price: Number(veg.price_per_kg ?? veg.price), available,
+      quantity: Math.min(1, available), farmer_id: veg.farmer_id, farm_name: veg.farm_name,
+      district: veg.farmer_district || veg.district, photo: photoUri,
+    });
+    toast(r.ok ? `${veg.name} added to cart (${r.quantity} kg)` : r.error, r.ok ? "success" : "error");
+  };
 
   const [vegetables, setVegetables] = useState([]);
   const [loading, setLoading]       = useState(true);
@@ -160,7 +175,8 @@ export default function VegetableList({ navigation, route }) {
             </Text>
             <TouchableOpacity
               activeOpacity={0.8}
-              onPress={() => navigation.navigate("PlaceOrder", { listing: veg, ...navParams })}
+              onPress={() => quickAdd(veg, photoUri)}
+              accessibilityLabel={`Add ${veg.name} to cart`}
               style={{
                 width: 32, height: 32, borderRadius: 16,
                 backgroundColor: colors.green800,
@@ -187,7 +203,7 @@ export default function VegetableList({ navigation, route }) {
         paddingBottom: 14,
       }}>
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityLabel="Back"
             onPress={() => navigation.goBack()}
             style={{
               width: 36, height: 36, borderRadius: 10,

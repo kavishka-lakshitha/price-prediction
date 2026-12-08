@@ -1,4 +1,4 @@
-# FreshLanka
+# FreshLanka kavishka
 
 FreshLanka is a farm-to-table platform connecting Sri Lankan farmers directly with buyers (retailers, hotels, restaurants, households). It combines a React Native / Expo mobile app, three Node.js/Express backend services, a PostgreSQL database, and a Python FastAPI machine-learning service that predicts vegetable prices. An AI assistant (Claude) gives farmers bilingual (Sinhala + English) selling and freshness advice.
 
@@ -28,29 +28,33 @@ FreshLanka is a farm-to-table platform connecting Sri Lankan farmers directly wi
 
 ### Farmer
 - **Registration / Login** – JWT-based auth with farm details (NIC, farm name, land size, farming practice, surplus capacity).
-- **Add / Edit / Delete Vegetable Listings** – with up to 5 photo uploads, price, quantity, harvest date, district and description.
-- **Price Prediction** – AI forecast for supported vegetables (Cabbage, Carrot, Onion, Potato) across 24 districts, backed by a real ML model + live weather.
-- **Market Prices** – browse predicted prices, trends (rising / falling) and demand levels.
+- **Add / Edit / Remove Vegetable Listings** – up to 5 photos, price, quantity, harvest date, district, description; every field validated inline. **My Listings** shows stock and open orders, with Edit, Mark sold out and Remove (a listing with open orders can't be removed; one with past orders is hidden so order history is kept).
+- **Profile** – edit farm details, change password, sign out.
+- **Notifications** – new orders, cancellations and payments, plus price alerts from the watchlist.
+- **Price Forecast** – next-week, 2-week and 4-week price forecasts with an 80% likely price range for 9 vegetables (Beans, Brinjal, Cabbage, Carrot, Onion, Potato, Pumpkin, Snake Gourd, Tomato), wholesale or retail, from a model trained on observed Dambulla/Pettah market prices (2016–2026). Each district is served by its nearest market.
+- **Market Prices** – all 9 vegetables with last market price, next-week forecast and range, 12-week sparkline, trend and demand; wholesale/retail toggle.
 - **AI Selling Assistant** – computes a real verdict per listing (`SELL_NOW` / `WAIT` / `FIND_BUYER`) from listing age, price trend and demand, then explains it bilingually via Claude.
 - **Freshness Advisor** – flags aging listings against typical shelf-life guidelines and gives a concrete action plan.
 - **Price Monitoring / Watchlist** – watch vegetable + district pairs and get alerts on 5%+ predicted moves.
-- **Orders** – view incoming orders and update status (`Pending` / `Confirmed` / `Delivered` / `Cancelled`), plus real dashboard stats.
+- **Orders** – incoming orders with buyer, delivery address and payment status; Confirm → Mark Delivered, or Cancel (stock returned, buyer notified); call or chat with the buyer.
 - **Messaging** – chat with buyers.
 - **AI Chat (FreshBot)** – general farming assistant (disease, pests, soil, irrigation, market) answering in Sinhala + English.
 
 ### Buyer
 - **Registration / Login** – JWT-based auth with business details (business reg. no, business type, volume requirement, payment method).
-- **Browse Vegetables** – listing list and detail screens.
+- **Browse Vegetables** – search and list (only active listings with stock), detail screen with stock-limited quantity.
 - **Simple Buyer Matching** – enter vegetable, quantity and district to get ranked real farmer listings (same-district first, then cheapest).
-- **Cart & Checkout** – cart, order placement and PayHere payment integration (hash generation + webhook).
-- **Orders** – place orders, view order list/detail, cancel.
+- **Cart & Checkout** – cart kept on the phone per buyer; checkout places every item in **one database transaction** (prices and stock read from the database). Pay by **Cash on Delivery** or **PayHere** (server-signed checkout page; the payment is marked Paid only after PayHere's signed notification).
+- **Orders** – order list/detail with payment and delivery details, cancel while Pending/Confirmed, complete an unpaid PayHere payment.
 - **Saved Farms** – bookmark farmers and save directly from the matching screen.
 - **Messaging** – chat with farmers.
-- **Profile** – view / edit buyer profile, notifications.
+- **Profile & Notifications** – edit profile / password (validated), sign out; notifications for order updates and payments.
 
 ### Platform
 - **Bilingual UI** – Sinhala / English toggle (persisted with AsyncStorage) covering the farmer dashboard, market prices and buyer matching.
-- **Real ML price engine** – RandomForest model served over FastAPI, with live weather enrichment.
+- **Real ML price engine** – ensemble (gradient boosting + extra trees + ridge) served over FastAPI; beats the naive "same as last week" forecast at every horizon on 2024–2026 test data; seasonal "this time of year" patterns; data-freshness checks.
+- **Saved login** – the session (JWT) is kept on the phone until sign-out or expiry; an expired/invalid token sends the user back to the start screen.
+- **Validation everywhere** – the same rules in the app (`Froentend/utils/validation.js`) and on the server (`Backend/shared/validation.js`); inline error messages under each field.
 - **Agent pattern** – deterministic decisions computed in code from real data; the LLM only explains them (never invents numbers).
 
 ---
@@ -65,7 +69,7 @@ FreshLanka is a farm-to-table platform connecting Sri Lankan farmers directly wi
 | Auth service | Node.js, Express, PostgreSQL, bcryptjs, jsonwebtoken, express-rate-limit |
 | Farmer service | Node.js, Express 5, PostgreSQL (`pg`), Multer (uploads), JWT |
 | Buyer service | Node.js, Express 4, PostgreSQL (`pg`), JWT, PayHere payments |
-| ML service | Python, FastAPI, Uvicorn, scikit-learn (RandomForestRegressor), pandas, joblib |
+| ML service | Python, FastAPI, Uvicorn, scikit-learn 1.7.2 (HistGradientBoosting, ExtraTrees, Ridge, quantile models), pandas, joblib |
 | AI / LLM | Anthropic Claude (via backend proxy), Open-Meteo (weather, no API key) |
 | Database | PostgreSQL |
 | Tooling | Expo CLI, Docker (farmer-service), ngrok (local testing) |
@@ -103,9 +107,8 @@ FreshLanka is a farm-to-table platform connecting Sri Lankan farmers directly wi
 ```
 
 - The **mobile app never talks to Anthropic directly** — all AI calls are proxied through `farmer-service`, keeping the API key server-side.
-- The **ML service** validates vegetable/district against what the model was trained on, fetches live weather from Open-Meteo when weather inputs are omitted, and returns a confidence score.
+- The **ML service** validates vegetable/market/price type, forecasts 1/2/4 weeks ahead with an 80% price range, and reports how old its market data is. If the market data is more than 3 weeks old, the backend uses FreshLanka's own weekly listing prices when there are enough of them; otherwise the forecast is labelled outdated and gives no trend/alert/advice. See `ML Services/README.md`.
 - Prices used for prediction come from real `vegetables` table rows, with a clearly-labeled fallback (`dataSource: real | limited | estimated`).
-- There is also a standalone `auth-service` (`Backend/server.js`, port 5000) for registration/login; the farmer-service exposes its own `/api/auth/*` routes as well.
 
 ---
 
@@ -114,47 +117,40 @@ FreshLanka is a farm-to-table platform connecting Sri Lankan farmers directly wi
 ```
 FreshLanka New/
 ├── Backend/
-│   ├── server.js                     # Standalone auth-service (port 5000)
-│   ├── middleware/
 │   ├── migrations/                   # SQL migrations (run in order)
 │   │   ├── 002_novelty_features.sql  # farmer_watchlist, saved_farms
 │   │   ├── 003_listing_created_at.sql# vegetables.created_at
 │   │   ├── 004_orders.sql            # orders table
 │   │   └── 005_messages.sql          # messages table
-│   ├── auth-service/                 # (placeholder package.json)
 │   ├── farmer-service/               # port 5002
 │   │   ├── server.js
 │   │   ├── Dockerfile
-│   │   ├── .env / .env.example/
+│   │   ├── .env
 │   │   ├── controllers/              # vegetable, order, prediction, watchlist,
 │   │   │                             #   weather, messages, selling/freshness agents
 │   │   ├── routes/                   # auth, vegetable, order, prediction,
 │   │   │                             #   watchlist, weather, messages, aiChat
-│   │   ├── middleware/               # auth, farmerAuth, upload, errorHandler
-│   │   ├── models/                   # Vegetable.js
-│   │   ├── utils/                    # db.js, payhere.js, response.js
+│   │   ├── middleware/               # authMiddleware, farmerAuth, requireRole, upload, errorHandler
+│   │   ├── utils/                    # db.js, sellingRules.js
 │   │   └── uploads/                  # uploaded listing photos
 │   ├── buyer-service/                # port 5003
 │   │   ├── server.js
-│   │   ├── db.js
 │   │   ├── .env
 │   │   ├── controllers/              # listing, match, order, payment,
 │   │   │                             #   savedFarms, messages, buyerProfile, notifications
 │   │   ├── routes/                   # listing, match, order, payment,
-│   │   │                             #   savedFarms, messages, buyer, farmer, vegetable
+│   │   │                             #   savedFarms, messages, buyer, notifications
 │   │   ├── middleware/               # buyerAuth.js
 │   │   └── utils/
-│   ├── package.json
-│   ├── test_registration.js
-│   ├── test-login.js
-│   ├── test-login-with-data.js
-│   └── update_db.js
+│   ├── shared/                       # validation, notifications helpers
+│   └── tests/                        # functional + checkout test suites
 │
 ├── Froentend/                        # React Native / Expo app
 │   ├── App.js                        # Root navigator + providers
 │   ├── index.js
-│   ├── config.js                     # BASE_URL (buyer), FARMER_URL (farmer/ngrok)
-│   ├── ConfigContext.js              # API base URL context
+│   ├── config.js                     # finds the backend automatically (or from .env)
+│   ├── ConfigContext.js              # gives screens the farmer URL
+│   ├── .env.example                  # only needed for APK / ngrok / cloud
 │   ├── i18n/
 │   │   ├── LanguageContext.js        # provider + useLanguage() hook
 │   │   └── translations.js           # en / si dictionary
@@ -172,15 +168,21 @@ FreshLanka New/
 │   │                                 #   Notifications, ChatList/Screen
 │   ├── assets/
 │   ├── app.json, babel.config.js, metro.config.js
-│   ├── global.css, tailwind.css, postcss.config.js
 │   └── package.json
 │
-├── ML Services/                      # Python ML service
-│   ├── predict_api.py                # FastAPI: /predict, /meta
-│   ├── veg_price_model.pkl           # trained RandomForestRegressor
-│   ├── feature_cols.pkl              # model feature columns
+├── ML Services/                      # Python ML service (see ML Services/README.md)
+│   ├── predict_api.py                # FastAPI: /forecast, /forecast/all, /predict, /meta, /prices
+│   ├── price_features.py             # shared feature builder (training = serving)
+│   ├── train_model.py                # training + evaluation + figures
+│   ├── update_prices.py              # add newer market prices from a CSV
+│   ├── data/                         # vegetablesSriLanka weekly prices (+ price_updates.csv)
+│   ├── model/                        # forecast_models.joblib, model_meta.json, results, figures
+│   ├── tests/test_ml_service.py      # ML-01 … ML-16
 │   └── requirements.txt
 │
+├── start-backend.bat                 # starts ML + farmer + buyer services
+├── start-app.bat                     # starts Expo for the phone
+├── allow-firewall.bat                # run once as Administrator
 ├── SETUP_GUIDE.md
 ├── CHANGES.md
 └── .gitignore
@@ -209,10 +211,13 @@ Create the database and run the migrations in order:
 ```bash
 psql -U postgres -c "CREATE DATABASE freshlanka;"
 
+psql -U postgres -d freshlanka -f "Backend/migrations/001_base_schema.sql"
 psql -U postgres -d freshlanka -f "Backend/migrations/002_novelty_features.sql"
 psql -U postgres -d freshlanka -f "Backend/migrations/003_listing_created_at.sql"
 psql -U postgres -d freshlanka -f "Backend/migrations/004_orders.sql"
 psql -U postgres -d freshlanka -f "Backend/migrations/005_messages.sql"
+psql -U postgres -d freshlanka -f "Backend/migrations/006_listing_constraints.sql"
+psql -U postgres -d freshlanka -f "Backend/migrations/007_checkout_notifications.sql"   # checkout, payments, notifications
 ```
 
 > `farmers`, `buyers` and `vegetables` are core tables. Columns expected:
@@ -252,15 +257,7 @@ npm install
 npm start        # http://localhost:5003
 ```
 
-### 5. Standalone Auth Service (optional)
-
-```bash
-cd Backend
-npm install
-node server.js   # http://localhost:5000
-```
-
-### 6. Frontend (Expo)
+### 5. Frontend (Expo)
 
 ```bash
 cd Froentend
@@ -268,7 +265,7 @@ npm install
 npx expo start -c
 ```
 
-Then open in Expo Go / emulator. Update `config.js` with your backend URLs (see below).
+Then scan the QR code with Expo Go on your Android phone. No IP address to edit — see **Running on your Android phone** below.
 
 ---
 
@@ -307,32 +304,25 @@ DB_NAME=freshlanka
 
 JWT_SECRET=your_jwt_secret
 
-# PayHere payment gateway
+# PayHere payment gateway (sandbox account: https://sandbox.payhere.lk)
 PAYHERE_MERCHANT_ID=your_merchant_id
 PAYHERE_MERCHANT_SECRET=your_merchant_secret
 PAYHERE_SANDBOX=true
+# Address PayHere's servers can reach for the payment notification (e.g. an ngrok https URL
+# to port 5003). Without it, online payments stay "Unpaid" because PayHere cannot reach a LAN IP.
+PUBLIC_URL=https://your-tunnel.ngrok-free.app
 ```
 
-### `Backend/.env` (standalone auth-service)
+Without `PAYHERE_MERCHANT_ID` / `PAYHERE_MERCHANT_SECRET` the app still works: the PayHere option shows a clear message and buyers use Cash on Delivery.
+
+### `Froentend/.env` (server addresses for the app)
 
 ```env
-DB_USER=postgres
-DB_HOST=localhost
-DB_NAME=freshlanka
-DB_PASSWORD=your_password
-DB_PORT=5432
-JWT_SECRET=your_jwt_secret
-PORT=5000
+EXPO_PUBLIC_FARMER_URL=http://192.168.1.10:5002
+EXPO_PUBLIC_BUYER_URL=http://192.168.1.10:5003
 ```
 
-### `Froentend/config.js`
-
-```js
-export const BASE_URL   = "http://<LAN_IP>:5003";       // buyer service
-export const FARMER_URL = "https://<your-tunnel>.ngrok-free.dev"; // farmer service
-```
-
-`ConfigContext.js` holds the same defaults used by the sign-in / sign-up screens.
+Optional. During development the app uses your PC's IP automatically (taken from the Expo dev server), so you normally don't need this file. Set these only for an APK build or an ngrok / cloud backend, then restart with `npx expo start -c`.
 
 ---
 
@@ -380,6 +370,14 @@ export const FARMER_URL = "https://<your-tunnel>.ngrok-free.dev"; // farmer serv
 | GET | `/api/predictions?vegetable=Carrot&district=Colombo` | Single prediction |
 | GET | `/api/predictions/all?district=Colombo` | Predictions for all supported vegetables |
 
+**Profile & notifications** (JWT)
+
+| Method | Path | Description |
+|---|---|---|
+| GET / PUT | `/api/farmers/me` | View / edit own profile, change password |
+| GET | `/api/notifications` | New orders, cancellations, payments |
+| PATCH | `/api/notifications/:id/read`, `/api/notifications/read-all` | Mark as read |
+
 **Watchlist** (`/api/watchlist`)
 | Method | Path | Description |
 |---|---|---|
@@ -418,16 +416,20 @@ export const FARMER_URL = "https://<your-tunnel>.ngrok-free.dev"; // farmer serv
 
 | Method | Path | Description |
 |---|---|---|
-| GET | `/listings/vegetables` | Browse listings |
+| GET | `/listings/vegetables?q=&category=&district=&sort=&min_price=&max_price=` | Browse active listings with stock |
 | GET | `/listings/vegetables/:id` | Listing detail |
 | GET | `/match?vegetable=&quantity=&district=` | Ranked farmer matches |
-| POST | `/orders` | Place order |
+| POST | `/orders/checkout` | Place a whole cart in one transaction `{items:[{vegetable_id,quantity}], delivery_address, contact_mobile, payment_method: COD\|PayHere, note}` |
+| GET | `/orders/checkout/:ref` | Orders + payment status of one checkout |
+| POST | `/orders` | Place a single item (older app versions) |
 | GET | `/orders/buyer/:buyerId` | Buyer's orders |
 | GET | `/orders/:id` | Order detail |
 | PATCH | `/orders/:id/cancel` | Cancel order |
 | GET | `/buyers/:buyerId/stats` | Buyer stats |
-| POST | `/payments/hash` | Generate PayHere hash |
-| POST | `/payments/notify` | PayHere webhook |
+| POST | `/payments/payhere/start` | Signed, 30-minute PayHere link for an unpaid checkout (JWT) |
+| GET | `/payments/payhere/checkout/:ref` | Page that posts the signed form to PayHere |
+| POST | `/payments/notify` | PayHere server notification — `md5sig` and amount verified before marking Paid |
+| GET | `/notifications` · PATCH `/notifications/:id/read` · PATCH `/notifications/mark-all-read` | Buyer notifications (JWT) |
 | GET | `/saved-farms/buyer/:id` | Saved farms (JWT) |
 | POST | `/saved-farms` | Save farm (JWT) |
 | DELETE | `/saved-farms/:farmer_id` | Unsave farm (JWT) |
@@ -440,47 +442,14 @@ export const FARMER_URL = "https://<your-tunnel>.ngrok-free.dev"; // farmer serv
 | Method | Path | Description |
 |---|---|---|
 | GET | `/` | Service status |
-| GET | `/meta` | Supported vegetables & regions |
-| POST | `/predict` | Predict price |
+| GET | `/meta` | Vegetables, markets, price types, district → market map, accuracy |
+| GET | `/forecast?vegetable=Carrot&market=Dambulla&price_type=Wholesale` | 1/2/4-week forecast with 80% range, last 12 weeks, seasonal pattern, data age |
+| GET | `/forecast/all?market=Pettah&price_type=Retail` | All 9 vegetables |
+| POST | `/predict` | Forecast from a supplied weekly price history (FreshLanka listings) |
+| POST | `/prices` | Add newer observed prices (header `X-Admin-Key`) |
 
-`POST /predict` body:
+Farmer-service wraps this as `GET /api/predictions?vegetable=&district=&priceType=` and `GET /api/predictions/all?district=&priceType=`, returning `predictedPrice`, `predictedLow/High`, `forecasts[]`, `dataSource` (`market` | `marketplace` | `outdated`), `dataAsOf`, `seasonal`, `trend`, `demand`, `advice`. Full details: `ML Services/README.md`.
 
-```json
-{
-  "vegetable": "Carrot",
-  "region": "Colombo",
-  "date": "2026-10-12",
-  "recent_prices": [210, 215, 220, 218, 225],
-  "temperature": null,
-  "rainfall": null,
-  "humidity": null,
-  "crop_yield_score": null
-}
-```
-
-Response:
-
-```json
-{
-  "predicted_price": 232.41,
-  "confidence": 88.3,
-  "used_weather": { "temperature": 28.4, "rainfall": 0, "humidity": 79, "source": "live_or_fallback" }
-}
-```
-
-Weather fields are optional; when omitted, live weather is fetched from Open-Meteo for the district's coordinates, with a seasonal fallback if the call fails.
-
-### Auth Service — `http://localhost:5000`
-
-| Method | Path | Description |
-|---|---|---|
-| POST | `/register/farmer` | Register farmer |
-| POST | `/register/buyer` | Register buyer |
-| POST | `/login/farmer` | Farmer login |
-| POST | `/login/buyer` | Buyer login |
-| GET | `/health` | Health check |
-
----
 
 ## Running the App
 
@@ -502,6 +471,18 @@ cd Froentend && npx expo start -c
 
 The AI features require a valid `ANTHROPIC_API_KEY` in `Backend/farmer-service/.env`.
 
+### Running on your Android phone (Windows)
+
+1. **Once:** right-click `allow-firewall.bat` → *Run as administrator*, and set your Wi-Fi to *Private network* in Windows settings.
+2. Start PostgreSQL, then double-click `start-backend.bat` (opens ML :8001, farmer :5002, buyer :5003).
+3. Double-click `start-app.bat` and scan the QR code with **Expo Go**.
+4. Phone and PC must be on the **same Wi-Fi or hotspot**. The app reads your PC's IP from Expo, so it keeps working when the IP changes.
+5. Check: open `http://<PC-IP>:5002/health` in the phone's browser — it should show `{"status":"ok"}`. If not, it's the firewall or a different network.
+
+USB cable instead of Wi-Fi: `adb reverse tcp:5002 tcp:5002 && adb reverse tcp:5003 tcp:5003`, then set `EXPO_PUBLIC_FARMER_URL=http://localhost:5002` and `EXPO_PUBLIC_BUYER_URL=http://localhost:5003` in `Froentend/.env`.
+
+APK (`eas build -p android --profile preview`): there is no Expo dev server to detect, so put your server address in `Froentend/.env` before building. Plain `http://` is allowed (`usesCleartextTraffic` is on in `android/app/src/main/AndroidManifest.xml`).
+
 ---
 
 ## Testing
@@ -516,7 +497,23 @@ node test-login-with-data.js
 node update_db.js
 ```
 
-There is no automated test suite / linter configured — verify endpoints manually (e.g. `curl` / Postman) and run the app in Expo.
+Automated suites (all passing on 21 Nov 2026):
+
+| Suite | Checks |
+|---|---|
+| `ML Services/tests/test_ml_service.py` | 16 — price model and API |
+| `Backend/tests/run_functional_tests.js` | 75 — auth, listings, orders, prediction, security, resilience |
+| `Backend/tests/run_checkout_tests.mjs` | 33 — checkout transaction, PayHere signatures, notifications, safe delete, validation |
+| `Froentend/e2e-tests/` | 62 — real browser clicks through every farmer and buyer flow (see its README) |
+
+```bash
+# Checkout / payments / notifications (both services running)
+cd Backend && node tests/run_checkout_tests.mjs
+# ML service: 16 tests (ML-01 … ML-16)
+cd "ML Services" && python tests/test_ml_service.py
+# Whole backend: 75 functional / security / resilience cases (needs an empty test DB + all services running)
+cd Backend && node tests/run_functional_tests.js
+```
 
 ---
 
@@ -537,8 +534,9 @@ Fetch calls also send the `ngrok-skip-browser-warning: true` header, since ngrok
 
 ## Known Limitations
 
-- **Prediction coverage** – the model is trained on **Cabbage, Carrot, Onion, Potato** and 24 districts. Other vegetables are not supported and return a clear error rather than a wrong prediction.
-- **Estimated prices** – when a vegetable has no real listings yet, a labeled baseline price is used and flagged as `dataSource: "estimated"`.
+- **Prediction coverage** – 9 vegetables at 2 markets (Dambulla, Pettah); other vegetables return a clear error. Districts are mapped to the nearest of the two markets.
+- **Data freshness** – the published dataset ends 9 Mar 2026. Until newer prices are added (`ML Services/update_prices.py` or `POST /prices`), forecasts are flagged `outdated` unless FreshLanka has ≥ 8 weeks of listing prices for that vegetable.
+- **Accuracy** – next-week prices are close to a random walk: the model is 6% better than "same as last week" next week and 17% better 4 weeks ahead; ranges are wide for volatile vegetables.
 - **Freshness shelf-life** – shelf-life numbers are general guidelines, not lab-measured guarantees.
 - **Wait advice** – the ML model returns a single-point prediction, so "wait ~2 days" is a recommended re-check window, not a guaranteed better price.
 
@@ -555,12 +553,12 @@ Fetch calls also send the `ngrok-skip-browser-warning: true` header, since ngrok
 
 ## Roadmap
 
-- [ ] Expand ML model to more vegetables (needs labeled training data)
-- [ ] Real crop-yield data instead of the neutral placeholder score
+- [ ] Automatic weekly import of HARTI / CBSL market prices (keeps forecasts current)
+- [ ] Expand the model to more vegetables and markets as data becomes available
 - [ ] Extend bilingual `t()` coverage to remaining screens
 - [ ] Deploy backend services to real HTTPS hosting (Render / Railway / etc.)
-- [ ] Add automated tests and a lint pipeline
-- [ ] Productionize PayHere webhook DB updates
+- [ ] Run the test suites automatically on every change (CI)
+- [ ] Email/SMS delivery for password-reset codes (currently shown in development mode)
 
 ---
 

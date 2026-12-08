@@ -1,11 +1,7 @@
 // controllers/buyerProfileController.js
-const { Pool } = require("pg");
 const bcrypt = require("bcryptjs");
-const pool = new Pool({
-  user: process.env.DB_USER, host: process.env.DB_HOST,
-  database: process.env.DB_NAME, password: process.env.DB_PASSWORD,
-  port: process.env.DB_PORT || 5432,
-});
+const { pool } = require("../utils/db");
+const { rules, check, reject, normalizeMobile, str } = require("../../shared/validation");
 
 async function getBuyerProfile(req, res) {
   try {
@@ -30,16 +26,29 @@ async function updateBuyerProfile(req, res) {
   try {
     const { id } = req.params;
     if (parseInt(id) !== req.user.id) return res.status(403).json({ success: false, error: "Forbidden" });
-    const { firstName, lastName, mobile, district, volume, payment, currentPassword, newPassword } = req.body;
+    const { firstName, lastName, mobile, district, volume, payment, currentPassword, newPassword } = req.body || {};
+    const given = (v) => v !== undefined && v !== null && v !== "";
+    const e = {};
+    if (given(firstName)) check(e, "firstName", rules.name(firstName), "Enter a valid first name (letters only, 2–50).");
+    if (given(lastName)) check(e, "lastName", rules.name(lastName), "Enter a valid last name (letters only, 2–50).");
+    if (given(mobile)) check(e, "mobile", rules.mobile(mobile), "Enter a valid Sri Lankan mobile number (07XXXXXXXX).");
+    if (given(district)) check(e, "district", rules.district(district), "Select a valid district.");
+    if (given(volume)) check(e, "volume", rules.text(50)(volume), "Volume is too long.");
+    if (given(payment)) check(e, "payment", rules.text(50)(payment), "Payment preference is too long.");
+    if (given(newPassword)) {
+      check(e, "newPassword", rules.password(newPassword), "New password must be 8–72 characters and include letters and numbers.");
+      check(e, "currentPassword", given(currentPassword), "Enter your current password.");
+    }
+    if (reject(res, e)) return;
 
     // If changing password, verify current password first
-    if (newPassword) {
+    if (given(newPassword)) {
       const userResult = await pool.query(`SELECT password FROM buyers WHERE id = $1`, [id]);
-      const isValid = await bcrypt.compare(currentPassword || "", userResult.rows[0].password);
-      if (!isValid) return res.status(400).json({ success: false, error: "Current password is incorrect" });
+      const isValid = await bcrypt.compare(String(currentPassword), userResult.rows[0].password);
+      if (!isValid) return res.status(400).json({ success: false, error: "Current password is incorrect", fields: { currentPassword: "Current password is incorrect." } });
     }
 
-    const hashedPassword = newPassword ? await bcrypt.hash(newPassword, 10) : null;
+    const hashedPassword = given(newPassword) ? await bcrypt.hash(newPassword, 10) : null;
 
     const result = await pool.query(
       `UPDATE buyers SET
@@ -51,8 +60,10 @@ async function updateBuyerProfile(req, res) {
          payment_method     = COALESCE($6, payment_method),
          password           = COALESCE($7, password)
        WHERE id = $8
-       RETURNING id, first_name, last_name, business_name, mobile, email, district`,
-      [firstName, lastName, mobile, district, volume, payment, hashedPassword, id]
+       RETURNING id, first_name, last_name, business_name, business_type, mobile, email, district, volume_requirement, payment_method`,
+      [given(firstName) ? str(firstName) : null, given(lastName) ? str(lastName) : null,
+       given(mobile) ? normalizeMobile(mobile) : null, given(district) ? str(district) : null,
+       given(volume) ? str(volume) : null, given(payment) ? str(payment) : null, hashedPassword, id]
     );
     res.json({ success: true, data: result.rows[0] });
   } catch (err) {

@@ -1,7 +1,10 @@
 // Pages/Buyer/BuyerProfile.js
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
+import { useFocusEffect } from "@react-navigation/native";
 import { View, Text, ScrollView, TouchableOpacity, StatusBar, ActivityIndicator } from "react-native";
 import { useFonts, Poppins_400Regular, Poppins_500Medium, Poppins_600SemiBold, Poppins_700Bold, Poppins_800ExtraBold } from "@expo-google-fonts/poppins";
+import { useSession, useAuth } from "../../context/AuthContext";
+import { useFeedback } from "../../components/feedback";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { Ionicons } from "@expo/vector-icons";
 import { BASE_URL } from "../../config";
@@ -28,12 +31,23 @@ function InfoRow({icon,label,value}) {
 }
 
 export default function BuyerProfile({navigation,route}) {
-  const {token,buyerId,firstName:fName,lastName:lName}=route?.params||{};
+  const session=useSession(route);
+  const {token,buyerId}=session;
+  const fName=route?.params?.firstName||session.user?.first_name;
+  const lName=route?.params?.lastName||session.user?.last_name;
+  const {signOut}=useAuth();
+  const {confirm}=useFeedback();
+  async function handleLogout(){
+    const ok=await confirm({title:"Sign out?",message:"You will need to sign in again to use your account.",confirmLabel:"Sign out",destructive:true,icon:"log-out-outline"});
+    if(!ok)return;
+    await signOut();
+    navigation.reset({index:0,routes:[{name:"OpenPage"}]});
+  }
   const [profile,setProfile]=useState(null);
   const [loading,setLoading]=useState(true);
   const [fontsLoaded]=useFonts({Poppins_400Regular,Poppins_500Medium,Poppins_600SemiBold,Poppins_700Bold,Poppins_800ExtraBold});
 
-  useEffect(()=>{ fetchProfile(); },[]);
+  useFocusEffect(useCallback(()=>{ fetchProfile(); },[token,buyerId]));
 
   async function fetchProfile(){
     try{const res=await fetch(BASE_URL+"/buyers/"+buyerId+"/profile",{headers:{Authorization:"Bearer "+token}});const data=await res.json();if(data.success)setProfile(data.data);}
@@ -48,7 +62,7 @@ export default function BuyerProfile({navigation,route}) {
     <View style={{flex:1,backgroundColor:THEME.bg}}>
       <StatusBar barStyle="dark-content" backgroundColor={THEME.bg}/>
       <View style={{flexDirection:"row",alignItems:"center",paddingHorizontal:20,paddingTop:52,paddingBottom:16}}>
-        <TouchableOpacity onPress={()=>navigation.goBack()} style={{marginRight:12}}><Ionicons name="arrow-back" size={22} color={THEME.textDark}/></TouchableOpacity>
+        <TouchableOpacity accessibilityLabel="Back" onPress={()=>navigation.goBack()} style={{marginRight:12}}><Ionicons name="arrow-back" size={22} color={THEME.textDark}/></TouchableOpacity>
         <Text style={{fontSize:20,fontFamily:"Poppins_800ExtraBold",color:THEME.textDark}}>My Profile</Text>
       </View>
 
@@ -95,10 +109,10 @@ export default function BuyerProfile({navigation,route}) {
 
         {/* Logout */}
         <TouchableOpacity activeOpacity={0.8}
-          onPress={()=>navigation.reset({index:0,routes:[{name:"OpenPage"}]})}
+          onPress={handleLogout} testID="buyer-logout"
           style={{backgroundColor:"#ffebee",borderRadius:16,paddingVertical:15,alignItems:"center",flexDirection:"row",justifyContent:"center",gap:8,borderWidth:1,borderColor:"#ffcdd2"}}>
           <MaterialCommunityIcons name="logout" size={18} color="#c62828"/>
-          <Text style={{fontSize:14,fontFamily:"Poppins_700Bold",color:"#c62828"}}>Logout</Text>
+          <Text style={{fontSize:14,fontFamily:"Poppins_700Bold",color:"#c62828"}}>Sign out</Text>
         </TouchableOpacity>
       </ScrollView>
     </View>

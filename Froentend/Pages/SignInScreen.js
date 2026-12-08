@@ -18,8 +18,9 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ConfigContext } from "../ConfigContext";
+import { useAuth, homeParams } from "../context/AuthContext";
+import { is } from "../utils/validation";
 
 const ROLE_CONFIG = {
   farmer: {
@@ -67,6 +68,8 @@ const ROLE_CONFIG = {
 export default function SignInScreen({ navigation, role = "farmer" }) {
   const cfg = ROLE_CONFIG[role] || ROLE_CONFIG.farmer;
   const { baseUrl } = useContext(ConfigContext);
+  const auth = useAuth();
+  const [formError, setFormError] = useState("");
   const insets = useSafeAreaInsets();
 
   const [email, setEmail] = useState("");
@@ -80,9 +83,14 @@ export default function SignInScreen({ navigation, role = "farmer" }) {
 
   async function handleSignIn() {
     if (!canSubmit) {
-      Alert.alert("Missing details", "Please enter both email and password.");
+      setFormError("Please enter both your email and password.");
       return;
     }
+    if (!is.email(email)) {
+      setFormError("Enter a valid email address, e.g. name@example.com.");
+      return;
+    }
+    setFormError("");
 
     setLoading(true);
     try {
@@ -95,39 +103,16 @@ export default function SignInScreen({ navigation, role = "farmer" }) {
         body: JSON.stringify({ email: email.trim().toLowerCase(), password }),
       });
 
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
 
       if (!response.ok || !data.success) {
-        Alert.alert("Sign In Failed", data.error || "Invalid email or password.");
+        setFormError(data.error || "Incorrect email or password.");
         return;
       }
 
       const u = data.user || {};
-      try {
-        await AsyncStorage.multiSet([
-          ["userToken", data.token],
-          [role === "farmer" ? "farmerId" : "buyerId", String(u.id)],
-        ]);
-      } catch (_) {}
-
-      const params =
-        role === "farmer"
-          ? {
-              firstName: u.first_name,
-              lastName: u.last_name,
-              id: u.id,
-              farmName: u.farm_name,
-              district: u.district,
-              token: data.token,
-            }
-          : {
-              id: u.id,
-              buyerId: u.id,
-              firstName: u.first_name,
-              lastName: u.last_name,
-              district: u.district,
-              token: data.token,
-            };
+      await auth.signIn(role, data.token, u); // remembered until sign-out or expiry
+      const params = homeParams(role, data.token, u);
 
       navigation.reset({
         index: 0,
@@ -135,20 +120,10 @@ export default function SignInScreen({ navigation, role = "farmer" }) {
       });
     } catch (err) {
       console.error(`${role} sign in error:`, err);
-      Alert.alert(
-        "Connection Problem",
-        "Cannot connect to the server. Check your connection and try again."
-      );
+      setFormError("Cannot connect to the server. Check your connection and try again.");
     } finally {
       setLoading(false);
     }
-  }
-
-  function handleGoogle() {
-    Alert.alert(
-      "Google Sign-In",
-      "Google sign-in is not configured for this build yet. Please use your email and password for now."
-    );
   }
 
   return (
@@ -186,7 +161,7 @@ export default function SignInScreen({ navigation, role = "farmer" }) {
               paddingHorizontal: 18,
             }}
           >
-            <TouchableOpacity
+            <TouchableOpacity accessibilityLabel="Back"
               onPress={() => navigation.goBack()}
               activeOpacity={0.8}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
@@ -417,6 +392,13 @@ export default function SignInScreen({ navigation, role = "farmer" }) {
             </Text>
           </TouchableOpacity>
 
+          {formError ? (
+            <View testID="signin-error" style={{ flexDirection: "row", gap: 6, alignItems: "flex-start", backgroundColor: "#FDECEA", borderRadius: 10, padding: 10, marginBottom: 12 }}>
+              <Ionicons name="alert-circle" size={16} color="#D32F2F" style={{ marginTop: 1 }} />
+              <Text style={{ flex: 1, color: "#B3261E", fontSize: 12.5, fontWeight: "600" }}>{formError}</Text>
+            </View>
+          ) : null}
+
           <TouchableOpacity
             style={{
               backgroundColor: cfg.primary,
@@ -441,32 +423,6 @@ export default function SignInScreen({ navigation, role = "farmer" }) {
                 {cfg.buttonLabel}
               </Text>
             )}
-          </TouchableOpacity>
-
-          <View style={{ flexDirection: "row", alignItems: "center", marginVertical: 18 }}>
-            <View style={{ flex: 1, height: 1, backgroundColor: "#EEF2EB" }} />
-            <Text style={{ paddingHorizontal: 12, color: "#8AA08C", fontSize: 11.5 }}>or continue with</Text>
-            <View style={{ flex: 1, height: 1, backgroundColor: "#EEF2EB" }} />
-          </View>
-
-          <TouchableOpacity
-            style={{
-              flexDirection: "row",
-              alignItems: "center",
-              justifyContent: "center",
-              borderWidth: 1.5,
-              borderColor: "#E4EAE0",
-              borderRadius: 12,
-              paddingVertical: 13,
-              backgroundColor: "#fff",
-            }}
-            onPress={handleGoogle}
-            activeOpacity={0.85}
-          >
-            <Ionicons name="logo-google" size={19} color="#DB4437" />
-            <Text style={{ color: "#3B2416", fontSize: 14.5, fontWeight: "600", marginLeft: 9 }}>
-              Continue with Google
-            </Text>
           </TouchableOpacity>
 
           <TouchableOpacity

@@ -1,158 +1,142 @@
-import React, { useEffect, useRef } from "react";
-import {
-  View, Text, TouchableOpacity, StyleSheet,
-  SafeAreaView, StatusBar, Animated,
-} from "react-native";
+// Pages/Buyer/Paymentsuccessscreen.js — shown after checkout.
+// The payment status always comes from the server (GET /orders/checkout/:ref),
+// which only marks an order "Paid" after PayHere's signed notification — so the
+// app never shows a payment as successful unless it really is.
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { View, Text, TouchableOpacity, StyleSheet, StatusBar, Animated, ScrollView, Linking, ActivityIndicator } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import buyerTheme from "../../theme/buyer";
+import { useSession } from "../../context/AuthContext";
+import { useFeedback, InfoBanner } from "../../components/feedback";
+import { buyerApi } from "../../services/api";
+import { formatRs } from "../../utils/validation";
+
+const { colors, spacing, radius, fonts, shadow } = buyerTheme;
 
 export default function PaymentSuccessScreen({ navigation, route }) {
-  const { orderId, method, total, isCOD } = route?.params || {};
+  const { checkoutRef, total, method, orderCount, paymentError } = route?.params || {};
+  const session = useSession(route);
+  const { toast } = useFeedback();
+  const [info, setInfo] = useState(null);
+  const [checking, setChecking] = useState(false);
+  const [paying, setPaying] = useState(false);
+  const scale = useRef(new Animated.Value(0.6)).current;
 
-  const scaleAnim = useRef(new Animated.Value(0)).current;
-  const fadeAnim  = useRef(new Animated.Value(0)).current;
+  const refresh = useCallback(async (manual) => {
+    if (!checkoutRef || !session.token) return;
+    setChecking(true);
+    try {
+      const r = await buyerApi.get(`/orders/checkout/${checkoutRef}`, { token: session.token });
+      setInfo(r.data);
+      if (manual) toast(r.data.payment_status === "Paid" ? "Payment confirmed." : "Payment not confirmed yet.", r.data.payment_status === "Paid" ? "success" : "info");
+    } catch (e) {
+      if (manual) toast(e.message, "error");
+    } finally {
+      setChecking(false);
+    }
+  }, [checkoutRef, session.token]);
 
   useEffect(() => {
-    Animated.sequence([
-      Animated.spring(scaleAnim, {
-        toValue: 1, friction: 5, tension: 100, useNativeDriver: true,
-      }),
-      Animated.timing(fadeAnim, {
-        toValue: 1, duration: 400, useNativeDriver: true,
-      }),
-    ]).start();
+    Animated.spring(scale, { toValue: 1, friction: 5, useNativeDriver: false }).start();
+    refresh(false);
   }, []);
 
+  async function payNow() {
+    setPaying(true);
+    try {
+      const r = await buyerApi.post("/payments/payhere/start", { checkout_ref: checkoutRef }, { token: session.token });
+      await Linking.openURL(r.data.checkoutUrl);
+    } catch (e) {
+      toast(e.message, "error");
+    } finally {
+      setPaying(false);
+    }
+  }
+
+  const paid = info?.payment_status === "Paid";
+  const farmers = info ? new Set(info.orders.map((o) => o.farmer_id)).size : 1;
+  const isCOD = method === "COD";
+  const online = method === "PayHere";
+  const headline = isCOD ? "Order placed!" : paid ? "Payment successful!" : "Order placed — payment pending";
+  const icon = isCOD || paid ? "checkmark" : "time-outline";
+  const tint = isCOD || paid ? colors.green600 : colors.amber;
+
+  const goHome = () => navigation.reset({ index: 0, routes: [{ name: "Buyerhome", params: { token: session.token, buyerId: session.buyerId, id: session.buyerId, firstName: session.user?.first_name, lastName: session.user?.last_name, district: session.district } }] });
+
   return (
-    <SafeAreaView style={styles.container}>
+    <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <StatusBar barStyle="dark-content" />
-
-      <View style={styles.inner}>
-
-        {/* ── SUCCESS ICON ──────────────────────────────────────────────── */}
-        <Animated.View style={[styles.iconWrap, { transform: [{ scale: scaleAnim }] }]}>
-          <Ionicons
-            name={isCOD ? "bicycle-outline" : "checkmark-circle"}
-            size={80}
-            color="#4CAF50"
-          />
+      <ScrollView contentContainerStyle={{ padding: spacing.xl, paddingTop: 80, alignItems: "center" }}>
+        <Animated.View style={[s.circle, { backgroundColor: tint, transform: [{ scale }] }]}>
+          <Ionicons name={icon} size={52} color="#fff" />
         </Animated.View>
+        <Text style={s.title} testID="success-title">{headline}</Text>
+        <Text style={s.sub}>
+          {isCOD
+            ? `Your order${orderCount > 1 ? "s were" : " was"} sent to ${farmers > 1 ? `${farmers} farmers` : "the farmer"}. Pay in cash when it is delivered.`
+            : paid
+              ? "Thank you! PayHere confirmed your payment and the farmers have been notified."
+              : "Complete the payment on the PayHere page. When you come back, tap “Check payment status”."}
+        </Text>
 
-        {/* ── TEXT ─────────────────────────────────────────────────────── */}
-        <Animated.View style={{ opacity: fadeAnim, alignItems: "center" }}>
-          <Text style={styles.title}>
-            {isCOD ? "Order Placed!" : "Payment Successful!"}
-          </Text>
-          <Text style={styles.subtitle}>
-            {isCOD
-              ? "Pay when your order arrives"
-              : `Paid via ${method}`}
-          </Text>
-
-          {/* Order ID */}
-          <View style={styles.orderIdCard}>
-            <Text style={styles.orderIdLabel}>Order ID</Text>
-            <Text style={styles.orderIdVal}>{orderId}</Text>
-          </View>
-
-          {/* Amount */}
-          <View style={styles.amountRow}>
-            <Text style={styles.amountLabel}>
-              {isCOD ? "Amount to pay" : "Amount paid"}
-            </Text>
-            <Text style={styles.amountVal}>Rs. {(total || 0).toLocaleString()}</Text>
-          </View>
-
-          {/* Steps */}
-          <View style={styles.steps}>
-            {[
-              { icon: "checkmark-circle", label: "Order confirmed", done: true },
-              { icon: "cube-outline",     label: "Being prepared",  done: false },
-              { icon: "bicycle-outline",  label: "Out for delivery", done: false },
-              { icon: "home-outline",     label: "Delivered",        done: false },
-            ].map((step, i) => (
-              <View key={i} style={styles.stepRow}>
-                <Ionicons
-                  name={step.icon}
-                  size={18}
-                  color={step.done ? "#4CAF50" : "#ccc"}
-                />
-                <Text style={[styles.stepLabel, step.done && styles.stepLabelDone]}>
-                  {step.label}
-                </Text>
-              </View>
-            ))}
-          </View>
-        </Animated.View>
-
-        {/* ── BUTTONS ──────────────────────────────────────────────────── */}
-        <View style={styles.btns}>
-          <TouchableOpacity
-            style={styles.trackBtn}
-            onPress={() => navigation.navigate("OrderTracking", { orderId })}
-          >
-            <Ionicons name="location-outline" size={18} color="#C2410C" />
-            <Text style={styles.trackText}> Track Order</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.homeBtn}
-            onPress={() => navigation.navigate("Home")}
-          >
-            <Text style={styles.homeText}>Back to Home</Text>
-          </TouchableOpacity>
+        <View style={s.card}>
+          <Row label="Order reference" value={checkoutRef} />
+          <Row label="Items" value={String(info?.orders?.length ?? orderCount ?? "—")} />
+          <Row label="Payment" value={isCOD ? "Cash on Delivery" : "PayHere (online)"} />
+          <Row label="Payment status" value={info ? (isCOD ? "Pay on delivery" : info.payment_status) : "…"} strong={paid} />
+          <Row label="Total" value={formatRs(info?.total ?? total)} big />
         </View>
 
-      </View>
-    </SafeAreaView>
+        {paymentError && online && !paid ? (
+          <InfoBanner tone="warn" icon="alert-circle-outline" style={{ alignSelf: "stretch", marginBottom: spacing.md }}>
+            {paymentError} Your order is saved — you can pay now or cancel it from My Orders.
+          </InfoBanner>
+        ) : null}
+
+        {online && !paid ? (
+          <>
+            <TouchableOpacity style={s.primary} onPress={payNow} disabled={paying} testID="pay-now">
+              {paying ? <ActivityIndicator color="#fff" /> : <><Ionicons name="card-outline" size={18} color="#fff" /><Text style={s.primaryText}>Pay now with PayHere</Text></>}
+            </TouchableOpacity>
+            <TouchableOpacity style={s.secondary} onPress={() => refresh(true)} disabled={checking}>
+              {checking ? <ActivityIndicator color={colors.green700} /> : <><Ionicons name="refresh" size={17} color={colors.green700} /><Text style={s.secondaryText}>Check payment status</Text></>}
+            </TouchableOpacity>
+          </>
+        ) : null}
+
+        <TouchableOpacity style={online && !paid ? s.secondary : s.primary} onPress={() => navigation.replace("MyOrders", { token: session.token, buyerId: session.buyerId })}>
+          <Ionicons name="receipt-outline" size={18} color={online && !paid ? colors.green700 : "#fff"} />
+          <Text style={online && !paid ? s.secondaryText : s.primaryText}>View my orders</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={s.link} onPress={goHome}>
+          <Text style={s.linkText}>Continue shopping</Text>
+        </TouchableOpacity>
+      </ScrollView>
+    </View>
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#fff" },
-  inner: {
-    flex: 1, alignItems: "center", justifyContent: "center",
-    paddingHorizontal: 24,
-  },
+function Row({ label, value, big, strong }) {
+  return (
+    <View style={s.row}>
+      <Text style={s.rowLabel}>{label}</Text>
+      <Text style={[s.rowValue, big && { fontSize: 18, color: colors.green700 }, strong && { color: colors.green700 }]}>{value}</Text>
+    </View>
+  );
+}
 
-  iconWrap: { marginBottom: 20 },
-
-  title: { fontSize: 26, fontWeight: "700", color: "#111", textAlign: "center" },
-  subtitle: { fontSize: 14, color: "#888", marginTop: 6, textAlign: "center" },
-
-  orderIdCard: {
-    backgroundColor: "#FFF1E8", borderRadius: 12,
-    paddingHorizontal: 20, paddingVertical: 12,
-    alignItems: "center", marginTop: 24, marginBottom: 8,
-    borderWidth: 0.5, borderColor: "#F2D8C4", minWidth: 220,
-  },
-  orderIdLabel: { fontSize: 11, color: "#888", marginBottom: 4 },
-  orderIdVal:   { fontSize: 15, fontWeight: "700", color: "#C2410C", fontFamily: "monospace" },
-
-  amountRow: {
-    flexDirection: "row", gap: 8, alignItems: "center", marginBottom: 24,
-  },
-  amountLabel: { fontSize: 14, color: "#888" },
-  amountVal:   { fontSize: 20, fontWeight: "700", color: "#111" },
-
-  steps: {
-    width: "100%", backgroundColor: "#FAFAFA",
-    borderRadius: 14, padding: 16, gap: 12,
-    borderWidth: 0.5, borderColor: "#eee",
-  },
-  stepRow:      { flexDirection: "row", alignItems: "center", gap: 10 },
-  stepLabel:    { fontSize: 13, color: "#bbb" },
-  stepLabelDone:{ color: "#2E7D32", fontWeight: "600" },
-
-  btns: { width: "100%", marginTop: 32, gap: 12 },
-  trackBtn: {
-    flexDirection: "row", alignItems: "center", justifyContent: "center",
-    borderWidth: 1.5, borderColor: "#EA580C",
-    borderRadius: 14, paddingVertical: 14,
-  },
-  trackText: { color: "#C2410C", fontSize: 15, fontWeight: "700" },
-  homeBtn: {
-    backgroundColor: "#C2410C", borderRadius: 14,
-    paddingVertical: 14, alignItems: "center",
-  },
-  homeText: { color: "#fff", fontSize: 15, fontWeight: "700" },
+const s = StyleSheet.create({
+  circle: { width: 104, height: 104, borderRadius: 52, alignItems: "center", justifyContent: "center", marginBottom: spacing.lg, ...shadow.card },
+  title: { fontFamily: fonts.extrabold, fontSize: 23, color: colors.textDark, textAlign: "center" },
+  sub: { fontFamily: fonts.regular, fontSize: 14, color: colors.textSub, textAlign: "center", marginTop: 8, marginBottom: spacing.lg, lineHeight: 21, maxWidth: 320 },
+  card: { alignSelf: "stretch", backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.md, marginBottom: spacing.lg, ...shadow.soft },
+  row: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingVertical: 8 },
+  rowLabel: { fontFamily: fonts.medium, fontSize: 13, color: colors.textSub },
+  rowValue: { fontFamily: fonts.bold, fontSize: 14, color: colors.textDark },
+  primary: { alignSelf: "stretch", flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center", backgroundColor: colors.green600, borderRadius: radius.md, paddingVertical: 15, marginBottom: spacing.sm },
+  primaryText: { color: "#fff", fontFamily: fonts.bold, fontSize: 15 },
+  secondary: { alignSelf: "stretch", flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center", backgroundColor: colors.green100, borderRadius: radius.md, paddingVertical: 14, marginBottom: spacing.sm },
+  secondaryText: { color: colors.green700, fontFamily: fonts.bold, fontSize: 14.5 },
+  link: { paddingVertical: 14 },
+  linkText: { color: colors.textSub, fontFamily: fonts.semibold, fontSize: 14 },
 });

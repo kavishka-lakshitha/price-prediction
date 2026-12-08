@@ -6,14 +6,14 @@ const path    = require('path');
 const app = express();
 app.set("trust proxy", 1); // needed if this ever runs behind ngrok/a reverse proxy
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: "100kb" }));
 
 // Routes
 app.use('/listings', require('./routes/listingRoutes'));
 app.use('/saved-farms', require('./routes/savedFarmsRoutes'));
 app.use('/match', require('./routes/matchRoutes'));
 app.use('/orders', require('./routes/orderRoutes'));
-app.get('/buyers/:buyerId/stats', require('./controllers/orderController').getBuyerStats);
+app.get('/buyers/:buyerId/stats', require('./middleware/buyerAuth'), require('./controllers/orderController').getBuyerStats);
 app.use('/buyers', require('./routes/buyer'));
 app.use('/notifications', require('./routes/notificationsRoutes'));
 app.use('/payments', require('./routes/paymentRoutes'));
@@ -34,9 +34,16 @@ app.use((req, res) => {
 // MUST be the last app.use(). Always responds with JSON — never HTML or a
 // raw stack trace — so client-side response.json() never crashes on error.
 app.use((err, req, res, next) => {
-  console.error('Unhandled error:', err.message);
-  const status = err.status || (err.name === 'MulterError' ? 400 : 500);
-  res.status(status).json({ success: false, error: err.message || 'Internal server error' });
+  console.error("Unhandled error:", err.message);
+  let status = err.status || err.statusCode || (err.name === "MulterError" ? 400 : 500);
+  let message = err.message;
+  if (err.code === "LIMIT_FILE_SIZE") message = "Each photo must be 5 MB or smaller.";
+  if (err.code === "LIMIT_UNEXPECTED_FILE") message = "You can upload up to 5 photos.";
+  if (err.type === "entity.parse.failed") message = "The request body is not valid JSON.";
+  if (err.type === "entity.too.large") { status = 413; message = "The request is too large."; }
+  // Never expose internal error details (SQL, stack traces) to the client
+  if (status >= 500) message = "Something went wrong on the server. Please try again.";
+  res.status(status).json({ success: false, error: message });
 });
 
 const PORT = process.env.BUYER_PORT || 5003;

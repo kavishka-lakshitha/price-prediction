@@ -10,6 +10,7 @@ import {
 } from "@expo-google-fonts/poppins";
 import { Ionicons } from "@expo/vector-icons";
 import { FARMER_URL } from "../../config";
+import { adviceLabel, authHeaders } from "../../utils/advice";
 
 const { width } = Dimensions.get("window");
 
@@ -20,44 +21,50 @@ const THEME = {
   red:"#c0392b", redBg:"#fdecea", amber:"#b07d00", amberBg:"#fff8e1",
 };
 
-// Fallback list shown only until /api/predictions/meta responds — kept in sync
-// with the ML model's actual training set (Cabbage, Carrot, Onion, Potato).
-const FALLBACK_VEGETABLES = ["Cabbage", "Carrot", "Onion", "Potato"];
+// Fallback list shown only until /api/predictions/meta responds — the 9 vegetables
+// the forecast model is trained on (observed Dambulla / Pettah market prices).
+const FALLBACK_VEGETABLES = ["Beans", "Brinjal", "Cabbage", "Carrot", "Onion", "Potato", "Pumpkin", "Snake Gourd", "Tomato"];
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 
-// ─── MINI BAR CHART ──────────────────────────────────────────────────────────
-function BarChart({ data, predicted }) {
+const rs = (v) => (v == null ? "—" : `Rs. ${Math.round(v)}`);
+const fmtWeek = (iso, withYear = true) => iso
+  ? new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "2-digit", month: "short", ...(withYear ? { year: "numeric" } : {}), timeZone: "UTC" })
+  : "";
+const pct = (v) => (v == null ? "—" : v > 0 ? `+${v}%` : `${v}%`);
+
+// ─── HISTORY + FORECAST CHART ────────────────────────────────────────────────
+// Last 12 weekly market prices (green) followed by the 1, 2 and 4-week forecasts
+// (gold) with their 80% price range drawn as a thin line behind each bar.
+function BarChart({ data, forecasts }) {
   if (!data || data.length === 0) return null;
-  const allPrices = [...data.map(d => d.price), predicted];
-  const maxPrice  = Math.max(...allPrices) || 1;
-  const chartH    = 120;
-  const barW      = (width - 56) / (data.length + 1) - 6;
+  const fc = forecasts || [];
+  const all = [...data.map(d => d.price), ...fc.map(f => f.high)];
+  const maxPrice = Math.max(...all) || 1;
+  const chartH = 120;
+  const n = data.length + fc.length;
+  const barW = Math.max(6, (width - 72) / n - 4);
+  const h = (v) => Math.max(2, Math.round((v / maxPrice) * chartH));
 
   return (
-    <View style={{ flexDirection:"row", alignItems:"flex-end", height: chartH + 24, gap: 6, paddingTop: 8 }}>
-      {data.map((d, i) => {
-        const h = Math.round((d.price / maxPrice) * chartH);
-        return (
-          <View key={i} style={{ alignItems:"center", flex: 1 }}>
-            <Text style={{ fontSize: 9, color: THEME.textLight, marginBottom: 2 }}>
-              {d.price}
-            </Text>
-            <View style={{ width: barW, height: h, backgroundColor: THEME.primary, borderRadius: 4, opacity: 0.7 + i * 0.04 }} />
-            <Text style={{ fontSize: 8, color: THEME.textLight, marginTop: 3 }}>{d.label}</Text>
+    <View style={{ flexDirection: "row", alignItems: "flex-end", height: chartH + 34, gap: 4, paddingTop: 8 }}>
+      {data.map((d, i) => (
+        <View key={`h${i}`} style={{ alignItems: "center", flex: 1 }}>
+          <View style={{ width: barW, height: h(d.price), backgroundColor: THEME.primary, borderRadius: 3, opacity: 0.45 + (i / data.length) * 0.5 }} />
+          <Text style={{ fontSize: 7, color: THEME.textLight, marginTop: 3, height: 10 }}>
+            {i % 3 === 0 || i === data.length - 1 ? d.label : ""}
+          </Text>
+        </View>
+      ))}
+      {fc.map((f, i) => (
+        <View key={`f${i}`} style={{ alignItems: "center", flex: 1 }}>
+          <Text style={{ fontSize: 8, color: THEME.gold, fontFamily: "Poppins_700Bold", marginBottom: 2 }}>{Math.round(f.price)}</Text>
+          <View style={{ width: barW, height: h(f.high), justifyContent: "flex-end", alignItems: "center" }}>
+            <View style={{ position: "absolute", bottom: h(f.low), width: 2, height: Math.max(2, h(f.high) - h(f.low)), backgroundColor: THEME.gold, opacity: 0.5 }} />
+            <View style={{ width: barW, height: h(f.price), backgroundColor: THEME.gold, borderRadius: 3, opacity: 0.9 }} />
           </View>
-        );
-      })}
-      {/* Predicted bar */}
-      <View style={{ alignItems:"center", flex: 1 }}>
-        <Text style={{ fontSize: 9, color: THEME.gold, fontFamily:"Poppins_700Bold", marginBottom: 2 }}>
-          {predicted}
-        </Text>
-        <View style={{
-          width: barW, height: Math.round((predicted / maxPrice) * chartH),
-          backgroundColor: THEME.gold, borderRadius: 4,
-          borderWidth: 1.5, borderColor: THEME.gold, borderStyle: "dashed",
-        }} />
-        <Text style={{ fontSize: 8, color: THEME.gold, marginTop: 3, fontFamily:"Poppins_600SemiBold" }}>Next</Text>
-      </View>
+          <Text style={{ fontSize: 7, color: THEME.gold, marginTop: 3, height: 10, fontFamily: "Poppins_600SemiBold" }}>+{f.horizonWeeks}w</Text>
+        </View>
+      ))}
     </View>
   );
 }
@@ -68,7 +75,7 @@ function TrendBadge({ trend }) {
     up:     { icon:"trending-up",   color:"#2E7D32", bg:"#E8F5E9", label:"Rising" },
     down:   { icon:"trending-down", color: THEME.red, bg: THEME.redBg, label:"Falling" },
     stable: { icon:"remove",        color: THEME.gold, bg: THEME.amberBg, label:"Stable" },
-  }[trend] || { icon:"remove", color: THEME.gold, bg: THEME.amberBg, label:"—" };
+  }[trend] || { icon:"time-outline", color: "#6b7280", bg: "#f3f4f6", label:"Old data" };
 
   return (
     <View style={{ flexDirection:"row", alignItems:"center", backgroundColor: config.bg,
@@ -83,12 +90,12 @@ function TrendBadge({ trend }) {
 
 // ─── MAIN COMPONENT ───────────────────────────────────────────────────────────
 export default function PricePrediction({ navigation, route }) {
-  const { token, farmerId } = route?.params || {};
-  const initialDistrict = route?.params?.district || "Colombo";
+  const { token } = route?.params || {};
+  const district = route?.params?.district || "Colombo";
 
   const [vegetables, setVegetables] = useState(FALLBACK_VEGETABLES);
-  const [selected, setSelected]     = useState(route?.params?.vegetable || FALLBACK_VEGETABLES[0]);
-  const [district, setDistrict]     = useState(initialDistrict);
+  const [selected, setSelected]     = useState(route?.params?.vegetable || "Carrot");
+  const [priceType, setPriceType]   = useState(route?.params?.priceType || "Wholesale");
   const [prediction, setPrediction] = useState(null);
   const [loading, setLoading]       = useState(false);
   const [error, setError]           = useState(null);
@@ -108,7 +115,7 @@ export default function PricePrediction({ navigation, route }) {
         const data = await res.json();
         if (data.success && data.data?.vegetables?.length) {
           setVegetables(data.data.vegetables);
-          if (!data.data.vegetables.includes(selected)) setSelected(data.data.vegetables[0]);
+          setSelected(cur => (data.data.vegetables.includes(cur) ? cur : data.data.vegetables[0]));
         }
       } catch {
         // keep fallback list
@@ -116,12 +123,12 @@ export default function PricePrediction({ navigation, route }) {
     })();
   }, []);
 
-  const loadPrediction = useCallback(async (vegName, dist) => {
+  const loadPrediction = useCallback(async (vegName, dist, pType) => {
     setLoading(true);
     setError(null);
     try {
-      const res  = await fetch(`${FARMER_URL}/api/predictions?vegetable=${encodeURIComponent(vegName)}&district=${encodeURIComponent(dist)}`, {
-        headers: { "ngrok-skip-browser-warning": "true" },
+      const res  = await fetch(`${FARMER_URL}/api/predictions?vegetable=${encodeURIComponent(vegName)}&district=${encodeURIComponent(dist)}&priceType=${pType}`, {
+        headers: authHeaders(token),
       });
       const data = await res.json();
       if (data.success) {
@@ -136,13 +143,18 @@ export default function PricePrediction({ navigation, route }) {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [token]);
 
   useEffect(() => {
-    loadPrediction(selected, district);
-  }, [selected, district, loadPrediction]);
+    loadPrediction(selected, district, priceType);
+  }, [selected, district, priceType, loadPrediction]);
 
   if (!fontsLoaded) return null;
+
+  const p = prediction;
+  const season = p?.seasonal;
+  const next4 = season?.next_4_weeks;
+  const typical = season?.typical_price_this_time_of_year;
 
   return (
     <View style={styles.container}>
@@ -150,12 +162,12 @@ export default function PricePrediction({ navigation, route }) {
 
       {/* ── HEADER ──────────────────────────────────────────────────────── */}
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+        <TouchableOpacity accessibilityLabel="Back" onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Ionicons name="arrow-back" size={22} color={THEME.textDark} />
         </TouchableOpacity>
-        <View>
-          <Text style={styles.headerTitle}>Price Prediction</Text>
-          <Text style={styles.headerSub}>{district} · AI market forecast</Text>
+        <View style={{ flexShrink: 1 }}>
+          <Text style={styles.headerTitle}>Price Forecast</Text>
+          <Text style={styles.headerSub}>{district}{p?.market ? ` · ${p.market} market` : ""} · {priceType.toLowerCase()}</Text>
         </View>
         <View style={styles.aiBadge}>
           <Ionicons name="analytics-outline" size={14} color={THEME.gold} />
@@ -183,6 +195,15 @@ export default function PricePrediction({ navigation, route }) {
         ))}
       </ScrollView>
 
+      {/* ── WHOLESALE / RETAIL ──────────────────────────────────────────── */}
+      <View style={styles.typeRow}>
+        {["Wholesale", "Retail"].map(pt => (
+          <TouchableOpacity key={pt} onPress={() => setPriceType(pt)} style={[styles.typeChip, priceType === pt && styles.typeChipActive]}>
+            <Text style={[styles.typeChipText, priceType === pt && styles.chipTextActive]}>{pt}</Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+
       {/* ── CONTENT ─────────────────────────────────────────────────────── */}
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
 
@@ -196,7 +217,7 @@ export default function PricePrediction({ navigation, route }) {
             <Ionicons name="cloud-offline-outline" size={32} color={THEME.textLight} />
             <Text style={styles.loadingText}>{error}</Text>
             <TouchableOpacity
-              onPress={() => loadPrediction(selected, district)}
+              onPress={() => loadPrediction(selected, district, priceType)}
               style={styles.retryBtn}
               activeOpacity={0.85}
             >
@@ -204,36 +225,75 @@ export default function PricePrediction({ navigation, route }) {
               <Text style={styles.retryText}>Try again</Text>
             </TouchableOpacity>
           </View>
-        ) : prediction ? (
+        ) : p ? (
           <>
+            {/* ── OLD DATA / MARKETPLACE NOTICE ─────────────────────── */}
+            {p.dataSource !== "market" && (
+              <View style={[styles.card, { borderColor: "#f0d080", backgroundColor: THEME.amberBg }]}>
+                <View style={styles.tipHeader}>
+                  <Ionicons name={p.dataSource === "outdated" ? "time-outline" : "storefront-outline"} size={16} color={THEME.gold} />
+                  <Text style={[styles.tipTitle, { fontSize: 12.5 }]}>
+                    {p.dataSource === "outdated" ? "Market data is not up to date" : "Forecast from FreshLanka listing prices"}
+                  </Text>
+                </View>
+                <Text style={styles.tipText}>
+                  {p.dataSource === "outdated"
+                    ? `The latest ${p.market} market prices are from the week of ${fmtWeek(p.dataAsOf)} (${p.weeksSinceData} weeks ago). The forecast below is for the weeks right after that date, not for this week. No buy/sell signal is given from old data.`
+                    : `Official ${p.market} market prices are out of date, so this forecast uses the weekly average of FreshLanka listing prices near you for the last 12 weeks.`}
+                </Text>
+              </View>
+            )}
+
             {/* ── PRICE CARD ─────────────────────────────────────────── */}
             <View style={styles.card}>
               <View style={styles.priceRow}>
-                <View>
-                  <Text style={styles.priceLabel}>Predicted Price</Text>
-                  <Text style={styles.priceVal}>Rs. {prediction.predictedPrice}</Text>
-                  <Text style={styles.priceSub}>Current: Rs. {prediction.currentPrice} / kg</Text>
+                <View style={{ flexShrink: 1 }}>
+                  <Text style={styles.priceLabel}>Next week · {fmtWeek(p.forecastWeek)}</Text>
+                  <Text style={styles.priceVal}>{rs(p.predictedPrice)}</Text>
+                  <Text style={styles.priceSub}>Likely range {rs(p.predictedLow)} – {rs(p.predictedHigh)}</Text>
+                  <Text style={styles.priceSub}>
+                    Last {p.dataSource === "marketplace" ? "listing" : "market"} price: {rs(p.currentPrice)} / kg ({fmtWeek(p.dataAsOf, false)})
+                  </Text>
                 </View>
-                <TrendBadge trend={prediction.trend} />
+                <TrendBadge trend={p.trend} />
               </View>
 
-              {/* Confidence bar */}
-              <View style={{ marginTop: 16 }}>
-                <View style={styles.confRow}>
-                  <Text style={styles.confLabel}>Model Confidence</Text>
-                  <Text style={styles.confVal}>{prediction.confidence}%</Text>
+              {p.expectedError != null && (
+                <View style={{ marginTop: 14 }}>
+                  <View style={styles.confRow}>
+                    <Text style={styles.confLabel}>Typical model error (next week)</Text>
+                    <Text style={styles.confVal}>± {rs(p.expectedError)} ({p.expectedErrorPct}%)</Text>
+                  </View>
+                  <Text style={[styles.priceSub, { marginTop: 2 }]}>
+                    Measured on Jan 2024 – Mar 2026 prices the model never saw. The real price fell inside the likely range in about {Math.round((p.rangeCoverage || 0.8) * 100)}% of weeks.
+                  </Text>
                 </View>
-                <View style={styles.confTrack}>
-                  <View style={[styles.confFill, { width: `${prediction.confidence}%` }]} />
+              )}
+            </View>
+
+            {/* ── 1 / 2 / 4 WEEKS ───────────────────────────────────── */}
+            <View style={styles.card}>
+              <Text style={styles.cardTitle}>Forecast for the coming weeks</Text>
+              <Text style={styles.cardSub}>Rs / kg · likely range covers ~80% of outcomes</Text>
+              {(p.forecasts || []).map((f, i) => (
+                <View key={f.horizonWeeks} style={[styles.hRow, i > 0 && styles.hRowBorder]}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.hTitle}>{f.horizonWeeks === 1 ? "Next week" : `In ${f.horizonWeeks} weeks`}</Text>
+                    <Text style={styles.hSub}>Week of {fmtWeek(f.week)}</Text>
+                  </View>
+                  <View style={{ alignItems: "flex-end" }}>
+                    <Text style={styles.hPrice}>{rs(f.price)}</Text>
+                    <Text style={styles.hSub}>{Math.round(f.low)} – {Math.round(f.high)}{f.changePct != null ? `  ·  ${pct(f.changePct)}` : ""}</Text>
+                  </View>
                 </View>
-              </View>
+              ))}
             </View>
 
             {/* ── CHART ──────────────────────────────────────────────── */}
             <View style={styles.card}>
-              <Text style={styles.cardTitle}>Recent Prices + Forecast</Text>
-              <Text style={styles.cardSub}>Rs / kg   •   <Text style={{ color: THEME.gold }}>■ predicted</Text></Text>
-              <BarChart data={prediction.history} predicted={prediction.predictedPrice} />
+              <Text style={styles.cardTitle}>Last 12 weeks + forecast</Text>
+              <Text style={styles.cardSub}>Rs / kg   •   <Text style={{ color: THEME.primary }}>■ actual</Text>   <Text style={{ color: THEME.gold }}>■ forecast</Text></Text>
+              <BarChart data={p.history} forecasts={p.forecasts} />
             </View>
 
             {/* ── STATS ROW ──────────────────────────────────────────── */}
@@ -243,31 +303,59 @@ export default function PricePrediction({ navigation, route }) {
                 <Text style={styles.statLabel}>Demand</Text>
                 <Text style={[
                   styles.statVal,
-                  prediction.demand === "High" && { color: "#2E7D32" },
-                  prediction.demand === "Low"  && { color: THEME.red },
+                  p.demand === "High" && { color: "#2E7D32" },
+                  p.demand === "Low"  && { color: THEME.red },
                 ]}>
-                  {prediction.demand}
+                  {p.demand}
                 </Text>
               </View>
               <View style={[styles.statCard, { flex: 1 }]}>
                 <Ionicons name="arrow-up-circle-outline" size={20} color={THEME.primary} />
-                <Text style={styles.statLabel}>Change</Text>
+                <Text style={styles.statLabel}>Next week</Text>
                 <Text style={[
                   styles.statVal,
-                  prediction.trend === "up"   && { color: "#2E7D32" },
-                  prediction.trend === "down" && { color: THEME.red },
+                  p.trend === "up"   && { color: "#2E7D32" },
+                  p.trend === "down" && { color: THEME.red },
                 ]}>
-                  {prediction.changePct > 0 ? `+${prediction.changePct}%` : `${prediction.changePct}%`}
+                  {pct(p.changePct)}
                 </Text>
               </View>
               <View style={[styles.statCard, { flex: 1 }]}>
                 <Ionicons name="calendar-outline" size={20} color={THEME.primary} />
                 <Text style={styles.statLabel}>Best Time</Text>
-                <Text style={styles.statVal}>
-                  {prediction.trend === "down" ? "Now" : "Wait"}
-                </Text>
+                <Text style={styles.statVal}>{adviceLabel(p.advice)}</Text>
               </View>
             </View>
+
+            {/* ── SEASONAL PATTERN ───────────────────────────────────── */}
+            {season && (
+              <View style={styles.card}>
+                <View style={styles.tipHeader}>
+                  <Ionicons name="leaf-outline" size={17} color={THEME.primary} />
+                  <Text style={[styles.cardTitle, { marginBottom: 0 }]}>This time of year ({MONTHS[season.month - 1]})</Text>
+                </View>
+                {season.month_vs_year_pct != null && (
+                  <Text style={styles.seasonText}>
+                    • {selected} prices in {MONTHS[season.month - 1]} are usually{" "}
+                    <Text style={{ fontFamily: "Poppins_700Bold" }}>
+                      {Math.abs(season.month_vs_year_pct) < 3 ? "close to" : `${Math.abs(season.month_vs_year_pct)}% ${season.month_vs_year_pct > 0 ? "above" : "below"}`}
+                    </Text>{" "}the yearly average.
+                  </Text>
+                )}
+                {next4 && (
+                  <Text style={styles.seasonText}>
+                    • Next 4 weeks: {next4.pattern === "no clear pattern"
+                      ? `no reliable seasonal pattern (prices went up in some years and down in others).`
+                      : `prices usually ${next4.pattern === "up" ? "rise" : "fall"} about ${Math.abs(next4.median_change_pct)}% (same direction in ${Math.round(next4.same_direction_share * 100)}% of ${next4.years} years).`}
+                  </Text>
+                )}
+                {typical && (
+                  <Text style={styles.seasonText}>
+                    • Typical {priceType.toLowerCase()} price at this time of year (last 3 years): {rs(typical.mean)} (range {Math.round(typical.min)} – {Math.round(typical.max)}).
+                  </Text>
+                )}
+              </View>
+            )}
 
             {/* ── TIP CARD ───────────────────────────────────────────── */}
             <View style={[styles.card, styles.tipCard]}>
@@ -275,32 +363,16 @@ export default function PricePrediction({ navigation, route }) {
                 <Ionicons name="bulb-outline" size={18} color={THEME.gold} />
                 <Text style={styles.tipTitle}>Farming Insight</Text>
               </View>
-              <Text style={styles.tipText}>{prediction.tip}</Text>
+              <Text style={styles.tipText}>{p.tip}</Text>
             </View>
-
-            {/* ── DATA SOURCE TRANSPARENCY ──────────────────────────── */}
-            {prediction.dataSource !== "real" && (
-              <View style={[styles.card, { borderColor: "#f0d080", backgroundColor: THEME.amberBg }]}>
-                <View style={styles.tipHeader}>
-                  <Ionicons name="information-circle-outline" size={16} color={THEME.gold} />
-                  <Text style={[styles.tipTitle, { fontSize: 12 }]}>
-                    {prediction.dataSource === "limited" ? "Limited local data" : "Estimated starting point"}
-                  </Text>
-                </View>
-                <Text style={styles.tipText}>
-                  {prediction.dataSource === "limited"
-                    ? `Few listings found for ${selected} in ${district}. Showing prices from other districts too. Accuracy improves as more farmers list here.`
-                    : `No listings yet for ${selected} in this area, so this forecast starts from an estimated baseline price. It will get more accurate as real listings are added.`}
-                </Text>
-              </View>
-            )}
 
             {/* ── DISCLAIMER ─────────────────────────────────────────── */}
             <View style={styles.disclaimer}>
               <Ionicons name="information-circle-outline" size={14} color={THEME.textLight} />
               <Text style={styles.disclaimerText}>
-                {" "}Predictions are generated by a machine learning model trained on
-                historical prices and weather data. Actual market prices may vary.
+                {" "}Forecasts come from a machine-learning model trained on observed Dambulla and Pettah
+                market prices (2016–2026). {district} is served by the {p.market} market. Prices
+                can still move outside the range — use this as a guide, not a guarantee.
               </Text>
             </View>
 
@@ -348,6 +420,22 @@ const styles = StyleSheet.create({
   chipActive:     { backgroundColor: THEME.primary, borderColor: THEME.primary },
   chipText:       { fontSize: 13, fontFamily:"Poppins_500Medium", color: THEME.textMid },
   chipTextActive: { color:"#fff" },
+
+  typeRow:  { flexDirection: "row", gap: 8, paddingHorizontal: 20, marginTop: 6, marginBottom: 2 },
+  typeChip: {
+    paddingHorizontal: 14, paddingVertical: 6, borderRadius: 20,
+    backgroundColor: THEME.card, borderWidth: 1, borderColor: THEME.border,
+  },
+  typeChipActive: { backgroundColor: THEME.gold, borderColor: THEME.gold },
+  typeChipText:   { fontSize: 12, fontFamily: "Poppins_600SemiBold", color: THEME.textMid },
+
+  hRow:       { flexDirection: "row", alignItems: "center", paddingVertical: 10 },
+  hRowBorder: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: THEME.border },
+  hTitle:     { fontSize: 13, fontFamily: "Poppins_600SemiBold", color: THEME.textDark },
+  hSub:       { fontSize: 11, fontFamily: "Poppins_400Regular", color: THEME.textLight },
+  hPrice:     { fontSize: 16, fontFamily: "Poppins_800ExtraBold", color: THEME.gold },
+
+  seasonText: { fontSize: 12.5, fontFamily: "Poppins_400Regular", color: THEME.textMid, lineHeight: 19, marginTop: 4 },
 
   scroll: { padding: 16, gap: 14 },
 

@@ -1,0 +1,13 @@
+=== farmer.mjs
+--- 20/20 passed
+=== buyer.mjs
+--- 14/14 passed
+=== orders.mjs
+--- 13/13 passed
+=== misc.mjs
+--- 8/8 passed
+=== chat.mjs
+--- 4/4 passed
+=== expiry.mjs
+--- 3/3 passed
+All browser checks passed

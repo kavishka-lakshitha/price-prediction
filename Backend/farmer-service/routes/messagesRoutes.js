@@ -1,5 +1,7 @@
 const express = require('express');
+const { idParams } = require('../../shared/validation');
 const router = express.Router();
+idParams(router, ["buyerId", "farmerId"]);
 const farmerAuth = require('../middleware/farmerAuth');
 const { getConversations, getMessages, sendMessage } = require('../controllers/messagesController');
 

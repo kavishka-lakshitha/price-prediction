@@ -1,5 +1,7 @@
 const express = require("express");
+const { idParams } = require('../../shared/validation');
 const router = express.Router();
+idParams(router, ["id", "farmer_id"]);
 const buyerAuth = require("../middleware/buyerAuth");
 const { getSavedFarms, saveFarm, unsaveFarm } = require("../controllers/savedFarmsController");
 

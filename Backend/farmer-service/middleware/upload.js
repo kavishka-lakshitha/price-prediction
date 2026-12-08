@@ -19,7 +19,11 @@ const fileFilter = (req, file, cb) => {
   const ext = allowed.test(path.extname(file.originalname).toLowerCase());
   const mime = allowed.test(file.mimetype);
   if (ext && mime) cb(null, true);
-  else cb(new Error('Images only! (jpg, png, webp)'));
+  else {
+    const err = new Error('Images only! (jpg, png, webp)');
+    err.status = 400;
+    cb(err);
+  }
 };
 
 module.exports = multer({ storage, fileFilter, limits: { fileSize: 5 * 1024 * 1024 } });

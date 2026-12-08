@@ -97,3 +97,8 @@ export const type = {
 export const theme = { colors, spacing: { xxs: 4, xs: 8, sm: 12, md: 16, lg: 20, xl: 24, xxl: 32, xxxl: 40 }, radius, fonts, type, shadow: buyerShadow };
 
 export default theme;
+
+// Named exports so screens can `import { colors, spacing, radius, fonts, shadow } from "../../theme/buyer"`
+// (VegetableList.js crashed before these existed: `fonts` was undefined).
+export const spacing = theme.spacing;
+export { radius, fonts, buyerShadow as shadow };

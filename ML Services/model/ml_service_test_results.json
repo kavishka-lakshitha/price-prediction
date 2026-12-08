@@ -1,0 +1,98 @@
+[
+  {
+    "id": "ML-01",
+    "test": "Service status endpoint",
+    "result": "Pass",
+    "actual": "HTTP 200"
+  },
+  {
+    "id": "ML-02",
+    "test": "Metadata endpoint",
+    "result": "Pass",
+    "actual": "9 vegetables, 2 markets, 2 price types, horizons [1, 2, 4], 25 districts mapped"
+  },
+  {
+    "id": "ML-03",
+    "test": "Forecast 1, 2 and 4 weeks ahead with price range",
+    "result": "Pass",
+    "actual": "1w Rs 256.57 (204.2-346.89); 2w Rs 265.65 (195.86-406.32); 4w Rs 288.47 (183.22-549.68)"
+  },
+  {
+    "id": "ML-04",
+    "test": "Every vegetable x market x price type",
+    "result": "Pass",
+    "actual": "36/36 HTTP 200"
+  },
+  {
+    "id": "ML-05",
+    "test": "Unsupported vegetable (Leeks)",
+    "result": "Pass",
+    "actual": "HTTP 400"
+  },
+  {
+    "id": "ML-06",
+    "test": "Unsupported market",
+    "result": "Pass",
+    "actual": "HTTP 400"
+  },
+  {
+    "id": "ML-07",
+    "test": "Invalid date format",
+    "result": "Pass",
+    "actual": "HTTP 400"
+  },
+  {
+    "id": "ML-08",
+    "test": "Fewer than 8 weekly prices",
+    "result": "Pass",
+    "actual": "HTTP 400"
+  },
+  {
+    "id": "ML-09",
+    "test": "Zero price in the history",
+    "result": "Pass",
+    "actual": "HTTP 400"
+  },
+  {
+    "id": "ML-10",
+    "test": "Forecast from a supplied weekly history (marketplace prices)",
+    "result": "Pass",
+    "actual": "HTTP 200, week 2026-11-23: Rs 370.56 (last Rs 370.0)"
+  },
+  {
+    "id": "ML-11",
+    "test": "Service features equal training features (50 test weeks)",
+    "result": "Pass",
+    "actual": "largest difference 8.33e-16"
+  },
+  {
+    "id": "ML-12",
+    "test": "Outdated market data is flagged",
+    "result": "Pass",
+    "actual": "data as of 2026-03-09: 36 weeks old -> outdated=True; one week later -> outdated=False"
+  },
+  {
+    "id": "ML-13",
+    "test": "Adding newer prices (admin key) makes the forecast current",
+    "result": "Pass",
+    "actual": "no key HTTP 401; with key HTTP 201; forecast now from 2026-11-16 (outdated=False)"
+  },
+  {
+    "id": "ML-14",
+    "test": "Back-test: forecast as of a past week",
+    "result": "Pass",
+    "actual": "forecast for 2025-06-09 Rs 562.93 (425.5-723.84), actual Rs 550.0"
+  },
+  {
+    "id": "ML-15",
+    "test": "Response time",
+    "result": "Pass",
+    "actual": "average 61 ms per forecast"
+  },
+  {
+    "id": "ML-16",
+    "test": "Model beats naive forecast at every horizon; ~80% range coverage",
+    "result": "Pass",
+    "actual": "1w MAE 41.78 vs naive 44.44, coverage 77%; 2w MAE 58.86 vs naive 65.21, coverage 78%; 4w MAE 76.22 vs naive 91.44, coverage 80%"
+  }
+]

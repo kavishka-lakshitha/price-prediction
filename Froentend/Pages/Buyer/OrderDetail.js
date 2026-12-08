@@ -22,7 +22,7 @@ function DetailRow({label,value,bold}) {
   return (
     <View style={{flexDirection:"row",justifyContent:"space-between",alignItems:"center",paddingVertical:10,borderBottomWidth:1,borderBottomColor:"#f0f5f0"}}>
       <Text style={{fontSize:13,fontFamily:"Poppins_400Regular",color:THEME.textLight}}>{label}</Text>
-      <Text style={{fontSize:13,fontFamily:bold?"Poppins_700Bold":"Poppins_600SemiBold",color:bold?THEME.primary:THEME.textDark}}>{value}</Text>
+      <Text style={{flexShrink:1,marginLeft:12,textAlign:"right",fontSize:13,fontFamily:bold?"Poppins_700Bold":"Poppins_600SemiBold",color:bold?THEME.primary:THEME.textDark}}>{value}</Text>
     </View>
   );
 }
@@ -87,7 +87,7 @@ export default function OrderDetail({navigation,route}) {
     <View style={{flex:1,backgroundColor:THEME.bg}}>
       <StatusBar barStyle="dark-content" backgroundColor={THEME.bg}/>
       <View style={{flexDirection:"row",alignItems:"center",paddingHorizontal:20,paddingTop:52,paddingBottom:16}}>
-        <TouchableOpacity onPress={()=>navigation.goBack()} style={{marginRight:12}}><Ionicons name="arrow-back" size={22} color={THEME.textDark}/></TouchableOpacity>
+        <TouchableOpacity accessibilityLabel="Back" onPress={()=>navigation.goBack()} style={{marginRight:12}}><Ionicons name="arrow-back" size={22} color={THEME.textDark}/></TouchableOpacity>
         <Text style={{fontSize:20,fontFamily:"Poppins_800ExtraBold",color:THEME.textDark}}>Order #{order.id}</Text>
       </View>
 
@@ -112,6 +112,17 @@ export default function OrderDetail({navigation,route}) {
           <DetailRow label="Total Amount" value={`Rs.${parseFloat(order.total_amount).toLocaleString()}`} bold/>
         </View>
 
+        {/* Payment & Delivery */}
+        <View style={{backgroundColor:THEME.card,borderRadius:16,padding:16,borderWidth:1,borderColor:THEME.border,marginBottom:16}}>
+          <Text style={{fontSize:13,fontFamily:"Poppins_700Bold",color:THEME.textDark,marginBottom:8}}>Payment & Delivery</Text>
+          <DetailRow label="Payment method" value={order.payment_method === "PayHere" ? "PayHere (online)" : "Cash on delivery"}/>
+          <DetailRow label="Payment status" value={order.payment_method === "PayHere" ? (order.payment_status || "Unpaid") : (order.status === "Delivered" ? "Paid on delivery" : "Pay on delivery")}/>
+          {order.checkout_ref ? <DetailRow label="Reference" value={order.checkout_ref}/> : null}
+          {order.delivery_address ? <DetailRow label="Deliver to" value={order.delivery_address}/> : null}
+          {order.contact_mobile ? <DetailRow label="Contact" value={order.contact_mobile}/> : null}
+          {order.buyer_note ? <DetailRow label="Note" value={order.buyer_note}/> : null}
+        </View>
+
         {/* Farmer Info */}
         <View style={{backgroundColor:THEME.card,borderRadius:16,padding:16,borderWidth:1,borderColor:THEME.border,marginBottom:16}}>
           <Text style={{fontSize:13,fontFamily:"Poppins_700Bold",color:THEME.textDark,marginBottom:8}}>Farmer Details</Text>
@@ -123,9 +134,14 @@ export default function OrderDetail({navigation,route}) {
 
         {/* Actions */}
         <View style={{gap:12,marginTop:8}}>
-          {/* No online payment gateway is wired up yet — orders are Cash on
-              Delivery, confirmed by the farmer. Not showing a fake "Pay Now"
-              button here. */}
+          {order.payment_method === "PayHere" && order.payment_status !== "Paid" && order.status !== "Cancelled" && order.checkout_ref ? (
+            <TouchableOpacity activeOpacity={0.85}
+              onPress={()=>navigation.navigate("PaymentSuccess",{checkoutRef:order.checkout_ref,method:"PayHere",total:order.total_amount,token,buyerId})}
+              style={{backgroundColor:THEME.primary,borderRadius:16,paddingVertical:14,alignItems:"center",flexDirection:"row",justifyContent:"center",gap:8}}>
+              <Ionicons name="card-outline" size={18} color="#fff"/>
+              <Text style={{fontSize:14,fontFamily:"Poppins_700Bold",color:"#fff"}}>Complete payment</Text>
+            </TouchableOpacity>
+          ) : null}
           <TouchableOpacity activeOpacity={0.8}
             onPress={()=>navigation.navigate("ChatScreen",{farmerId:order.farmer_id,farmerName:order.farm_name,token,buyerId,orderId:order.id})}
             style={{backgroundColor:THEME.card,borderRadius:16,paddingVertical:14,alignItems:"center",flexDirection:"row",justifyContent:"center",gap:8,borderWidth:1,borderColor:THEME.border}}>

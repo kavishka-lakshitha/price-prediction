@@ -1,407 +1,145 @@
-import React, { useState, useEffect, useCallback } from "react";
-import {
-  View, Text, Image, TouchableOpacity, StyleSheet,
-  SafeAreaView, FlatList, ActivityIndicator, Alert,
-  StatusBar, RefreshControl,
-} from "react-native";
+// Pages/Buyer/Cartscreen.js — the buyer's cart.
+// Items come from CartContext (saved on the phone per buyer). Quantities are
+// limited to the stock that was available when the item was added; the server
+// checks stock again at checkout.
+import React from "react";
+import { View, Text, TouchableOpacity, StyleSheet, FlatList, StatusBar, Image } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import { BASE_URL } from "../../config";
+import buyerTheme from "../../theme/buyer";
+import { useCart } from "../../context/CartContext";
+import { useFeedback, QuantityStepper } from "../../components/feedback";
+import { formatRs } from "../../utils/validation";
+import { vegetableImage } from "../../constants/images";
 
-// ─── CONFIG ───────────────────────────────────────────────────────────────────
-const API_BASE_URL = BASE_URL;
-const DEFAULT_IMAGE = "https://images.unsplash.com/photo-1540420773420-3366772f4999?w=300";
+const { colors, spacing, radius, fonts, shadow } = buyerTheme;
 
-// ─── DEMO CART DATA ───────────────────────────────────────────────────────────
-const DEMO_CART = [
-  {
-    cart_id: 1,
-    vegetable_id: 14,
-    farmer_id: 1,
-    name: "Carrot",
-    category: "Root",
-    price: 150,
-    quantity: 2,
-    district: "Kandy",
-    photos: [],
-    farmer_name: "Kamal Perera",
-    farm_name: "Perera Organic Farm",
-  },
-  {
-    cart_id: 2,
-    vegetable_id: 15,
-    farmer_id: 2,
-    name: "Broccoli",
-    category: "Green",
-    price: 320,
-    quantity: 1,
-    district: "Nuwara Eliya",
-    photos: [],
-    farmer_name: "Sunil Fernando",
-    farm_name: "Highland Greens Farm",
-  },
-];
-
-// ─── COMPONENT ────────────────────────────────────────────────────────────────
-export default function CartScreen({ navigation }) {
-  const [cartItems, setCartItems]   = useState([]);
-  const [loading, setLoading]       = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [updating, setUpdating]     = useState(null); // cart_id being updated
-
-  useEffect(() => { fetchCart(); }, []);
-
-  // ─── FETCH CART ─────────────────────────────────────────────────────────────
-  async function fetchCart() {
-    try {
-      const token = await AsyncStorage.getItem("userToken");
-      const res = await fetch(`${API_BASE_URL}/cart`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (!res.ok) throw new Error("fetch failed");
-      const data = await res.json();
-      setCartItems(data.items || []);
-    } catch {
-      setCartItems(DEMO_CART);
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
-    }
-  }
-
-  const onRefresh = useCallback(() => {
-    setRefreshing(true);
-    fetchCart();
-  }, []);
-
-  // ─── UPDATE QTY ─────────────────────────────────────────────────────────────
-  async function updateQty(cartId, newQty) {
-    if (newQty < 1) { removeItem(cartId); return; }
-    setUpdating(cartId);
-
-    // Optimistic update
-    setCartItems(prev =>
-      prev.map(i => i.cart_id === cartId ? { ...i, quantity: newQty } : i)
-    );
-
-    try {
-      const token = await AsyncStorage.getItem("userToken");
-      await fetch(`${API_BASE_URL}/cart/${cartId}`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ quantity: newQty }),
-      });
-    } catch {
-      // keep optimistic update for demo
-    } finally {
-      setUpdating(null);
-    }
-  }
-
-  // ─── REMOVE ITEM ────────────────────────────────────────────────────────────
-  async function removeItem(cartId) {
-    Alert.alert("Remove Item", "Remove this item from cart?", [
-      { text: "Cancel", style: "cancel" },
-      {
-        text: "Remove",
-        style: "destructive",
-        onPress: async () => {
-          setCartItems(prev => prev.filter(i => i.cart_id !== cartId));
-          try {
-            const token = await AsyncStorage.getItem("userToken");
-            await fetch(`${API_BASE_URL}/cart/${cartId}`, {
-              method: "DELETE",
-              headers: { Authorization: `Bearer ${token}` },
-            });
-          } catch {}
-        },
-      },
-    ]);
-  }
-
-  // ─── CLEAR CART ─────────────────────────────────────────────────────────────
-  async function clearCart() {
-    Alert.alert("Clear Cart", "Remove all items?", [
-      { text: "Cancel", style: "cancel" },
-      {
-        text: "Clear All",
-        style: "destructive",
-        onPress: async () => {
-          setCartItems([]);
-          try {
-            const token = await AsyncStorage.getItem("userToken");
-            await fetch(`${API_BASE_URL}/cart`, {
-              method: "DELETE",
-              headers: { Authorization: `Bearer ${token}` },
-            });
-          } catch {}
-        },
-      },
-    ]);
-  }
-
-  // ─── TOTALS ─────────────────────────────────────────────────────────────────
-  const subtotal  = cartItems.reduce((s, i) => s + i.price * i.quantity, 0);
-  const delivery  = subtotal > 0 ? 150 : 0;
-  const total     = subtotal + delivery;
-
-  // ─── CHECKOUT ───────────────────────────────────────────────────────────────
-  function handleCheckout() {
-    if (cartItems.length === 0) {
-      Alert.alert("Cart Empty", "Add some vegetables first!");
-      return;
-    }
-    navigation.navigate("PaymentScreen", {
-      cartItems,
-      subtotal,
-      delivery,
-      total,
-    });
-  }
-
-  // ─── CART ITEM CARD ─────────────────────────────────────────────────────────
-  function renderItem({ item }) {
-    const imgSrc = item.photos?.length > 0
-      ? { uri: item.photos[0] }
-      : { uri: DEFAULT_IMAGE };
-    const isUpdating = updating === item.cart_id;
-
-    return (
-      <View style={styles.itemCard}>
-        <Image source={imgSrc} style={styles.itemImage} />
-
-        <View style={styles.itemInfo}>
-          <View style={styles.itemTopRow}>
-            <Text style={styles.itemName}>{item.name}</Text>
-            <TouchableOpacity onPress={() => removeItem(item.cart_id)}>
-              <Ionicons name="trash-outline" size={18} color="#E53935" />
-            </TouchableOpacity>
+function CartRow({ item, onQty, onRemove, onOpen }) {
+  const [imgFailed, setImgFailed] = React.useState(false);
+  const uri = item.photo || vegetableImage(item.name);
+  return (
+    <View style={s.row} testID={`cart-item-${item.vegetable_id}`}>
+      <TouchableOpacity onPress={onOpen} activeOpacity={0.85}>
+        {!imgFailed && uri ? (
+          <Image source={{ uri }} style={s.img} onError={() => setImgFailed(true)} />
+        ) : (
+          <View style={[s.img, s.imgFallback]}><Ionicons name="leaf-outline" size={26} color={colors.green400} /></View>
+        )}
+      </TouchableOpacity>
+      <View style={{ flex: 1, marginLeft: spacing.sm }}>
+        <View style={{ flexDirection: "row", alignItems: "flex-start" }}>
+          <View style={{ flex: 1 }}>
+            <Text style={s.name} numberOfLines={1}>{item.name}</Text>
+            <Text style={s.meta} numberOfLines={1}>{item.farm_name || "Farmer"} · {item.district}</Text>
           </View>
-
-          <Text style={styles.itemFarmer}>
-            <Ionicons name="person-outline" size={11} /> {item.farmer_name}
-          </Text>
-          <Text style={styles.itemDistrict}>
-            <Ionicons name="location-outline" size={11} /> {item.district}
-          </Text>
-
-          <View style={styles.itemBottom}>
-            <Text style={styles.itemPrice}>
-              Rs. {(item.price * item.quantity).toLocaleString()}
-            </Text>
-
-            <View style={styles.qtyBox}>
-              <TouchableOpacity
-                onPress={() => updateQty(item.cart_id, item.quantity - 1)}
-                disabled={isUpdating}
-              >
-                <Text style={styles.qtyBtn}>-</Text>
-              </TouchableOpacity>
-
-              {isUpdating
-                ? <ActivityIndicator size="small" color="#EA580C" style={{ width: 28 }} />
-                : <Text style={styles.qtyVal}>{item.quantity}</Text>
-              }
-
-              <TouchableOpacity
-                onPress={() => updateQty(item.cart_id, item.quantity + 1)}
-                disabled={isUpdating}
-              >
-                <Text style={styles.qtyBtn}>+</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
+          <TouchableOpacity onPress={onRemove} hitSlop={10} accessibilityLabel={`Remove ${item.name}`}>
+            <Ionicons name="trash-outline" size={19} color={colors.danger} />
+          </TouchableOpacity>
+        </View>
+        <Text style={s.unit}>{formatRs(item.price)} / kg · {item.available} kg available</Text>
+        <View style={s.rowBottom}>
+          <QuantityStepper value={Number(item.quantity)} min={Math.min(1, item.available)} max={Number(item.available)} onChange={onQty} />
+          <Text style={s.lineTotal}>{formatRs(item.price * item.quantity)}</Text>
         </View>
       </View>
-    );
-  }
-
-  // ─── EMPTY STATE ─────────────────────────────────────────────────────────────
-  function EmptyCart() {
-    return (
-      <View style={styles.emptyWrap}>
-        <Ionicons name="cart-outline" size={72} color="#FED7AA" />
-        <Text style={styles.emptyTitle}>Cart is empty</Text>
-        <Text style={styles.emptySubtitle}>Add fresh vegetables to get started</Text>
-        <TouchableOpacity
-          style={styles.shopBtn}
-          onPress={() => navigation.navigate("Home")}
-        >
-          <Text style={styles.shopBtnText}>Browse Vegetables</Text>
-        </TouchableOpacity>
-      </View>
-    );
-  }
-
-  // ─── RENDER ──────────────────────────────────────────────────────────────────
-  if (loading) {
-    return (
-      <SafeAreaView style={styles.container}>
-        <ActivityIndicator size="large" color="#EA580C" style={{ marginTop: 40 }} />
-      </SafeAreaView>
-    );
-  }
-
-  return (
-    <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" />
-
-      {/* ── HEADER ──────────────────────────────────────────────────────── */}
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Ionicons name="chevron-back" size={26} color="#000" />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>My Cart</Text>
-        {cartItems.length > 0
-          ? <TouchableOpacity onPress={clearCart}>
-              <Text style={styles.clearText}>Clear</Text>
-            </TouchableOpacity>
-          : <View style={{ width: 40 }} />
-        }
-      </View>
-
-      {/* ── ITEM COUNT ──────────────────────────────────────────────────── */}
-      {cartItems.length > 0 && (
-        <Text style={styles.itemCount}>
-          {cartItems.length} item{cartItems.length > 1 ? "s" : ""} in cart
-        </Text>
-      )}
-
-      {/* ── LIST ────────────────────────────────────────────────────────── */}
-      <FlatList
-        data={cartItems}
-        keyExtractor={i => String(i.cart_id)}
-        renderItem={renderItem}
-        contentContainerStyle={
-          cartItems.length === 0 ? { flex: 1 } : styles.listContent
-        }
-        ListEmptyComponent={EmptyCart}
-        refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#EA580C" />
-        }
-        ListFooterComponent={
-          cartItems.length > 0 ? (
-            <View style={styles.summaryCard}>
-              <Text style={styles.summaryTitle}>Order Summary</Text>
-              <View style={styles.summaryRow}>
-                <Text style={styles.summaryLabel}>Subtotal</Text>
-                <Text style={styles.summaryVal}>Rs. {subtotal.toLocaleString()}</Text>
-              </View>
-              <View style={styles.summaryRow}>
-                <Text style={styles.summaryLabel}>Delivery</Text>
-                <Text style={styles.summaryVal}>Rs. {delivery.toLocaleString()}</Text>
-              </View>
-              <View style={[styles.summaryRow, styles.totalRow]}>
-                <Text style={styles.totalLabel}>Total</Text>
-                <Text style={styles.totalVal}>Rs. {total.toLocaleString()}</Text>
-              </View>
-            </View>
-          ) : null
-        }
-      />
-
-      {/* ── CHECKOUT BUTTON ─────────────────────────────────────────────── */}
-     {cartItems.length > 0 && (
-  <View style={styles.checkoutWrap}>
-    <TouchableOpacity
-      style={styles.checkoutBtn}
-      onPress={handleCheckout}
-    >
-      <Ionicons name="card-outline" size={20} color="#fff" />
-      <Text style={styles.checkoutText}>
-        Proceed to Payment • Rs. {total.toLocaleString()}
-      </Text>
-    </TouchableOpacity>
-  </View>
-)}
-    </SafeAreaView>
+    </View>
   );
 }
 
-// ─── STYLES ───────────────────────────────────────────────────────────────────
-const styles = StyleSheet.create({
-  container:    { flex: 1, backgroundColor: "#FFF9F3" },
+export default function CartScreen({ navigation, route }) {
+  const cart = useCart();
+  const { confirm, toast } = useFeedback();
 
-  header: {
-    flexDirection: "row", alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 18, paddingVertical: 14,
-    backgroundColor: "#fff",
-    borderBottomWidth: 0.5, borderBottomColor: "#eee",
-  },
-  headerTitle:  { fontSize: 18, fontWeight: "700" },
-  clearText:    { fontSize: 13, color: "#E53935", fontWeight: "500" },
-  itemCount:    { fontSize: 13, color: "#888", paddingHorizontal: 18, paddingTop: 12 },
+  async function removeItem(item) {
+    const ok = await confirm({ title: "Remove item?", message: `Remove ${item.name} from your cart?`, confirmLabel: "Remove", destructive: true, icon: "trash-outline" });
+    if (ok) { cart.remove(item.vegetable_id); toast(`${item.name} removed`, "info"); }
+  }
+  async function clearAll() {
+    const ok = await confirm({ title: "Clear cart?", message: "All items will be removed from your cart.", confirmLabel: "Clear all", destructive: true, icon: "trash-outline" });
+    if (ok) cart.clear();
+  }
 
-  listContent:  { padding: 14, gap: 10 },
+  const farmers = new Set(cart.items.map((i) => i.farmer_id)).size;
 
-  itemCard: {
-    flexDirection: "row",
-    backgroundColor: "#fff",
-    borderRadius: 14,
-    overflow: "hidden",
-    elevation: 2,
-    shadowColor: "#000",
-    shadowOpacity: 0.06,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 2 },
-  },
-  itemImage: { width: 90, height: 90, resizeMode: "cover" },
-  itemInfo:  { flex: 1, padding: 12, justifyContent: "space-between" },
-  itemTopRow: {
-    flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start",
-  },
-  itemName:    { fontSize: 15, fontWeight: "700", flex: 1 },
-  itemFarmer:  { fontSize: 11, color: "#EA580C", marginTop: 2 },
-  itemDistrict:{ fontSize: 11, color: "#999" },
-  itemBottom: {
-    flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 6,
-  },
-  itemPrice: { fontSize: 15, fontWeight: "700", color: "#C2410C" },
-  qtyBox: {
-    flexDirection: "row", backgroundColor: "#f1f1f1",
-    borderRadius: 10, paddingHorizontal: 6, paddingVertical: 4,
-    alignItems: "center", gap: 6,
-  },
-  qtyBtn: { fontSize: 20, paddingHorizontal: 6, color: "#333" },
-  qtyVal: { fontSize: 14, fontWeight: "600", minWidth: 22, textAlign: "center" },
+  return (
+    <View style={s.root}>
+      <StatusBar barStyle="dark-content" />
+      <View style={s.header}>
+        <TouchableOpacity onPress={() => navigation.goBack()} style={s.iconBtn} accessibilityLabel="Back">
+          <Ionicons name="arrow-back" size={20} color={colors.textDark} />
+        </TouchableOpacity>
+        <View style={{ flex: 1 }}>
+          <Text style={s.title}>My Cart</Text>
+          <Text style={s.subtitle}>{cart.count === 0 ? "No items yet" : `${cart.count} item${cart.count > 1 ? "s" : ""} from ${farmers} farm${farmers > 1 ? "s" : ""}`}</Text>
+        </View>
+        {cart.count > 0 ? (
+          <TouchableOpacity onPress={clearAll} accessibilityLabel="Clear cart"><Text style={s.clear}>Clear</Text></TouchableOpacity>
+        ) : null}
+      </View>
 
-  summaryCard: {
-    backgroundColor: "#fff", borderRadius: 14, margin: 4,
-    padding: 16, marginTop: 10,
-  },
-  summaryTitle: { fontSize: 15, fontWeight: "700", marginBottom: 12 },
-  summaryRow: {
-    flexDirection: "row", justifyContent: "space-between", marginBottom: 8,
-  },
-  summaryLabel: { fontSize: 14, color: "#666" },
-  summaryVal:   { fontSize: 14, color: "#333" },
-  totalRow: {
-    borderTopWidth: 0.5, borderTopColor: "#eee", paddingTop: 10, marginTop: 4,
-  },
-  totalLabel: { fontSize: 16, fontWeight: "700" },
-  totalVal:   { fontSize: 16, fontWeight: "700", color: "#C2410C" },
+      <FlatList
+        data={cart.items}
+        keyExtractor={(i) => String(i.vegetable_id)}
+        contentContainerStyle={{ padding: spacing.lg, paddingBottom: 200, flexGrow: 1 }}
+        ItemSeparatorComponent={() => <View style={{ height: spacing.sm }} />}
+        renderItem={({ item }) => (
+          <CartRow
+            item={item}
+            onQty={(q) => cart.setQuantity(item.vegetable_id, q)}
+            onRemove={() => removeItem(item)}
+            onOpen={() => navigation.navigate("VegetableDetail", { vegetableId: item.vegetable_id })}
+          />
+        )}
+        ListEmptyComponent={
+          <View style={s.empty}>
+            <View style={s.emptyIcon}><Ionicons name="cart-outline" size={40} color={colors.green500} /></View>
+            <Text style={s.emptyTitle}>Your cart is empty</Text>
+            <Text style={s.emptyMsg}>Browse fresh vegetables from local farms and add them here.</Text>
+            <TouchableOpacity style={s.primaryBtn} onPress={() => navigation.navigate("VegetableList", route?.params)}>
+              <Ionicons name="basket-outline" size={18} color="#fff" />
+              <Text style={s.primaryText}>Browse vegetables</Text>
+            </TouchableOpacity>
+          </View>
+        }
+      />
 
-  checkoutWrap: {
-    padding: 16, backgroundColor: "#fff",
-    borderTopWidth: 0.5, borderTopColor: "#eee",
-  },
-  checkoutBtn: {
-    backgroundColor: "#EA580C", borderRadius: 14,
-    paddingVertical: 15, flexDirection: "row",
-    alignItems: "center", justifyContent: "center", gap: 8,
-  },
-  checkoutText: { color: "#fff", fontSize: 15, fontWeight: "700" },
+      {cart.count > 0 ? (
+        <View style={s.summary}>
+          <View style={s.sumRow}><Text style={s.sumLabel}>Subtotal</Text><Text style={s.sumValue}>{formatRs(cart.subtotal)}</Text></View>
+          <View style={s.sumRow}><Text style={s.sumLabel}>Delivery</Text><Text style={s.sumHint}>Arranged with each farmer</Text></View>
+          <TouchableOpacity style={[s.primaryBtn, { marginTop: spacing.sm }]} onPress={() => navigation.navigate("Checkout", { items: cart.items })} testID="cart-checkout">
+            <Text style={s.primaryText}>Checkout · {formatRs(cart.subtotal)}</Text>
+            <Ionicons name="arrow-forward" size={18} color="#fff" />
+          </TouchableOpacity>
+        </View>
+      ) : null}
+    </View>
+  );
+}
 
-  emptyWrap: { flex: 1, alignItems: "center", justifyContent: "center", gap: 10 },
-  emptyTitle:    { fontSize: 18, fontWeight: "700", color: "#333" },
-  emptySubtitle: { fontSize: 13, color: "#999" },
-  shopBtn: {
-    backgroundColor: "#EA580C", paddingHorizontal: 24,
-    paddingVertical: 12, borderRadius: 12, marginTop: 6,
-  },
-  shopBtnText: { color: "#fff", fontWeight: "700", fontSize: 14 },
+const s = StyleSheet.create({
+  root: { flex: 1, backgroundColor: colors.bg },
+  header: { flexDirection: "row", alignItems: "center", gap: spacing.sm, paddingHorizontal: spacing.lg, paddingTop: 52, paddingBottom: spacing.sm },
+  iconBtn: { width: 40, height: 40, borderRadius: radius.md, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center", ...shadow.soft },
+  title: { fontFamily: fonts.bold, fontSize: 20, color: colors.textDark },
+  subtitle: { fontFamily: fonts.regular, fontSize: 12.5, color: colors.textSub },
+  clear: { fontFamily: fonts.semibold, fontSize: 13.5, color: colors.danger },
+  row: { flexDirection: "row", backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.sm, ...shadow.soft },
+  img: { width: 78, height: 78, borderRadius: radius.md, backgroundColor: colors.green50 },
+  imgFallback: { alignItems: "center", justifyContent: "center" },
+  name: { fontFamily: fonts.bold, fontSize: 15, color: colors.textDark },
+  meta: { fontFamily: fonts.regular, fontSize: 12, color: colors.textSub },
+  unit: { fontFamily: fonts.medium, fontSize: 11.5, color: colors.textMuted, marginTop: 2 },
+  rowBottom: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 8 },
+  lineTotal: { fontFamily: fonts.extrabold, fontSize: 15, color: colors.green700 },
+  empty: { flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 60 },
+  emptyIcon: { width: 84, height: 84, borderRadius: 42, backgroundColor: colors.green100, alignItems: "center", justifyContent: "center", marginBottom: spacing.md },
+  emptyTitle: { fontFamily: fonts.bold, fontSize: 18, color: colors.textDark },
+  emptyMsg: { fontFamily: fonts.regular, fontSize: 13.5, color: colors.textSub, textAlign: "center", marginTop: 4, marginBottom: spacing.lg, maxWidth: 260 },
+  summary: { position: "absolute", left: 0, right: 0, bottom: 0, backgroundColor: colors.surface, padding: spacing.lg, paddingBottom: 28, borderTopLeftRadius: radius.xxl, borderTopRightRadius: radius.xxl, ...shadow.card },
+  sumRow: { flexDirection: "row", justifyContent: "space-between", marginBottom: 6 },
+  sumLabel: { fontFamily: fonts.medium, fontSize: 13.5, color: colors.textSub },
+  sumValue: { fontFamily: fonts.bold, fontSize: 15, color: colors.textDark },
+  sumHint: { fontFamily: fonts.medium, fontSize: 12.5, color: colors.textMuted },
+  primaryBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, backgroundColor: colors.green600, borderRadius: radius.md, paddingVertical: 15, paddingHorizontal: spacing.xl },
+  primaryText: { color: "#fff", fontFamily: fonts.bold, fontSize: 15 },
 });

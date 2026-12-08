@@ -1,7 +1,12 @@
 // Pages/Buyer/BuyerHome.js
 // FreshLanka — Buyer Home Screen (updated)
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
+import { useFocusEffect } from "@react-navigation/native";
+import { useSession } from "../../context/AuthContext";
+import { useCart } from "../../context/CartContext";
+import { ErrorState } from "../../components/feedback";
+import { buyerApi } from "../../services/api";
 import {
   View, Text, ScrollView, TouchableOpacity,
   StatusBar, ActivityIndicator, TextInput, Image, StyleSheet,
@@ -220,11 +225,13 @@ function DistrictScroll() {
 }
 
 export default function BuyerHome({navigation,route}) {
-  const firstName = route?.params?.firstName||"Buyer";
-  const lastName  = route?.params?.lastName||"";
-  const buyerId   = route?.params?.id||route?.params?.buyerId;
-  const token     = route?.params?.token;
-  const district  = route?.params?.district||"";
+  const session   = useSession(route);
+  const cart      = useCart();
+  const firstName = route?.params?.firstName||session.user?.first_name||"Buyer";
+  const lastName  = route?.params?.lastName||session.user?.last_name||"";
+  const buyerId   = session.buyerId;
+  const token     = session.token;
+  const district  = session.district||"";
 
   const [searchQuery,setSearchQuery]=useState("");
   const [searchFocused,setSearchFocused]=useState(false);
@@ -232,32 +239,34 @@ export default function BuyerHome({navigation,route}) {
   const [myOrders,setMyOrders]=useState([]);
   const [stats,setStats]=useState({totalOrders:0,activeOrders:0,totalSpent:0});
   const [loading,setLoading]=useState(true);
+  const [loadError,setLoadError]=useState(null);
+  const [unread,setUnread]=useState(0);
 
   const [fontsLoaded]=useFonts({
     Poppins_400Regular,Poppins_500Medium,
     Poppins_600SemiBold,Poppins_700Bold,Poppins_800ExtraBold,
   });
 
-  useEffect(()=>{
-    async function fetchData(){
-      try{
-        const headers={Authorization:"Bearer "+token,"Content-Type":"application/json","ngrok-skip-browser-warning":"true"};
-        const [vegRes,ordersRes,statsRes]=await Promise.all([
-          fetch(BASE_URL+"/listings/vegetables",{headers}),
-          fetch(BASE_URL+"/orders/buyer/"+buyerId+"?limit=3",{headers}),
-          fetch(BASE_URL+"/buyers/"+buyerId+"/stats",{headers}),
-        ]);
-        const vegData    = await vegRes.json();
-        const ordersData = await ordersRes.json();
-        const statsData  = await statsRes.json();
-        if(vegData.success)    setVegetables(vegData.data);
-        if(ordersData.success) setMyOrders(ordersData.data);
-        if(statsData.success)  setStats(statsData.data);
-      }catch(err){console.error("BuyerHome fetch error:",err.message);}
-      finally{setLoading(false);}
-    }
-    fetchData();
-  },[]);
+  // Reload every time the screen comes into view (e.g. after placing an order)
+  const fetchData = useCallback(async ()=>{
+    setLoadError(null);
+    try{
+      const [vegData,ordersData,statsData,notes]=await Promise.all([
+        buyerApi.get("/listings/vegetables"),
+        buyerApi.get(`/orders/buyer/${buyerId}?limit=3`,{token}),
+        buyerApi.get(`/buyers/${buyerId}/stats`,{token}),
+        buyerApi.get("/notifications",{token}).catch(()=>({unreadCount:0})),
+      ]);
+      setVegetables(vegData.data||[]);
+      setMyOrders(ordersData.data||[]);
+      setStats(statsData.data||{totalOrders:0,activeOrders:0,totalSpent:0});
+      setUnread(notes.unreadCount||0);
+    }catch(err){
+      setLoadError(err.message);
+    }finally{setLoading(false);}
+  },[buyerId,token]);
+
+  useFocusEffect(useCallback(()=>{ fetchData(); },[fetchData]));
 
   const filteredVegetables = vegetables.filter(veg=>{
     return veg.name.toLowerCase().includes(searchQuery.toLowerCase());
@@ -300,7 +309,19 @@ export default function BuyerHome({navigation,route}) {
               onPress={()=>navigation.navigate("Notifications",navParams)}
               style={{width:38,height:38,borderRadius:11,backgroundColor:"rgba(255,255,255,0.14)",borderWidth:1,borderColor:"rgba(255,255,255,0.2)",alignItems:"center",justifyContent:"center",position:"relative"}}>
               <Ionicons name="notifications-outline" size={19} color="#fff"/>
-              <View style={{position:"absolute",top:8,right:8,width:8,height:8,borderRadius:4,backgroundColor:"#ffb74d",borderWidth:1.5,borderColor:THEME.primaryDark}}/>
+              {unread>0 && <View style={{position:"absolute",top:8,right:8,width:8,height:8,borderRadius:4,backgroundColor:"#ffb74d",borderWidth:1.5,borderColor:THEME.primaryDark}}/>}
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={()=>navigation.navigate("CartScreen",navParams)}
+              accessibilityLabel="Open cart"
+              style={{width:38,height:38,borderRadius:11,backgroundColor:"rgba(255,255,255,0.14)",borderWidth:1,borderColor:"rgba(255,255,255,0.2)",alignItems:"center",justifyContent:"center"}}>
+              <Ionicons name="cart-outline" size={19} color="#fff"/>
+              {cart.count>0 && (
+                <View style={{position:"absolute",top:-5,right:-5,minWidth:18,height:18,borderRadius:9,backgroundColor:"#ffb74d",alignItems:"center",justifyContent:"center",paddingHorizontal:4}}>
+                  <Text style={{fontSize:10,fontFamily:"Poppins_700Bold",color:THEME.primaryDark}}>{cart.count}</Text>
+                </View>
+              )}
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -325,6 +346,7 @@ export default function BuyerHome({navigation,route}) {
       </View>
 
       <ScrollView style={{flex:1}} showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:40}}>
+        {loadError ? <ErrorState message={loadError} onRetry={()=>{setLoading(true);fetchData();}}/> : null}
 
         {/* Search Bar */}
         <View style={{paddingHorizontal:20,marginTop:16,marginBottom:16}}>

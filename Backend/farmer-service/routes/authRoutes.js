@@ -45,43 +45,45 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const isStrongPassword = (p) =>
   typeof p === "string" && p.length >= 8 && /[A-Za-z]/.test(p) && /\d/.test(p);
 
+const { rules, check, reject, normalizeMobile, str } = require("../../shared/validation");
+const publicUser = ({ password, ...u }) => u; // never send the password hash to the app
+
 // ─── REGISTER FARMER ───────────────────────────────────────
 router.post("/farmer", async (req, res) => {
   try {
     const { firstName, lastName, nic, phone, email, district, farmName, landSize, practice, surplus, password } = req.body;
+    const e = {};
+    check(e, "firstName", rules.name(firstName), "Enter a valid first name (letters only, 2–50).");
+    check(e, "lastName", rules.name(lastName), "Enter a valid last name (letters only, 2–50).");
+    check(e, "nic", rules.nic(nic), "Enter a valid NIC (9 digits + V/X, or 12 digits).");
+    check(e, "phone", rules.mobile(phone), "Enter a valid Sri Lankan mobile number (07XXXXXXXX).");
+    check(e, "email", rules.email(email), "Enter a valid email address.");
+    check(e, "district", rules.district(district), "Select a valid district.");
+    check(e, "password", rules.password(password), "Password must be 8–72 characters and include letters and numbers.");
+    check(e, "farmName", rules.text(150)(farmName), "Farm name is too long (max 150).");
+    if (reject(res, e)) return;
 
-    if (!firstName || !lastName || !nic || !phone || !email || !district || !password)
-      return res.status(400).json({ success: false, error: "Missing required fields" });
-
-    const cleanEmail = email ? email.trim().toLowerCase() : null;
-    if (!EMAIL_RE.test(cleanEmail))
-      return res.status(400).json({ success: false, error: "Enter a valid email address" });
-    if (!isStrongPassword(password))
-      return res.status(400).json({ success: false, error: "Password must be at least 8 characters and include letters and numbers" });
-
-    const nicCheck = await pool.query("SELECT id FROM farmers WHERE nic = $1", [nic]);
-    if (nicCheck.rows.length > 0)
-      return res.status(409).json({ success: false, error: "NIC already exists" });
-
-    if (cleanEmail) {
-      const emailCheck = await pool.query("SELECT id FROM farmers WHERE email = $1", [cleanEmail]);
-      if (emailCheck.rows.length > 0)
-        return res.status(409).json({ success: false, error: "Email already exists" });
-    }
+    const cleanEmail = str(email).toLowerCase();
+    const cleanNic = str(nic).toUpperCase();
+    const dup = await pool.query(
+      "SELECT (SELECT 1 FROM farmers WHERE nic = $1) AS nic, (SELECT 1 FROM farmers WHERE email = $2) AS email",
+      [cleanNic, cleanEmail]
+    );
+    if (dup.rows[0].nic) return res.status(409).json({ success: false, error: "An account with this NIC already exists.", fields: { nic: "NIC already registered." } });
+    if (dup.rows[0].email) return res.status(409).json({ success: false, error: "An account with this email already exists.", fields: { email: "Email already registered." } });
 
     const hashedPassword = await hashPassword(password);
-    const resolvedFarmName =
-      farmName && farmName.trim() ? farmName.trim() : `${firstName.trim()}'s Farm`;
+    const resolvedFarmName = str(farmName) || `${str(firstName)}'s Farm`;
     const result = await pool.query(
       `INSERT INTO farmers (first_name, last_name, nic, mobile, email, district, farm_name, land_size, farming_practice, surplus_capacity, password)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING *`,
-      [firstName.trim(), lastName.trim(), nic.trim(), phone.trim(), cleanEmail, district, resolvedFarmName, landSize || null, practice || null, surplus || null, hashedPassword]
+      [str(firstName), str(lastName), cleanNic, normalizeMobile(phone), cleanEmail, str(district), resolvedFarmName,
+       str(landSize).slice(0, 50) || null, str(practice).slice(0, 50) || null, str(surplus).slice(0, 50) || null, hashedPassword]
     );
-
-    res.status(201).json({ success: true, token: generateToken(result.rows[0].id, "farmer"), user: result.rows[0] });
+    res.status(201).json({ success: true, token: generateToken(result.rows[0].id, "farmer"), user: publicUser(result.rows[0]) });
   } catch (err) {
-    console.error("🔥 FARMER REGISTER ERROR:", err);
-    res.status(500).json({ success: false, error: err.message });
+    console.error("FARMER REGISTER ERROR:", err);
+    res.status(500).json({ success: false, error: "Could not create the account. Please try again." });
   }
 });
 
@@ -89,65 +91,68 @@ router.post("/farmer", async (req, res) => {
 router.post("/buyer", async (req, res) => {
   try {
     const { firstName, lastName, bizName, bizReg, bizType, phone, email, district, volume, payment, password } = req.body;
+    const e = {};
+    check(e, "firstName", rules.name(firstName), "Enter a valid first name (letters only, 2–50).");
+    check(e, "lastName", rules.name(lastName), "Enter a valid last name (letters only, 2–50).");
+    check(e, "bizName", rules.businessName(bizName), "Enter a valid business name (3–100 characters).");
+    check(e, "bizReg", rules.businessReg(bizReg), "Enter a valid business registration number.");
+    check(e, "bizType", rules.businessType(bizType), "Select a business type.");
+    check(e, "phone", rules.mobile(phone), "Enter a valid Sri Lankan mobile number (07XXXXXXXX).");
+    check(e, "email", rules.email(email), "Enter a valid email address.");
+    check(e, "district", rules.district(district), "Select a valid district.");
+    check(e, "password", rules.password(password), "Password must be 8–72 characters and include letters and numbers.");
+    if (reject(res, e)) return;
 
-    if (!firstName || !lastName || !bizName || !bizReg || !bizType || !phone || !email || !district || !password)
-      return res.status(400).json({ success: false, error: "Missing required fields" });
-
-    const cleanEmail = email ? email.trim().toLowerCase() : null;
-    if (!EMAIL_RE.test(cleanEmail))
-      return res.status(400).json({ success: false, error: "Enter a valid email address" });
-    if (!isStrongPassword(password))
-      return res.status(400).json({ success: false, error: "Password must be at least 8 characters and include letters and numbers" });
-
-    const emailCheck = await pool.query("SELECT id FROM buyers WHERE email = $1", [cleanEmail]);
-    if (emailCheck.rows.length > 0)
-      return res.status(409).json({ success: false, error: "Email already exists" });
-
-    const bizCheck = await pool.query("SELECT id FROM buyers WHERE business_reg_no = $1", [bizReg]);
-    if (bizCheck.rows.length > 0)
-      return res.status(409).json({ success: false, error: "Business already exists" });
+    const cleanEmail = str(email).toLowerCase();
+    const cleanReg = str(bizReg).toUpperCase();
+    const dup = await pool.query(
+      "SELECT (SELECT 1 FROM buyers WHERE email = $1) AS email, (SELECT 1 FROM buyers WHERE UPPER(business_reg_no) = $2) AS reg",
+      [cleanEmail, cleanReg]
+    );
+    if (dup.rows[0].email) return res.status(409).json({ success: false, error: "An account with this email already exists.", fields: { email: "Email already registered." } });
+    if (dup.rows[0].reg) return res.status(409).json({ success: false, error: "This business is already registered.", fields: { bizReg: "Registration number already used." } });
 
     const hashedPassword = await hashPassword(password);
     const result = await pool.query(
       `INSERT INTO buyers (first_name, last_name, business_name, business_reg_no, business_type, mobile, email, district, volume_requirement, payment_method, password)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING *`,
-      [firstName.trim(), lastName.trim(), bizName.trim(), bizReg.trim(), bizType, phone.trim(), cleanEmail, district, volume || null, payment || null, hashedPassword]
+      [str(firstName), str(lastName), str(bizName), cleanReg, str(bizType), normalizeMobile(phone), cleanEmail, str(district),
+       str(volume).slice(0, 50) || null, str(payment).slice(0, 50) || null, hashedPassword]
     );
-
-    res.status(201).json({ success: true, token: generateToken(result.rows[0].id, "buyer"), user: result.rows[0] });
+    res.status(201).json({ success: true, token: generateToken(result.rows[0].id, "buyer"), user: publicUser(result.rows[0]) });
   } catch (err) {
-    console.error("🔥 BUYER REGISTER ERROR:", err);
-    res.status(500).json({ success: false, error: err.message });
+    console.error("BUYER REGISTER ERROR:", err);
+    res.status(500).json({ success: false, error: "Could not create the account. Please try again." });
   }
 });
 
-// ─── LOGIN FARMER ──────────────────────────────────────────
-router.post("/login/farmer", loginLimiter, async (req, res) => {
-  const { email, password } = req.body;
-  if (!email || !password)
-    return res.status(400).json({ success: false, error: "Email & password required" });
+// ─── LOGIN (farmer or buyer) ───────────────────────────────
+function login(role) {
+  const table = role === "buyer" ? "buyers" : "farmers";
+  return async (req, res) => {
+    try {
+      const email = str(req.body.email).toLowerCase();
+      const { password } = req.body;
+      if (!email || typeof password !== "string" || !password)
+        return res.status(400).json({ success: false, error: "Email and password are required." });
+      if (!rules.email(email))
+        return res.status(400).json({ success: false, error: "Enter a valid email address." });
 
-  const result = await pool.query("SELECT * FROM farmers WHERE email = $1", [email]);
-  if (!result.rows.length || !(await bcrypt.compare(password, result.rows[0].password)))
-    return res.status(401).json({ success: false, error: "Invalid credentials" });
+      const result = await pool.query(`SELECT * FROM ${table} WHERE email = $1`, [email]);
+      // Same message for "no such email" and "wrong password" so accounts cannot be guessed
+      if (!result.rows.length || !(await bcrypt.compare(password, result.rows[0].password)))
+        return res.status(401).json({ success: false, error: "Incorrect email or password." });
 
-  const { password: _, ...userData } = result.rows[0];
-  res.json({ success: true, token: generateToken(userData.id, "farmer"), user: userData });
-});
-
-// ─── LOGIN BUYER ───────────────────────────────────────────
-router.post("/login/buyer", loginLimiter, async (req, res) => {
-  const { email, password } = req.body;
-  if (!email || !password)
-    return res.status(400).json({ success: false, error: "Email & password required" });
-
-  const result = await pool.query("SELECT * FROM buyers WHERE email = $1", [email]);
-  if (!result.rows.length || !(await bcrypt.compare(password, result.rows[0].password)))
-    return res.status(401).json({ success: false, error: "Invalid credentials" });
-
-  const { password: _, ...userData } = result.rows[0];
-  res.json({ success: true, token: generateToken(userData.id, "buyer"), user: userData });
-});
+      const user = publicUser(result.rows[0]);
+      res.json({ success: true, token: generateToken(user.id, role), user });
+    } catch (err) {
+      console.error(`LOGIN ${role} ERROR:`, err);
+      res.status(500).json({ success: false, error: "Could not sign in. Please try again." });
+    }
+  };
+}
+router.post("/login/farmer", loginLimiter, login("farmer"));
+router.post("/login/buyer", loginLimiter, login("buyer"));
 
 // ─── FORGOT PASSWORD ─────────────────────────────────────────────────────────
 router.post("/forgot-password", resetLimiter, async (req, res) => {
@@ -203,7 +208,7 @@ router.post("/reset-password", resetLimiter, async (req, res) => {
 
     if (!EMAIL_RE.test(email) || !/^\d{6}$/.test(code))
       return res.status(400).json({ success: false, error: "Enter a valid email and 6-digit code" });
-    if (!isStrongPassword(newPassword))
+    if (!rules.password(newPassword))
       return res.status(400).json({
         success: false,
         error: "Password must be at least 8 characters and include letters and numbers",

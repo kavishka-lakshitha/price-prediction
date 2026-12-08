@@ -1,472 +1,275 @@
-import React, { useState } from "react";
+// Pages/Farmer/Addvegetable.js — create a listing, or edit one (route param `listing`).
+// Every field is validated as you go (utils/validation.js, the same rules as the server).
+// Photos are optional (max 5, jpg/png/webp, ≤5 MB each — enforced by the server too).
+import React, { useEffect, useMemo, useState } from "react";
 import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  ScrollView,
-  StatusBar,
-  ActivityIndicator,
-  Platform,
-  KeyboardAvoidingView,
-  Image,
-  Alert,
+  View, Text, TouchableOpacity, ScrollView, StyleSheet, Image, StatusBar, KeyboardAvoidingView, Platform, ActivityIndicator,
 } from "react-native";
-import { AS } from "./Addvegetablestyles";
-import {
-  MaterialCommunityIcons,
-  MaterialIcons,
-  Ionicons,
-  Feather,
-} from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
-import {
-  useFonts,
-  Poppins_400Regular,
-  Poppins_600SemiBold,
-  Poppins_700Bold,
-  Poppins_800ExtraBold,
-} from "@expo-google-fonts/poppins";
+import { colors, spacing, radius, fonts, shadow } from "../../theme";
+import { useSession } from "../../context/AuthContext";
+import { useFeedback, FormField, SelectField, InfoBanner } from "../../components/feedback";
+import { farmerApi, imageUrl } from "../../services/api";
 import { FARMER_URL } from "../../config";
+import { is, msg, collect, CATEGORIES, DISTRICTS, todayISO, formatRs } from "../../utils/validation";
 
 const MAX_PHOTOS = 5;
-
-const CATEGORIES = [
-  "Fruit Vegetables",
-  "Leafy Greens",
-  "Root Vegetables",
-  "Bulb Vegetables",
-  "Other",
+const COMMON = [
+  ["Carrot", "Root Vegetables"], ["Potato", "Root Vegetables"], ["Beans", "Beans & Pods"], ["Cabbage", "Leafy Greens"],
+  ["Tomato", "Fruit Vegetables"], ["Brinjal", "Fruit Vegetables"], ["Onion", "Bulb Vegetables"], ["Pumpkin", "Gourds"],
+  ["Snake Gourd", "Gourds"], ["Leeks", "Bulb Vegetables"], ["Capsicum", "Fruit Vegetables"], ["Beetroot", "Root Vegetables"],
 ];
-
-const DISTRICTS = [
-  "Colombo", "Kandy", "Galle", "Jaffna", "Kurunegala",
-  "Nuwara Eliya", "Badulla", "Matara", "Ratnapura", "Anuradhapura",
-  "Gampaha", "Kalutara", "Matale", "Hambantota", "Trincomalee",
-  "Batticaloa", "Ampara", "Polonnaruwa", "Kegalle", "Moneragala",
-];
-
-function Dropdown({ label, value, options, onSelect }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <View style={{ zIndex: open ? 99 : 1 }}>
-      <TouchableOpacity
-        style={AS.dropdownBtn}
-        activeOpacity={0.8}
-        onPress={() => setOpen(!open)}
-      >
-        <Text style={[AS.dropdownBtnText, !value && { color: "#b0c8b0" }]}>
-          {value || `Select ${label}`}
-        </Text>
-        <MaterialIcons
-          name={open ? "keyboard-arrow-up" : "keyboard-arrow-down"}
-          size={20} color="#7a9e76"
-        />
-      </TouchableOpacity>
-      {open && (
-        <View style={AS.dropdownList}>
-          {options.map((opt, i) => (
-            <TouchableOpacity
-              key={i}
-              style={[AS.dropdownItem, i === options.length - 1 && { borderBottomWidth: 0 }]}
-              onPress={() => { onSelect(opt); setOpen(false); }}
-            >
-              <Text style={[AS.dropdownItemText, value === opt && { color: "#2d7a4f", fontFamily: "Poppins_700Bold" }]}>
-                {opt}
-              </Text>
-              {value === opt && <MaterialIcons name="check" size={16} color="#2d7a4f" />}
-            </TouchableOpacity>
-          ))}
-        </View>
-      )}
-    </View>
-  );
-}
-
-function FieldLabel({ text }) {
-  return <Text style={AS.fieldLabel}>{text}</Text>;
-}
-
-function PhotoUploader({ photos, onAdd, onRemove, onSetPrimary }) {
-  return (
-    <View>
-      <View style={AS.photoInfoBar}>
-        <Feather name="info" size={13} color="#7a9e76" />
-        <Text style={AS.photoInfoText}>
-          First photo is your cover. Up to {MAX_PHOTOS} photos.
-        </Text>
-      </View>
-
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={AS.photoRow}
-      >
-        {photos.map((uri, index) => (
-          <View key={uri} style={AS.photoThumbWrap}>
-            <Image source={{ uri }} style={AS.photoThumb} resizeMode="cover" />
-            {index === 0 && (
-              <View style={AS.photoPrimaryBadge}>
-                <Text style={AS.photoPrimaryBadgeText}>COVER</Text>
-              </View>
-            )}
-            <TouchableOpacity
-              style={AS.photoRemoveBtn}
-              onPress={() => onRemove(index)}
-              hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
-            >
-              <MaterialIcons name="close" size={12} color="#fff" />
-            </TouchableOpacity>
-            {index !== 0 && (
-              <TouchableOpacity
-                style={AS.photoStarBtn}
-                onPress={() => onSetPrimary(index)}
-                hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
-              >
-                <MaterialIcons name="star-outline" size={14} color="#fff" />
-              </TouchableOpacity>
-            )}
-          </View>
-        ))}
-
-        {photos.length < MAX_PHOTOS && (
-          <TouchableOpacity
-            style={[AS.photoAddSlot, photos.length === 0 && AS.photoAddSlotPrimary]}
-            activeOpacity={0.75}
-            onPress={onAdd}
-          >
-            <View style={AS.photoAddSlotInner}>
-              <View style={AS.photoAddIcon}>
-                <MaterialCommunityIcons name="camera-plus-outline" size={26} color="#2d7a4f" />
-              </View>
-              <Text style={AS.photoAddSlotLabel}>
-                {photos.length === 0 ? "Add Cover Photo" : "Add Photo"}
-              </Text>
-              <Text style={AS.photoAddSlotCount}>
-                {photos.length}/{MAX_PHOTOS}
-              </Text>
-            </View>
-          </TouchableOpacity>
-        )}
-      </ScrollView>
-
-      {photos.length === 0 && (
-        <View style={AS.photoTipsBox}>
-          <Text style={AS.photoTipsTitle}>📸 Photo tips</Text>
-          <Text style={AS.photoTipItem}>• Use natural light for best results</Text>
-          <Text style={AS.photoTipItem}>• Show the full batch, not just one piece</Text>
-          <Text style={AS.photoTipItem}>• Include a weight reference if possible</Text>
-        </View>
-      )}
-    </View>
-  );
-}
+const FORECAST_VEG = ["Beans", "Brinjal", "Cabbage", "Carrot", "Onion", "Potato", "Pumpkin", "Snake Gourd", "Tomato"];
 
 export default function AddVegetable({ navigation, route }) {
-  const [fontsLoaded] = useFonts({
-    Poppins_400Regular,
-    Poppins_600SemiBold,
-    Poppins_700Bold,
-    Poppins_800ExtraBold,
-  });
+  const session = useSession(route);
+  const editing = route?.params?.listing || null;
+  const { toast, confirm } = useFeedback();
 
-  const [form, setForm] = useState({
-    name:        "",
-    category:    "",
-    price:       "",
-    quantity:    "",
-    harvestDate: "",
-    district:    "",
-    description: "",
-  });
+  const [form, setForm] = useState(() => ({
+    name: editing?.name || "",
+    category: editing?.category || "",
+    price: editing ? String(Number(editing.price)) : "",
+    quantity: editing ? String(Number(editing.quantity)) : "",
+    harvestDate: editing?.harvest_date ? String(editing.harvest_date).slice(0, 10) : todayISO(),
+    district: editing?.district || (DISTRICTS.includes(session.district) ? session.district : ""),
+    description: editing?.description || "",
+  }));
+  const [photos, setPhotos] = useState([]);          // new photos: { uri, file?, name, type }
+  const [errors, setErrors] = useState({});
+  const [saving, setSaving] = useState(false);
+  const [marketHint, setMarketHint] = useState(null);
+  const [dirty, setDirty] = useState(false);
 
-  const [photos, setPhotos]         = useState([]);
-  const [submitting, setSubmitting] = useState(false);
-
-  const set = (key, val) => setForm(prev => ({ ...prev, [key]: val }));
-
-  const handleAddPhoto = async () => {
-    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (status !== "granted") {
-      Alert.alert("Permission needed", "Please allow photo access in your device settings.");
-      return;
-    }
-    Alert.alert(
-      "Add Photo", "Choose a source",
-      [
-        { text: "📷  Take Photo",          onPress: () => pickFromCamera()  },
-        { text: "🖼️  Choose from Library", onPress: () => pickFromLibrary() },
-        { text: "Cancel", style: "cancel" },
-      ],
-      { cancelable: true }
-    );
+  const set = (key) => (value) => {
+    setForm((f) => ({ ...f, [key]: value }));
+    setDirty(true);
+    if (errors[key]) setErrors((e) => ({ ...e, [key]: null }));
   };
 
-  // ✅ FIXED: replaced deprecated ImagePicker.MediaTypeOptions.Images
-  const pickFromLibrary = async () => {
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ["images"],
-      allowsMultipleSelection: true,
-      selectionLimit: MAX_PHOTOS - photos.length,
-      quality: 0.85,
-      exif: false,
-    });
-    if (!result.canceled && result.assets?.length) {
-      const uris = result.assets.map(a => a.uri);
-      setPhotos(prev => [...prev, ...uris].slice(0, MAX_PHOTOS));
-    }
-  };
+  // Price guidance from the forecast model for the 9 supported vegetables
+  useEffect(() => {
+    const veg = FORECAST_VEG.find((v) => v.toLowerCase() === form.name.trim().toLowerCase());
+    if (!veg || !form.district) { setMarketHint(null); return; }
+    let alive = true;
+    farmerApi.get(`/api/predictions?vegetable=${encodeURIComponent(veg)}&district=${encodeURIComponent(form.district)}`)
+      .then((r) => alive && setMarketHint(r.data))
+      .catch(() => alive && setMarketHint(null));
+    return () => { alive = false; };
+  }, [form.name, form.district]);
 
-  const pickFromCamera = async () => {
-    const { status } = await ImagePicker.requestCameraPermissionsAsync();
-    if (status !== "granted") {
-      Alert.alert("Camera permission needed", "Please enable camera access in settings.");
-      return;
-    }
-    const result = await ImagePicker.launchCameraAsync({ quality: 0.85, exif: false });
-    if (!result.canceled && result.assets?.[0]) {
-      setPhotos(prev => [...prev, result.assets[0].uri].slice(0, MAX_PHOTOS));
-    }
-  };
-
-  const handleRemovePhoto = (index) => setPhotos(prev => prev.filter((_, i) => i !== index));
-  const handleSetPrimary  = (index) => setPhotos(prev => {
-    const next = [...prev];
-    const [picked] = next.splice(index, 1);
-    next.unshift(picked);
-    return next;
-  });
-
-  const handleSubmit = async () => {
-    if (!form.name || !form.price || !form.quantity || !form.district) {
-      Alert.alert("Missing details", "Please fill in name, price, quantity and district.");
-      return;
-    }
-
-    if (isNaN(parseFloat(form.price)) || isNaN(parseFloat(form.quantity))) {
-      Alert.alert("Invalid values", "Price and quantity must be valid numbers.");
-      return;
-    }
-
-    setSubmitting(true);
-
-    try {
-      const farmerId = route?.params?.farmerId
-        || route?.params?.id
-        || route?.params?.farmer_id;
-      const token = route?.params?.token || "";
-
-      if (!farmerId) {
-        setSubmitting(false);
-        Alert.alert("Session expired", "Please sign in again to add a listing.");
-        return;
-      }
-
-      const formData = new FormData();
-      formData.append("farmer_id",    String(farmerId));
-      formData.append("name",         form.name);
-      formData.append("category",     form.category);
-      formData.append("price",        form.price);
-      formData.append("quantity",     form.quantity);
-      formData.append("harvest_date", form.harvestDate);
-      formData.append("district",     form.district);
-      formData.append("description",  form.description);
-
-      photos.forEach((uri, idx) => {
-        const base   = (uri.split("?")[0].split("/").pop()) || `photo-${idx}`;
-        const hasExt = /\.(jpe?g|png|webp)$/i.test(base);
-        const ext    = hasExt ? base.split(".").pop().toLowerCase() : "jpg";
-        const type   = ext === "png" ? "image/png" : ext === "webp" ? "image/webp" : "image/jpeg";
-        const name   = hasExt ? base : `${base}.jpg`;
-        formData.append("photos", { uri, name, type });
-      });
-
-      const res = await fetch(`${FARMER_URL}/api/vegetables`, {
-        method:  "POST",
-        headers: {
-          "Authorization": "Bearer " + token,
-          "ngrok-skip-browser-warning": "true",
-        },
-        body: formData,
-      });
-
-      const text = await res.text();
-      let data;
-      try { data = JSON.parse(text); } catch { data = null; }
-
-      if (!data) {
-        Alert.alert("Server error", `Unexpected response (${res.status}). Please try again.`);
-        return;
-      }
-
-      if (res.ok && data.success) {
-        Alert.alert(
-          "Success! 🎉",
-          "Your vegetable listing is now live for buyers!",
-          [{ text: "OK", onPress: () => navigation.goBack() }]
-        );
-      } else {
-        Alert.alert("Error", data.error || "Something went wrong.");
-      }
-    } catch (err) {
-      console.error("Submit error:", err);
-      Alert.alert("Error", "Could not connect to server. Check your connection.");
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  if (!fontsLoaded) {
-    return (
-      <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: "#faf8f4" }}>
-        <ActivityIndicator size="large" color="#2d7a4f" />
-      </View>
-    );
+  function validate() {
+    const e = collect([
+      ["name", is.vegetableName(form.name), msg.vegetableName],
+      ["category", !form.category || CATEGORIES.includes(form.category), "Select a category."],
+      ["price", is.price(form.price), msg.price],
+      ["quantity", editing ? form.quantity !== "" && Number(form.quantity) >= 0 && Number(form.quantity) <= 100000 : is.quantity(form.quantity),
+        editing ? "Enter 0 (sold out) up to 100,000 kg." : msg.quantity],
+      ["harvestDate", !form.harvestDate || is.harvestDate(form.harvestDate), msg.harvestDate],
+      ["district", DISTRICTS.includes(form.district), msg.district],
+      ["description", form.description.length <= 500, "Description must be 500 characters or fewer."],
+    ]);
+    setErrors(e);
+    return Object.keys(e).length === 0;
   }
 
-  return (
-    <View style={AS.root}>
-      <StatusBar barStyle="light-content" backgroundColor="#1a4a2e" />
+  async function pick(fromCamera) {
+    if (photos.length >= MAX_PHOTOS) { toast(`You can add up to ${MAX_PHOTOS} photos.`, "error"); return; }
+    try {
+      const perm = fromCamera ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (perm.status !== "granted") { toast("Please allow photo access in your phone settings.", "error"); return; }
+      const opts = { mediaTypes: ["images"], quality: 0.8, exif: false, allowsMultipleSelection: !fromCamera, selectionLimit: MAX_PHOTOS - photos.length };
+      const result = fromCamera ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
+      if (result.canceled || !result.assets?.length) return;
+      const added = [];
+      for (const a of result.assets) {
+        const mime = a.mimeType || a.file?.type || "image/jpeg";
+        if (!/image\/(jpe?g|png|webp)/.test(mime)) { toast("Only JPG, PNG or WEBP photos are allowed.", "error"); continue; }
+        if ((a.fileSize || a.file?.size || 0) > 5 * 1024 * 1024) { toast("Each photo must be 5 MB or smaller.", "error"); continue; }
+        const ext = mime.split("/")[1].replace("jpeg", "jpg");
+        added.push({ uri: a.uri, file: a.file, type: mime, name: a.fileName || `photo-${Date.now()}-${added.length}.${ext}` });
+      }
+      setPhotos((p) => [...p, ...added].slice(0, MAX_PHOTOS));
+      setDirty(true);
+    } catch {
+      toast("Could not open the photos. Please try again.", "error");
+    }
+  }
 
-      <View style={AS.header}>
-        <TouchableOpacity style={AS.backBtn} onPress={() => navigation.goBack()}>
-          <Ionicons name="arrow-back" size={20} color="rgba(255,255,255,0.8)" />
-          <Text style={AS.backText}>Back</Text>
-        </TouchableOpacity>
-        <Text style={AS.headerTitle}>List a Vegetable</Text>
-        <Text style={AS.headerSub}>Fill in details to publish your listing</Text>
+  async function submit() {
+    if (!validate()) { toast("Please fix the highlighted fields.", "error"); return; }
+    setSaving(true);
+    try {
+      if (editing) {
+        await farmerApi.put(`/api/vegetables/${editing.id}`, {
+          name: form.name.trim(), category: form.category || undefined, price: Number(form.price), quantity: Number(form.quantity),
+          harvest_date: form.harvestDate || undefined, district: form.district, description: form.description.trim(),
+        }, { token: session.token });
+        toast("Listing updated.", "success");
+      } else {
+        const fd = new FormData();
+        fd.append("name", form.name.trim());
+        if (form.category) fd.append("category", form.category);
+        fd.append("price", String(Number(form.price)));
+        fd.append("quantity", String(Number(form.quantity)));
+        if (form.harvestDate) fd.append("harvest_date", form.harvestDate);
+        fd.append("district", form.district);
+        if (form.description.trim()) fd.append("description", form.description.trim());
+        // Web gives a real File object; Android/iOS need { uri, name, type }
+        photos.forEach((p) => fd.append("photos", Platform.OS === "web" && p.file ? p.file : { uri: p.uri, name: p.name, type: p.type }));
+        await farmerApi.upload("/api/vegetables", fd, { token: session.token });
+        toast(`${form.name.trim()} is now listed for buyers.`, "success");
+      }
+      setDirty(false);
+      navigation.goBack();
+    } catch (e) {
+      if (e.fields) {
+        const f = e.fields;
+        setErrors({ name: f.name, category: f.category, price: f.price, quantity: f.quantity, harvestDate: f.harvest_date, district: f.district, description: f.description });
+        toast(e.message, "error");
+      } else toast(e.message, "error");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function goBack() {
+    if (dirty && !(await confirm({ title: "Discard changes?", message: "Your changes to this listing will be lost.", confirmLabel: "Discard", destructive: true }))) return;
+    navigation.goBack();
+  }
+
+  const fc = marketHint?.forecasts?.[0];
+  const existingPhotos = useMemo(() => (Array.isArray(editing?.photos) ? editing.photos : []), [editing]);
+
+  return (
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.bg }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      <StatusBar barStyle="dark-content" />
+      <View style={s.header}>
+        <TouchableOpacity onPress={goBack} style={s.iconBtn} accessibilityLabel="Back"><Ionicons name="arrow-back" size={20} color={colors.textStrong} /></TouchableOpacity>
+        <View style={{ flex: 1 }}>
+          <Text style={s.title}>{editing ? "Edit listing" : "List a vegetable"}</Text>
+          <Text style={s.subtitle}>{editing ? "Update price, stock or details" : "Buyers see it as soon as you publish"}</Text>
+        </View>
       </View>
 
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-        <ScrollView
-          style={AS.scroll}
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={AS.scrollContent}
-          keyboardShouldPersistTaps="handled"
-        >
-          {/* Photos */}
-          <View style={AS.field}>
-            <FieldLabel text="PHOTOS" />
-            <PhotoUploader
-              photos={photos}
-              onAdd={handleAddPhoto}
-              onRemove={handleRemovePhoto}
-              onSetPrimary={handleSetPrimary}
-            />
+      <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingBottom: 130 }} keyboardShouldPersistTaps="handled">
+        {/* Photos */}
+        {!editing ? (
+          <View style={s.card}>
+            <Text style={s.cardTitle}>Photos <Text style={s.optional}>(optional, up to 5)</Text></Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
+              {photos.map((p, i) => (
+                <View key={p.uri} style={s.photo}>
+                  <Image source={{ uri: p.uri }} style={StyleSheet.absoluteFill} />
+                  {i === 0 ? <View style={s.cover}><Text style={s.coverText}>Cover</Text></View> : null}
+                  <TouchableOpacity style={s.photoX} onPress={() => setPhotos((ps) => ps.filter((_, j) => j !== i))} accessibilityLabel="Remove photo">
+                    <Ionicons name="close" size={14} color="#fff" />
+                  </TouchableOpacity>
+                </View>
+              ))}
+              {photos.length < MAX_PHOTOS ? (
+                <>
+                  <TouchableOpacity style={s.addPhoto} onPress={() => pick(false)} testID="add-photo">
+                    <Ionicons name="images-outline" size={24} color={colors.green600} />
+                    <Text style={s.addPhotoText}>Gallery</Text>
+                  </TouchableOpacity>
+                  {Platform.OS !== "web" ? (
+                    <TouchableOpacity style={s.addPhoto} onPress={() => pick(true)}>
+                      <Ionicons name="camera-outline" size={24} color={colors.green600} />
+                      <Text style={s.addPhotoText}>Camera</Text>
+                    </TouchableOpacity>
+                  ) : null}
+                </>
+              ) : null}
+            </ScrollView>
+            <Text style={s.small}>Tip: natural light and the full batch in view help buyers decide faster.</Text>
           </View>
+        ) : existingPhotos.length ? (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, marginBottom: spacing.md }}>
+            {existingPhotos.map((p) => <Image key={p.url} source={{ uri: imageUrl(FARMER_URL, p.url) }} style={[s.photo, { width: 72, height: 72 }]} />)}
+          </ScrollView>
+        ) : null}
 
-          {/* Vegetable Name */}
-          <View style={AS.field}>
-            <FieldLabel text="VEGETABLE NAME" />
-            <View style={AS.inputWrapper}>
-              <MaterialCommunityIcons name="sprout-outline" size={18} color="#7a9e76" style={{ marginRight: 8 }} />
-              <TextInput
-                style={AS.input}
-                placeholder="e.g. Tomato"
-                placeholderTextColor="#b0c8b0"
-                value={form.name}
-                onChangeText={v => set("name", v)}
-              />
-            </View>
+        {/* Details */}
+        <View style={s.card}>
+          <Text style={s.cardTitle}>Details</Text>
+          <FormField label="Vegetable name" required value={form.name} onChangeText={set("name")} placeholder="e.g. Carrot" maxLength={60} error={errors.name} testID="veg-name" />
+          {!editing ? (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: spacing.md, marginTop: -6 }}>
+              {COMMON.map(([n, c]) => (
+                <TouchableOpacity key={n} onPress={() => { set("name")(n); setForm((f) => ({ ...f, name: n, category: f.category || c })); }}
+                  style={[s.chip, form.name === n && s.chipOn]}>
+                  <Text style={[s.chipText, form.name === n && { color: "#fff" }]}>{n}</Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+          ) : null}
+          <SelectField label="Category" value={form.category} options={CATEGORIES} onChange={set("category")} placeholder="Select category" error={errors.category} testID="veg-category" />
+          <View style={{ flexDirection: "row", gap: spacing.sm }}>
+            <FormField style={{ flex: 1 }} label="Price (Rs / kg)" required value={form.price} keyboardType="decimal-pad" maxLength={9}
+              onChangeText={(v) => set("price")(v.replace(/[^\d.]/g, ""))} placeholder="250" error={errors.price} testID="veg-price" />
+            <FormField style={{ flex: 1 }} label={editing ? "Stock left (kg)" : "Quantity (kg)"} required value={form.quantity} keyboardType="decimal-pad" maxLength={9}
+              onChangeText={(v) => set("quantity")(v.replace(/[^\d.]/g, ""))} placeholder="100" error={errors.quantity} testID="veg-qty" />
           </View>
-
-          {/* Category */}
-          <View style={AS.field}>
-            <FieldLabel text="CATEGORY" />
-            <Dropdown label="Category" value={form.category} options={CATEGORIES} onSelect={v => set("category", v)} />
+          {fc ? (
+            <InfoBanner icon="analytics-outline" tone={marketHint.isOutdated ? "warn" : "success"} style={{ marginTop: -4, marginBottom: spacing.md }}>
+              {marketHint.isOutdated
+                ? `Last ${marketHint.market} ${marketHint.priceType.toLowerCase()} market price: ${formatRs(marketHint.currentPrice)}/kg (week of ${marketHint.dataAsOf}; market data is old).`
+                : `${marketHint.market} ${marketHint.priceType.toLowerCase()} forecast next week: ${formatRs(fc.price)}/kg (likely ${formatRs(fc.low)}–${formatRs(fc.high)}).`}
+            </InfoBanner>
+          ) : null}
+          {form.price && is.price(form.price) && form.quantity && Number(form.quantity) > 0 ? (
+            <Text style={[s.small, { marginTop: -6, marginBottom: spacing.md }]}>Stock value: {formatRs(Number(form.price) * Number(form.quantity))}</Text>
+          ) : null}
+          <FormField label="Harvest date" value={form.harvestDate} onChangeText={set("harvestDate")} placeholder="YYYY-MM-DD" maxLength={10} error={errors.harvestDate}
+            hint="Within the last 60 days" testID="veg-date" />
+          <View style={{ flexDirection: "row", gap: 8, marginTop: -6, marginBottom: spacing.md }}>
+            {[["Today", 0], ["Yesterday", -1], ["2 days ago", -2]].map(([l, d]) => (
+              <TouchableOpacity key={l} style={[s.chip, form.harvestDate === todayISO(d) && s.chipOn]} onPress={() => set("harvestDate")(todayISO(d))}>
+                <Text style={[s.chipText, form.harvestDate === todayISO(d) && { color: "#fff" }]}>{l}</Text>
+              </TouchableOpacity>
+            ))}
           </View>
+          <SelectField label="District" required value={form.district} options={DISTRICTS} onChange={set("district")} placeholder="Select district" searchable error={errors.district} testID="veg-district" />
+          <FormField label="Description (optional)" value={form.description} onChangeText={set("description")} multiline maxLength={500}
+            placeholder="e.g. Freshly harvested, grown without pesticides" error={errors.description} hint={`${form.description.length}/500`} style={{ marginBottom: 0 }} />
+        </View>
+      </ScrollView>
 
-          {/* Price + Quantity */}
-          <View style={AS.fieldRow}>
-            <View style={[AS.field, { flex: 1 }]}>
-              <FieldLabel text="PRICE (RS/KG)" />
-              <View style={AS.inputWrapper}>
-                <MaterialCommunityIcons name="tag-outline" size={18} color="#7a9e76" style={{ marginRight: 8 }} />
-                <TextInput
-                  style={AS.input}
-                  placeholder="200"
-                  placeholderTextColor="#b0c8b0"
-                  value={form.price}
-                  onChangeText={v => set("price", v)}
-                  keyboardType="numeric"
-                />
-              </View>
-            </View>
-            <View style={[AS.field, { flex: 1 }]}>
-              <FieldLabel text="QUANTITY (KG)" />
-              <View style={AS.inputWrapper}>
-                <MaterialCommunityIcons name="weight-kilogram" size={18} color="#7a9e76" style={{ marginRight: 8 }} />
-                <TextInput
-                  style={AS.input}
-                  placeholder="50"
-                  placeholderTextColor="#b0c8b0"
-                  value={form.quantity}
-                  onChangeText={v => set("quantity", v)}
-                  keyboardType="numeric"
-                />
-              </View>
-            </View>
-          </View>
-
-          {/* Harvest Date */}
-          <View style={AS.field}>
-            <FieldLabel text="HARVEST DATE" />
-            <View style={AS.inputWrapper}>
-              <MaterialCommunityIcons name="calendar-outline" size={18} color="#7a9e76" style={{ marginRight: 8 }} />
-              <TextInput
-                style={AS.input}
-                placeholder="e.g. 2026-04-20"
-                placeholderTextColor="#b0c8b0"
-                value={form.harvestDate}
-                onChangeText={v => set("harvestDate", v)}
-              />
-            </View>
-          </View>
-
-          {/* District */}
-          <View style={AS.field}>
-            <FieldLabel text="DISTRICT" />
-            <Dropdown label="District" value={form.district} options={DISTRICTS} onSelect={v => set("district", v)} />
-          </View>
-
-          {/* Description */}
-          <View style={AS.field}>
-            <FieldLabel text="DESCRIPTION (OPTIONAL)" />
-            <View style={AS.textAreaWrapper}>
-              <TextInput
-                style={AS.textArea}
-                placeholder="e.g. Freshly harvested, organic, no pesticides..."
-                placeholderTextColor="#b0c8b0"
-                value={form.description}
-                onChangeText={v => set("description", v)}
-                multiline
-                numberOfLines={4}
-                textAlignVertical="top"
-              />
-            </View>
-          </View>
-
-          {/* Submit Button */}
-          <TouchableOpacity
-            style={[AS.submitBtn, submitting && { opacity: 0.7 }]}
-            activeOpacity={0.88}
-            onPress={handleSubmit}
-            disabled={submitting}
-          >
-            {submitting ? (
-              <ActivityIndicator size="small" color="#fff" style={{ marginRight: 8 }} />
-            ) : (
-              <MaterialIcons name="check-circle-outline" size={20} color="#fff" style={{ marginRight: 8 }} />
-            )}
-            <Text style={AS.submitBtnText}>
-              {submitting ? "Publishing..." : "Publish Listing"}
-            </Text>
-          </TouchableOpacity>
-
-          <Text style={AS.submitHint}>Your listing will go live instantly.</Text>
-
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </View>
+      <View style={s.footer}>
+        <TouchableOpacity style={[s.primary, saving && { opacity: 0.6 }]} onPress={submit} disabled={saving} testID="publish-listing">
+          {saving ? <ActivityIndicator color="#fff" /> : (
+            <>
+              <Ionicons name={editing ? "save-outline" : "cloud-upload-outline"} size={19} color="#fff" />
+              <Text style={s.primaryText}>{editing ? "Save changes" : "Publish listing"}</Text>
+            </>
+          )}
+        </TouchableOpacity>
+      </View>
+    </KeyboardAvoidingView>
   );
 }
+
+const s = StyleSheet.create({
+  header: { flexDirection: "row", alignItems: "center", gap: spacing.sm, paddingHorizontal: spacing.lg, paddingTop: 52, paddingBottom: spacing.sm },
+  iconBtn: { width: 40, height: 40, borderRadius: radius.md, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center", ...shadow.soft },
+  title: { fontFamily: fonts.bold, fontSize: 20, color: colors.textDark },
+  subtitle: { fontFamily: fonts.regular, fontSize: 12.5, color: colors.textSub },
+  card: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.md, marginBottom: spacing.md, ...shadow.soft },
+  cardTitle: { fontFamily: fonts.bold, fontSize: 15, color: colors.textDark, marginBottom: spacing.sm },
+  optional: { fontFamily: fonts.regular, fontSize: 12, color: colors.textMuted },
+  photo: { width: 92, height: 92, borderRadius: radius.md, overflow: "hidden", backgroundColor: colors.green50 },
+  cover: { position: "absolute", left: 6, bottom: 6, backgroundColor: "rgba(0,0,0,0.55)", borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
+  coverText: { color: "#fff", fontSize: 10, fontFamily: fonts.semibold },
+  photoX: { position: "absolute", top: 5, right: 5, width: 22, height: 22, borderRadius: 11, backgroundColor: "rgba(0,0,0,0.6)", alignItems: "center", justifyContent: "center" },
+  addPhoto: { width: 92, height: 92, borderRadius: radius.md, borderWidth: 1.5, borderStyle: "dashed", borderColor: colors.green300, alignItems: "center", justifyContent: "center", backgroundColor: colors.green50 },
+  addPhotoText: { fontFamily: fonts.semibold, fontSize: 12, color: colors.green700, marginTop: 4 },
+  small: { fontFamily: fonts.regular, fontSize: 11.5, color: colors.textMuted, marginTop: spacing.xs },
+  chip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: radius.pill, backgroundColor: colors.green50, borderWidth: 1, borderColor: colors.green200 },
+  chipOn: { backgroundColor: colors.green600, borderColor: colors.green600 },
+  chipText: { fontFamily: fonts.semibold, fontSize: 12, color: colors.green700 },
+  footer: { position: "absolute", left: 0, right: 0, bottom: 0, padding: spacing.lg, paddingBottom: 28, backgroundColor: colors.surface, ...shadow.card },
+  primary: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, backgroundColor: colors.green600, borderRadius: radius.md, paddingVertical: 16 },
+  primaryText: { color: "#fff", fontFamily: fonts.bold, fontSize: 15.5 },
+});

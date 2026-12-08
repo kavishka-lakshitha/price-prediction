@@ -1,0 +1,338 @@
+{
+  "data": {
+    "source": "vegetablesSriLanka v1.1.0 (CRAN, 2026), weekly means of daily prices",
+    "observed_weekly_prices": 17320,
+    "series": 36,
+    "vegetables": [
+      "Beans",
+      "Brinjal",
+      "Cabbage",
+      "Carrot",
+      "Onion",
+      "Potato",
+      "Pumpkin",
+      "Snake Gourd",
+      "Tomato"
+    ],
+    "markets": [
+      "Dambulla",
+      "Pettah"
+    ],
+    "price_types": [
+      "Retail",
+      "Wholesale"
+    ],
+    "first_week": "2016-08-01",
+    "last_week": "2026-03-09",
+    "updates_rows": 0
+  },
+  "evaluation": {
+    "1": {
+      "Mean price per vegetable, market and type": {
+        "MAE": 122.72664597286403,
+        "RMSE": 182.18548104336492,
+        "R2": -0.28476345639861766,
+        "MAPE": 38.739813784034205
+      },
+      "4-week moving average": {
+        "MAE": 62.49663814180929,
+        "RMSE": 102.62253804497419,
+        "R2": 0.5923559098536759,
+        "MAPE": 24.643486422473735
+      },
+      "Naive (last observed price)": {
+        "MAE": 44.43740831295843,
+        "RMSE": 76.40825714797582,
+        "R2": 0.7740167578671386,
+        "MAPE": 16.290704037568933
+      },
+      "Previous model (Random Forest)": {
+        "MAE": 42.78004755228089,
+        "RMSE": 72.61555740738346,
+        "R2": 0.7958943633036016,
+        "MAPE": 15.841882327638453
+      },
+      "Single model: gradient boosting": {
+        "MAE": 41.89529522831174,
+        "RMSE": 71.32553904165859,
+        "R2": 0.803081838311961,
+        "MAPE": 15.691403545722778
+      },
+      "Single model: extra trees": {
+        "MAE": 42.068447341351785,
+        "RMSE": 72.0177616481316,
+        "R2": 0.7992410636614604,
+        "MAPE": 15.578345780280719
+      },
+      "Single model: ridge": {
+        "MAE": 42.37590927610464,
+        "RMSE": 72.84403513096905,
+        "R2": 0.7946079459869916,
+        "MAPE": 15.740601640989102
+      },
+      "FreshLanka ensemble (new)": {
+        "MAE": 41.77968450677866,
+        "RMSE": 71.57446179543736,
+        "R2": 0.8017049697748854,
+        "MAPE": 15.535363237903685,
+        "direction_accuracy_clear_moves": 0.6367549668874172,
+        "clear_moves": 3020,
+        "range_coverage": 0.7701711491442543,
+        "median_range_width_pct": 44.25759332738216,
+        "improvement_vs_naive_pct": 5.980825406068413,
+        "test_rows": 4090,
+        "train_rows": 11897,
+        "fit_seconds": 6.0
+      }
+    },
+    "2": {
+      "Mean price per vegetable, market and type": {
+        "MAE": 121.77545227838884,
+        "RMSE": 181.12360307193993,
+        "R2": -0.27919588090098113,
+        "MAPE": 38.63970622367016
+      },
+      "4-week moving average": {
+        "MAE": 78.46836457819438,
+        "RMSE": 125.8107737043761,
+        "R2": 0.3828046851361184,
+        "MAPE": 31.76798059571938
+      },
+      "Naive (last observed price)": {
+        "MAE": 65.21386285150469,
+        "RMSE": 107.24604242666275,
+        "R2": 0.5515133663994193,
+        "MAPE": 24.85988360471616
+      },
+      "FreshLanka ensemble (new)": {
+        "MAE": 58.85662672073691,
+        "RMSE": 97.38805841255379,
+        "R2": 0.6301732087106859,
+        "MAPE": 22.888830285447277,
+        "direction_accuracy_clear_moves": 0.6648745519713262,
+        "clear_moves": 3348,
+        "range_coverage": 0.7782437099161322,
+        "median_range_width_pct": 65.91187197306994,
+        "improvement_vs_naive_pct": 9.74828947833305,
+        "test_rows": 4054,
+        "train_rows": 11861,
+        "fit_seconds": 6.4
+      }
+    },
+    "4": {
+      "Mean price per vegetable, market and type": {
+        "MAE": 118.26881160918731,
+        "RMSE": 170.41968031016572,
+        "R2": -0.29459428288202183,
+        "MAPE": 38.43693846501637
+      },
+      "4-week moving average": {
+        "MAE": 98.45630336514314,
+        "RMSE": 149.30772425379845,
+        "R2": 0.006292096012155746,
+        "MAPE": 43.46828033825458
+      },
+      "Naive (last observed price)": {
+        "MAE": 91.43646408839778,
+        "RMSE": 141.82760773708307,
+        "R2": 0.10336487649220072,
+        "MAPE": 37.748707684539234
+      },
+      "FreshLanka ensemble (new)": {
+        "MAE": 76.22053784778767,
+        "RMSE": 115.87485355364318,
+        "R2": 0.4014883769705825,
+        "MAPE": 31.712427596821662,
+        "direction_accuracy_clear_moves": 0.7104214123006833,
+        "clear_moves": 3512,
+        "range_coverage": 0.8043696634856856,
+        "median_range_width_pct": 95.57230625198196,
+        "improvement_vs_naive_pct": 16.640982776739765,
+        "test_rows": 3982,
+        "train_rows": 11789,
+        "fit_seconds": 6.5
+      }
+    }
+  },
+  "per_vegetable": {
+    "1": {
+      "Beans": {
+        "MAE": 78.00351004222121,
+        "MAPE": 19.441933799905662,
+        "Naive MAE": 84.1086956521739
+      },
+      "Brinjal": {
+        "MAE": 50.08446234322167,
+        "MAPE": 19.55243749341291,
+        "Naive MAE": 56.86521739130435
+      },
+      "Cabbage": {
+        "MAE": 33.211397369757826,
+        "MAPE": 15.441443567536384,
+        "Naive MAE": 35.03913043478261
+      },
+      "Carrot": {
+        "MAE": 67.6676102791191,
+        "MAPE": 18.543577360009994,
+        "Naive MAE": 72.17303370786517
+      },
+      "Onion": {
+        "MAE": 21.062364164173147,
+        "MAPE": 9.868592760220436,
+        "Naive MAE": 20.267391304347825
+      },
+      "Potato": {
+        "MAE": 19.97910430104967,
+        "MAPE": 6.608818246043546,
+        "Naive MAE": 20.125
+      },
+      "Pumpkin": {
+        "MAE": 14.631075818455313,
+        "MAPE": 11.621351771844514,
+        "Naive MAE": 15.630434782608695
+      },
+      "Snake Gourd": {
+        "MAE": 30.219871624710603,
+        "MAPE": 14.260606282131965,
+        "Naive MAE": 32.86741573033708
+      },
+      "Tomato": {
+        "MAE": 60.677134377515706,
+        "MAPE": 24.147922985370847,
+        "Naive MAE": 62.3304347826087
+      }
+    },
+    "2": {
+      "Beans": {
+        "MAE": 105.42552873834082,
+        "MAPE": 27.48508006477733,
+        "Naive MAE": 121.76754385964912
+      },
+      "Brinjal": {
+        "MAE": 75.3604371406829,
+        "MAPE": 30.17303728875746,
+        "Naive MAE": 88.0219298245614
+      },
+      "Cabbage": {
+        "MAE": 48.01876139700603,
+        "MAPE": 23.756245122941422,
+        "Naive MAE": 50.67763157894737
+      },
+      "Carrot": {
+        "MAE": 91.36870116485395,
+        "MAPE": 25.53982922807702,
+        "Naive MAE": 103.7936507936508
+      },
+      "Onion": {
+        "MAE": 29.115670869727104,
+        "MAPE": 14.390146356401946,
+        "Naive MAE": 27.50657894736842
+      },
+      "Potato": {
+        "MAE": 26.868252941231557,
+        "MAPE": 8.992013969650504,
+        "Naive MAE": 27.894495412844037
+      },
+      "Pumpkin": {
+        "MAE": 22.66998791177172,
+        "MAPE": 18.40187784171411,
+        "Naive MAE": 25.37280701754386
+      },
+      "Snake Gourd": {
+        "MAE": 45.70192539288571,
+        "MAPE": 21.00486545140369,
+        "Naive MAE": 51.78458049886621
+      },
+      "Tomato": {
+        "MAE": 84.41413177476807,
+        "MAPE": 35.672099142917915,
+        "Naive MAE": 89.29605263157895
+      }
+    },
+    "4": {
+      "Beans": {
+        "MAE": 130.74775422944757,
+        "MAPE": 35.60188727000176,
+        "Naive MAE": 160.28348214285714
+      },
+      "Brinjal": {
+        "MAE": 86.44790301440102,
+        "MAPE": 35.2021214986971,
+        "Naive MAE": 112.88839285714286
+      },
+      "Cabbage": {
+        "MAE": 63.91696557125753,
+        "MAPE": 34.452939102506164,
+        "Naive MAE": 70.96205357142857
+      },
+      "Carrot": {
+        "MAE": 114.25950268741667,
+        "MAPE": 36.88076998750366,
+        "Naive MAE": 145.3094688221709
+      },
+      "Onion": {
+        "MAE": 44.2242198368013,
+        "MAPE": 21.57503867298559,
+        "Naive MAE": 39.54017857142857
+      },
+      "Potato": {
+        "MAE": 36.18669556633436,
+        "MAPE": 12.359782446189147,
+        "Naive MAE": 41.77803738317757
+      },
+      "Pumpkin": {
+        "MAE": 34.28408327449056,
+        "MAPE": 29.02691182596055,
+        "Naive MAE": 39.683035714285715
+      },
+      "Snake Gourd": {
+        "MAE": 58.93800812079857,
+        "MAPE": 27.665993428264336,
+        "Naive MAE": 71.7136258660508
+      },
+      "Tomato": {
+        "MAE": 115.88745315293727,
+        "MAPE": 51.82001065785635,
+        "Naive MAE": 139.69642857142858
+      }
+    }
+  },
+  "by_test_year": {
+    "2023": {
+      "Ensemble MAE": 29.40140897014054,
+      "Naive MAE": 30.98160173160173,
+      "Mean baseline MAE": 95.5548325904692,
+      "Ensemble R2": 0.8529596972761494,
+      "test_rows": 1848
+    },
+    "2024": {
+      "Ensemble MAE": 43.48738466420923,
+      "Naive MAE": 46.10853530031612,
+      "Mean baseline MAE": 131.19494159752693,
+      "Ensemble R2": 0.7794078360606012,
+      "test_rows": 1898
+    },
+    "2025": {
+      "Ensemble MAE": 42.134193716700814,
+      "Naive MAE": 44.54148471615721,
+      "Mean baseline MAE": 110.83277641631612,
+      "Ensemble R2": 0.824846149415499,
+      "test_rows": 1832
+    }
+  },
+  "importance_top12": {
+    "veg_momentum": 0.0045,
+    "vs_last_year": 0.0041,
+    "dambulla_wholesale_chg": 0.0024,
+    "vs_other_markets": 0.0017,
+    "chg_1": 0.0008,
+    "vs_12w_mean": 0.0007,
+    "rw_spread": 0.0005,
+    "weekofyear": 0.0005,
+    "vegetable_Brinjal": 0.0004,
+    "last_year_next_chg": 0.0004,
+    "chg_4w": 0.0004,
+    "chg_2": 0.0003
+  },
+  "total_seconds": 74.1
+}

@@ -5,14 +5,23 @@
 // first), then by how well the listed quantity covers what's needed.
 
 const { pool } = require("../utils/db");
+const { rules } = require("../../shared/validation");
 
 // GET /match?vegetable=Carrot&quantity=50&district=Colombo
 const findMatches = async (req, res) => {
-  const { vegetable, district } = req.query;
-  const quantity = parseFloat(req.query.quantity) || 0;
+  const vegetable = String(req.query.vegetable || "").trim();
+  const district = String(req.query.district || "").trim();
+  const rawQty = req.query.quantity;
+  const quantity = rawQty === undefined || rawQty === "" ? 0 : Number(rawQty);
 
-  if (!vegetable) {
-    return res.status(400).json({ success: false, error: "vegetable is required" });
+  if (vegetable.length < 2 || vegetable.length > 60) {
+    return res.status(400).json({ success: false, error: "Enter the vegetable you need (2–60 characters)." });
+  }
+  if (!Number.isFinite(quantity) || quantity < 0 || quantity > 100000) {
+    return res.status(400).json({ success: false, error: "Quantity must be between 0 and 100,000 kg." });
+  }
+  if (district && !rules.district(district)) {
+    return res.status(400).json({ success: false, error: "Unknown district." });
   }
 
   try {
@@ -24,6 +33,7 @@ const findMatches = async (req, res) => {
        FROM vegetables v
        JOIN farmers f ON v.farmer_id = f.id
        WHERE LOWER(v.name) = LOWER($1)
+         AND v.is_active AND v.quantity > 0
          AND v.quantity >= $2
        ORDER BY
          CASE WHEN LOWER(v.district) = LOWER($3) THEN 0 ELSE 1 END,

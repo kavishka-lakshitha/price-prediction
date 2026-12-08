@@ -6,12 +6,11 @@
 const { pool } = require('../utils/db');
 const { predictOne, getMeta } = require('./predictionController');
 
-const ALERT_THRESHOLD_PCT = 5;
+const { ALERT_THRESHOLD_PCT } = require('../utils/sellingRules');
 
 // GET /api/watchlist?farmerId=1
 const getWatchlist = async (req, res) => {
-  const { farmerId } = req.query;
-  if (!farmerId) return res.status(400).json({ success: false, error: 'farmerId is required.' });
+  const farmerId = req.user.id; // from the verified token
   try {
     const result = await pool.query(
       `SELECT id, vegetable, district, created_at FROM farmer_watchlist
@@ -27,14 +26,15 @@ const getWatchlist = async (req, res) => {
 
 // POST /api/watchlist  { farmerId, vegetable, district }
 const addToWatchlist = async (req, res) => {
-  const { farmerId, vegetable, district } = req.body;
-  if (!farmerId || !vegetable || !district) {
-    return res.status(400).json({ success: false, error: 'farmerId, vegetable and district are required.' });
+  const farmerId = req.user.id; // from the verified token
+  const { vegetable, district } = req.body;
+  if (!vegetable || !district) {
+    return res.status(400).json({ success: false, error: 'vegetable and district are required.' });
   }
   try {
     const meta = await getMeta();
-    if (!meta.vegetables.includes(vegetable)) {
-      return res.status(400).json({ success: false, error: `Predictions not available for '${vegetable}' yet.` });
+    if (!meta.vegetables.includes(vegetable) || !meta.district_market[district]) {
+      return res.status(400).json({ success: false, error: `Predictions not available for '${vegetable}' in '${district}' yet.` });
     }
     const result = await pool.query(
       `INSERT INTO farmer_watchlist (farmer_id, vegetable, district)
@@ -53,7 +53,7 @@ const addToWatchlist = async (req, res) => {
 // DELETE /api/watchlist/:id
 const removeFromWatchlist = async (req, res) => {
   const { id } = req.params;
-  const { farmerId } = req.query;
+  const farmerId = req.user.id;
   try {
     await pool.query(
       `DELETE FROM farmer_watchlist WHERE id = $1 AND farmer_id = $2`,
@@ -69,8 +69,7 @@ const removeFromWatchlist = async (req, res) => {
 // GET /api/watchlist/alerts?farmerId=1
 // Runs the real prediction for every watched item and flags big moves.
 const getAlerts = async (req, res) => {
-  const { farmerId } = req.query;
-  if (!farmerId) return res.status(400).json({ success: false, error: 'farmerId is required.' });
+  const farmerId = req.user.id; // from the verified token
   try {
     const watch = await pool.query(
       `SELECT vegetable, district FROM farmer_watchlist WHERE farmer_id = $1`,
@@ -86,7 +85,8 @@ const getAlerts = async (req, res) => {
     const alerts = results
       .filter(r => r.status === 'fulfilled')
       .map(r => r.value)
-      .filter(p => Math.abs(p.changePct) >= ALERT_THRESHOLD_PCT)
+      // No alerts from outdated market data: that forecast is for a past week, not a real signal now
+      .filter(p => !p.isOutdated && p.changePct !== null && Math.abs(p.changePct) >= ALERT_THRESHOLD_PCT)
       .map(p => ({
         vegetable: p.vegetable,
         district: p.district,
@@ -94,9 +94,13 @@ const getAlerts = async (req, res) => {
         trend: p.trend,
         currentPrice: p.currentPrice,
         predictedPrice: p.predictedPrice,
+        predictedLow: p.predictedLow,
+        predictedHigh: p.predictedHigh,
+        market: p.market,
+        dataSource: p.dataSource,
         message: p.trend === 'up'
-          ? `${p.vegetable} in ${p.district} is predicted to rise ${p.changePct}% — consider waiting to sell.`
-          : `${p.vegetable} in ${p.district} is predicted to fall ${Math.abs(p.changePct)}% — consider selling soon.`,
+          ? `${p.vegetable} (${p.market} market) is predicted to rise ${p.changePct}% next week — consider waiting to sell.`
+          : `${p.vegetable} (${p.market} market) is predicted to fall ${Math.abs(p.changePct)}% next week — consider selling soon.`,
       }));
 
     res.json({ success: true, data: alerts });

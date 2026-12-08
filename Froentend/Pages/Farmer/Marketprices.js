@@ -19,17 +19,27 @@ import {
 } from "@expo-google-fonts/poppins";
 import Svg, { Polyline, Circle } from "react-native-svg";
 import { FARMER_URL } from "../../config";
+import { adviceLabel, authHeaders } from "../../utils/advice";
 import { colors } from "../../theme";
 import { useLanguage } from "../../i18n/LanguageContext";
 
-// The ML model currently only supports these 4 vegetables (see ML Services/predict_api.py /meta).
-// New vegetables can be added once the model is retrained on data for them.
+// The 9 vegetables the forecast model is trained on (observed Dambulla / Pettah prices,
+// see ML Services/predict_api.py /meta). The list itself comes from the backend.
 const VEG_META = {
-  Carrot:  { emoji: "🥕", category: "Root Vegetables" },
-  Potato:  { emoji: "🥔", category: "Root Vegetables" },
-  Onion:   { emoji: "🧅", category: "Root Vegetables" },
-  Cabbage: { emoji: "🥬", category: "Leafy Greens" },
+  Beans:         { emoji: "🫛" },
+  Brinjal:       { emoji: "🍆" },
+  Cabbage:       { emoji: "🥬" },
+  Carrot:        { emoji: "🥕" },
+  Onion:         { emoji: "🧅" },
+  Potato:        { emoji: "🥔" },
+  Pumpkin:       { emoji: "🎃" },
+  "Snake Gourd": { emoji: "🥒" },
+  Tomato:        { emoji: "🍅" },
 };
+
+const fmtWeek = (iso) => iso
+  ? new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" })
+  : "";
 // ── Sparkline chart ────────────────────────────────────────────────────────────
 function Sparkline({ prices, trend }) {
   const W = 100, H = 36;
@@ -59,6 +69,15 @@ function Sparkline({ prices, trend }) {
 
 // ── Trend badge ────────────────────────────────────────────────────────────────
 function TrendBadge({ trend, changePct }) {
+  // No badge when there is no current change to show (outdated market data)
+  if (!trend || changePct == null) {
+    return (
+      <View style={[MP.trendBadge, { backgroundColor: "#f3f4f6", borderColor: "#d1d5db" }]}>
+        <MaterialCommunityIcons name="history" size={14} color="#6b7280" />
+        <Text style={[MP.trendBadgeText, { color: "#6b7280" }]}>Old data</Text>
+      </View>
+    );
+  }
   const cfg = {
     up:     { bg: "#dcfce7", color: "#15803d", border: "#86efac", icon: "trending-up",      label: `+${Math.abs(changePct)}%` },
     down:   { bg: "#fee2e2", color: "#dc2626", border: "#fca5a5", icon: "trending-down",    label: `-${Math.abs(changePct)}%` },
@@ -82,7 +101,7 @@ function VegetableCard({ item, onPress, isWatched, onToggleWatch, t }) {
   const sellBorder = isUp   ? "#86efac" : isDown ? "#fed7aa" : "#fde047";
   const sellColor  = isUp   ? "#15803d" : isDown ? "#c2410c" : "#b45309";
   const sellIcon   = isUp   ? "clock-time-five-outline" : isDown ? "alarm" : "clock-outline";
-  const bestSell   = isUp ? "Wait a few days" : isDown ? "Sell soon" : "Sell anytime";
+  const bestSell   = item.advice ? adviceLabel(item.advice) : "No current signal"; // same rule as the Selling Assistant
 
   return (
     <TouchableOpacity style={MP.card} activeOpacity={0.85} onPress={onPress}>
@@ -95,7 +114,7 @@ function VegetableCard({ item, onPress, isWatched, onToggleWatch, t }) {
           <Text style={MP.vegName}>{item.vegetable}</Text>
           <View style={MP.districtRow}>
             <MaterialIcons name="location-on" size={12} color="#7a9e76" />
-            <Text style={MP.districtText}>{item.district} Market</Text>
+            <Text style={MP.districtText}>{item.market} market · {item.priceType === "Retail" ? t("retail") : t("wholesale")}</Text>
           </View>
         </View>
         <TrendBadge trend={item.trend} changePct={item.changePct} />
@@ -107,23 +126,23 @@ function VegetableCard({ item, onPress, isWatched, onToggleWatch, t }) {
       {/* ── Price row ── */}
       <View style={MP.priceRow}>
         <View style={MP.priceBlock}>
-          <Text style={MP.priceLabel}>{t("currentPrice").toUpperCase()}</Text>
+          <Text style={MP.priceLabel}>{t("lastMarketPrice").toUpperCase()}</Text>
           <Text style={MP.priceValue}>Rs {item.currentPrice}</Text>
           <Text style={MP.priceUnit}>per kg</Text>
         </View>
 
         <View style={MP.sparkWrap}>
           <Sparkline prices={item.history?.map(h => h.price)} trend={item.trend} />
-          <Text style={MP.sparkLabel}>Recent trend</Text>
+          <Text style={MP.sparkLabel}>Last 12 weeks</Text>
         </View>
 
         <View style={[MP.priceBlock, MP.priceBlockRight]}>
-          <Text style={MP.priceLabel}>{t("predictedPrice").toUpperCase()}</Text>
+          <Text style={MP.priceLabel}>{t("nextWeek").toUpperCase()}</Text>
           <Text style={[
             MP.priceValue,
             { color: isUp ? "#15803d" : isDown ? "#dc2626" : "#b45309" }
-          ]}>Rs {item.predictedPrice}</Text>
-          <Text style={MP.priceUnit}>per kg</Text>
+          ]}>Rs {Math.round(item.predictedPrice)}</Text>
+          <Text style={MP.priceUnit}>Rs {Math.round(item.predictedLow)}–{Math.round(item.predictedHigh)}</Text>
         </View>
       </View>
 
@@ -137,11 +156,11 @@ function VegetableCard({ item, onPress, isWatched, onToggleWatch, t }) {
         <MaterialIcons name="chevron-right" size={18} color={sellColor} />
       </View>
 
-      {item.dataSource !== "real" && (
+      {item.dataSource !== "market" && (
         <Text style={MP.dataNote}>
-          {item.dataSource === "limited"
-            ? "⚠ Based on limited listings for this district"
-            : "⚠ Estimated — no listings yet for this vegetable"}
+          {item.dataSource === "marketplace"
+            ? "ⓘ Forecast from FreshLanka listing prices in your area (market data is old)"
+            : `⚠ ${t("marketDataFrom")} ${fmtWeek(item.dataAsOf)} — forecast is for the week of ${fmtWeek(item.forecastWeek)}`}
         </Text>
       )}
     </TouchableOpacity>
@@ -167,12 +186,13 @@ export default function MarketPrices({ navigation, route }) {
   const [loading, setLoading]   = useState(true);
   const [error, setError]       = useState(null);
   const [watched, setWatched]   = useState({}); // "Vegetable|District" -> watchlist row id
+  const [priceType, setPriceType] = useState(route?.params?.priceType || "Wholesale");
 
   const loadWatchlist = useCallback(async () => {
     if (!farmerId) return;
     try {
       const res  = await fetch(`${FARMER_URL}/api/watchlist?farmerId=${farmerId}`, {
-        headers: { "ngrok-skip-browser-warning": "true" },
+        headers: authHeaders(token),
       });
       const data = await res.json();
       if (data.success) {
@@ -183,7 +203,7 @@ export default function MarketPrices({ navigation, route }) {
     } catch {
       // non-critical — star toggles just won't reflect saved state
     }
-  }, [farmerId]);
+  }, [farmerId, token]);
 
   async function toggleWatch(item) {
     const key = `${item.vegetable}|${item.district}`;
@@ -193,7 +213,7 @@ export default function MarketPrices({ navigation, route }) {
       try {
         await fetch(`${FARMER_URL}/api/watchlist/${watchId}?farmerId=${farmerId}`, {
           method: "DELETE",
-          headers: { "ngrok-skip-browser-warning": "true" },
+          headers: authHeaders(token),
         });
       } catch { /* best-effort */ }
     } else {
@@ -201,7 +221,7 @@ export default function MarketPrices({ navigation, route }) {
       try {
         const res  = await fetch(`${FARMER_URL}/api/watchlist`, {
           method: "POST",
-          headers: { "Content-Type": "application/json", "ngrok-skip-browser-warning": "true" },
+          headers: authHeaders(token, { "Content-Type": "application/json" }),
           body: JSON.stringify({ farmerId, vegetable: item.vegetable, district: item.district }),
         });
         const data = await res.json();
@@ -216,8 +236,8 @@ export default function MarketPrices({ navigation, route }) {
     setLoading(true);
     setError(null);
     try {
-      const res  = await fetch(`${FARMER_URL}/api/predictions/all?district=${encodeURIComponent(district)}`, {
-        headers: { "ngrok-skip-browser-warning": "true" },
+      const res  = await fetch(`${FARMER_URL}/api/predictions/all?district=${encodeURIComponent(district)}&priceType=${priceType}`, {
+        headers: authHeaders(token),
       });
       const data = await res.json();
       if (data.success) {
@@ -230,7 +250,7 @@ export default function MarketPrices({ navigation, route }) {
     } finally {
       setLoading(false);
     }
-  }, [district]);
+  }, [district, token, priceType]);
 
   useEffect(() => { load(); loadWatchlist(); }, [load, loadWatchlist]);
 
@@ -240,6 +260,8 @@ export default function MarketPrices({ navigation, route }) {
 
   const rising  = items.filter(v => v.trend === "up").length;
   const falling = items.filter(v => v.trend === "down").length;
+  const outdated = items.length > 0 && items.every(v => v.isOutdated);
+  const market  = items[0]?.market;
 
   if (!fontsLoaded) {
     return (
@@ -256,16 +278,16 @@ export default function MarketPrices({ navigation, route }) {
       {/* ── Header ── */}
       <View style={MP.header}>
         <View style={MP.headerTop}>
-          <TouchableOpacity style={MP.backBtn} onPress={() => navigation.goBack()} activeOpacity={0.8}>
+          <TouchableOpacity accessibilityLabel="Back" style={MP.backBtn} onPress={() => navigation.goBack()} activeOpacity={0.8}>
             <Ionicons name="arrow-back" size={20} color={colors.onDark} />
           </TouchableOpacity>
           <View style={{ flex: 1 }}>
             <Text style={MP.headerTitle}>{t("marketPrices")}</Text>
-            <Text style={MP.headerSub}>{district} · {t("todaysForecast")}</Text>
+            <Text style={MP.headerSub}>{district}{market ? ` · ${market}` : ""} · {t("todaysForecast")}</Text>
           </View>
           <View style={MP.livePill}>
-            <View style={MP.liveDot} />
-            <Text style={MP.liveText}>{t("live")}</Text>
+            <View style={[MP.liveDot, outdated && { backgroundColor: "#fbbf24" }]} />
+            <Text style={MP.liveText}>{outdated ? t("oldData") : t("live")}</Text>
           </View>
         </View>
 
@@ -299,6 +321,24 @@ export default function MarketPrices({ navigation, route }) {
         )}
       </View>
 
+
+      {/* ── Wholesale / Retail ── */}
+      <View style={[MP.filterRow, { flexDirection: "row" }]}>
+        {["Wholesale", "Retail"].map(pt => (
+          <TouchableOpacity key={pt} onPress={() => setPriceType(pt)} activeOpacity={0.85}
+            style={[MP.filterChip, priceType === pt && MP.filterChipActive]}>
+            <Text style={[MP.filterChipText, priceType === pt && MP.filterChipTextActive]}>
+              {pt === "Retail" ? t("retail") : t("wholesale")}
+            </Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+
+      {outdated && (
+        <Text style={[MP.dataNote, { marginHorizontal: 16, marginBottom: 6 }]}>
+          ⚠ {t("oldDataNote")} ({t("marketDataFrom")} {fmtWeek(items[0].dataAsOf)})
+        </Text>
+      )}
 
       {/* ── Cards ── */}
       <ScrollView
@@ -334,6 +374,7 @@ export default function MarketPrices({ navigation, route }) {
               onPress={() => navigation.navigate("PricePrediction", {
                 vegetable: item.vegetable,
                 district,
+                priceType,
                 token,
                 farmerId,
               })}

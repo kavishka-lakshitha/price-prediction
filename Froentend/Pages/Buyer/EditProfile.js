@@ -10,6 +10,9 @@ import {
 } from "@expo-google-fonts/poppins";
 import { Ionicons } from "@expo/vector-icons";
 import { BASE_URL } from "../../config";
+import { useSession, useAuth } from "../../context/AuthContext";
+import { useFeedback } from "../../components/feedback";
+import { is, msg, normalizeMobile, DISTRICTS } from "../../utils/validation";
 import { buyerColors } from "../../theme/buyer";
 
 const THEME = {
@@ -17,13 +20,7 @@ const THEME = {
   red:"#c0392b", redBg:"#fdecea",
 };
 
-const SRI_LANKA_DISTRICTS = [
-  "Ampara","Anuradhapura","Badulla","Batticaloa","Colombo",
-  "Galle","Gampaha","Hambantota","Jaffna","Kalutara",
-  "Kandy","Kegalle","Kilinochchi","Kurunegala","Mannar",
-  "Matale","Matara","Monaragala","Mullaitivu","Nuwara Eliya",
-  "Polonnaruwa","Puttalam","Ratnapura","Trincomalee","Vavuniya",
-];
+const SRI_LANKA_DISTRICTS = DISTRICTS; // all 25 districts (shared list)
 
 // ─── INPUT FIELD ─────────────────────────────────────────────────────────────
 function Field({ label, value, onChange, placeholder, keyboardType, secure, icon, editable = true }) {
@@ -104,7 +101,9 @@ function DistrictPicker({ value, onChange }) {
 
 // ─── MAIN COMPONENT ───────────────────────────────────────────────────────────
 export default function EditProfile({ navigation, route }) {
-  const { token, buyerId } = route?.params || {};
+  const { token, buyerId } = useSession(route);
+  const { updateUser } = useAuth();
+  const { toast } = useFeedback();
 
   const [form, setForm] = useState({
     firstName: "", lastName: "", mobile: "",
@@ -152,12 +151,12 @@ export default function EditProfile({ navigation, route }) {
   // ─── VALIDATE ───────────────────────────────────────────────────────────────
   function validate() {
     const e = {};
-    if (!form.firstName.trim()) e.firstName = "First name is required";
-    if (!form.mobile.trim())    e.mobile    = "Mobile is required";
-    if (form.mobile && !/^0[0-9]{9}$/.test(form.mobile))
-      e.mobile = "Enter valid mobile (07X XXXXXXX)";
-    if (form.newPassword && form.newPassword.length < 6)
-      e.newPassword = "Password must be at least 6 characters";
+    if (!is.name(form.firstName)) e.firstName = msg.name;
+    if (form.lastName.trim() && !is.name(form.lastName)) e.lastName = msg.name;
+    if (!is.mobile(form.mobile)) e.mobile = msg.mobile;
+    if (form.district && !DISTRICTS.includes(form.district)) e.district = msg.district;
+    if (form.newPassword && !is.password(form.newPassword))
+      e.newPassword = msg.password;
     if (form.newPassword && form.newPassword !== form.confirmPassword)
       e.confirmPassword = "Passwords do not match";
     if (form.newPassword && !form.currentPassword)
@@ -175,7 +174,7 @@ export default function EditProfile({ navigation, route }) {
     const payload = {
       firstName: form.firstName.trim(),
       lastName:  form.lastName.trim(),
-      mobile:     form.mobile.trim(),
+      mobile:     normalizeMobile(form.mobile),
       district:   form.district,
     };
     if (form.newPassword) {
@@ -195,11 +194,13 @@ export default function EditProfile({ navigation, route }) {
       const data = await res.json();
 
       if (data.success) {
-        Alert.alert("Updated!", "Your profile has been saved.", [
-          { text: "OK", onPress: () => navigation.goBack() },
-        ]);
+        updateUser(data.data);          // keep the saved session in step
+        toast("Your profile has been saved.", "success");
+        navigation.goBack();
+      } else if (data.fields) {
+        setErrors(data.fields);
       } else {
-        Alert.alert("Error", data.error || "Could not save changes");
+        Alert.alert("Could not save", data.error || "Could not save changes");
       }
     } catch {
       Alert.alert("Error", "Network error. Please try again.");
@@ -232,7 +233,7 @@ export default function EditProfile({ navigation, route }) {
 
       {/* ── HEADER ──────────────────────────────────────────────────────── */}
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+        <TouchableOpacity accessibilityLabel="Back" onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Ionicons name="arrow-back" size={22} color={THEME.textDark} />
         </TouchableOpacity>
         <View>
@@ -340,7 +341,7 @@ export default function EditProfile({ navigation, route }) {
         </TouchableOpacity>
 
         {/* ── CANCEL ──────────────────────────────────────────────────── */}
-        <TouchableOpacity
+        <TouchableOpacity accessibilityLabel="Back"
           onPress={() => navigation.goBack()}
           style={styles.cancelBtn}
         >

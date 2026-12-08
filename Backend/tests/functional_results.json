@@ -1,0 +1,617 @@
+{
+  "summary": {
+    "total": 75,
+    "passed": 75,
+    "failed": 0,
+    "prediction_ms": {
+      "median": 82,
+      "max": 1746
+    },
+    "other_ms": {
+      "median": 3,
+      "max": 520
+    }
+  },
+  "results": [
+    {
+      "id": "TC-01a",
+      "area": "Authentication",
+      "test": "Register farmer with valid details",
+      "expected": "201 + JWT",
+      "actual": "HTTP 201",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-01b",
+      "area": "Authentication",
+      "test": "Farmer login with correct password",
+      "expected": "200 + JWT; bcrypt hash stored",
+      "actual": "HTTP 200; stored hash $2a$…",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-01c",
+      "area": "Authentication",
+      "test": "Farmer login with wrong password",
+      "expected": "401",
+      "actual": "HTTP 401",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-01d",
+      "area": "Authentication",
+      "test": "Registration with weak password",
+      "expected": "400",
+      "actual": "HTTP 400",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-01e",
+      "area": "Authentication",
+      "test": "Registration with duplicate email",
+      "expected": "409",
+      "actual": "HTTP 409",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-02a",
+      "area": "Authentication",
+      "test": "Register buyer with valid details",
+      "expected": "201 + JWT",
+      "actual": "HTTP 201",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-02b",
+      "area": "Authentication",
+      "test": "Buyer login with correct password",
+      "expected": "200 + JWT",
+      "actual": "HTTP 200",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-02c",
+      "area": "Authentication",
+      "test": "Buyer login with wrong password",
+      "expected": "401",
+      "actual": "HTTP 401",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-03a",
+      "area": "Listings",
+      "test": "Create listing with one photo",
+      "expected": "201, photo stored as JSONB with cover flag",
+      "actual": "HTTP 201; photos[0].is_cover=true",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-04a",
+      "area": "Listings",
+      "test": "Create listing without price",
+      "expected": "400",
+      "actual": "HTTP 400",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-04b",
+      "area": "Listings",
+      "test": "Upload a non-image file as photo",
+      "expected": "400 JSON error",
+      "actual": "HTTP 400 – Images only! (jpg, png, webp)",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-04c",
+      "area": "Listings",
+      "test": "Create listing with price = 0",
+      "expected": "400",
+      "actual": "HTTP 400",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-04d",
+      "area": "Listings",
+      "test": "Create listing with negative price",
+      "expected": "400",
+      "actual": "HTTP 400",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-04e",
+      "area": "Listings",
+      "test": "Update own listing to a negative price",
+      "expected": "400",
+      "actual": "HTTP 400",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-05a",
+      "area": "Listings",
+      "test": "Retrieve a farmer's listings",
+      "expected": "200 with own listings",
+      "actual": "HTTP 200 – 3 listings",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-05b",
+      "area": "Listings",
+      "test": "Buyer browses all listings",
+      "expected": "200 with listings",
+      "actual": "HTTP 200 – 5 listings",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-05c",
+      "area": "Listings",
+      "test": "Buyer opens listing details",
+      "expected": "200 with farm name",
+      "actual": "HTTP 200 – Green Valley",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-06a",
+      "area": "Prediction",
+      "test": "Forecast for supported vegetable/district",
+      "expected": "200, 1/2/4-week forecasts with price range, Dambulla market",
+      "actual": "HTTP 200 – last Rs 250, next week Rs 256.57 (204.2–346.89), ±Rs 67.67, source=outdated, data as of 2026-03-09",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-06b",
+      "area": "Prediction",
+      "test": "Outdated market data gives no change, trend or advice",
+      "expected": "200, dataSource outdated, change/trend/advice null",
+      "actual": "HTTP 200 – source=outdated, 36 weeks old, changePct=null, trend=null",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-06c",
+      "area": "Prediction",
+      "test": "Bulk forecasts for a district",
+      "expected": "200, 9 vegetables",
+      "actual": "HTTP 200 – 9 results",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-06d",
+      "area": "Prediction",
+      "test": "Forecast for Brinjal in Ampara",
+      "expected": "200",
+      "actual": "HTTP 200 – predicted Rs 215.5",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-06e",
+      "area": "Prediction",
+      "test": "Forecast from 12 weeks of FreshLanka listing prices",
+      "expected": "200, dataSource marketplace, change + advice given",
+      "actual": "HTTP 200 – source=marketplace, last Rs 295, next week Rs 298.76, change 1.3%, advice WAIT",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-06f",
+      "area": "Prediction",
+      "test": "Retail forecast (Pettah) for Tomato",
+      "expected": "200, Pettah retail",
+      "actual": "HTTP 200 – Pettah Retail Rs 188.83",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-07a",
+      "area": "Prediction",
+      "test": "Unsupported vegetable",
+      "expected": "400 JSON error",
+      "actual": "HTTP 400",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-07b",
+      "area": "Prediction",
+      "test": "Unsupported district",
+      "expected": "400 JSON error",
+      "actual": "HTTP 400",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-08a",
+      "area": "Decision support",
+      "test": "Verdicts for fresh listings",
+      "expected": "200, every listing WAIT",
+      "actual": "HTTP 200 – Onion:WAIT, Carrot:WAIT, Carrot:WAIT",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-08b",
+      "area": "Decision support",
+      "test": "Verdicts after listings are 5 days old",
+      "expected": "200, SELL_NOW or FIND_BUYER",
+      "actual": "HTTP 200 – Onion(5d,n/a):FIND_BUYER, Carrot(5d,n/a):FIND_BUYER, Carrot(5d,n/a):FIND_BUYER",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-08c",
+      "area": "Decision support",
+      "test": "Verdicts without a token",
+      "expected": "401",
+      "actual": "HTTP 401",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-08d",
+      "area": "Decision support",
+      "test": "'Best time' advice uses the same rule as the Selling Assistant",
+      "expected": "Advice equals computeVerdict() for the same inputs",
+      "actual": "Carrot (marketplace): WAIT — rule match=true",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-09a",
+      "area": "Decision support",
+      "test": "Add item to watchlist",
+      "expected": "201",
+      "actual": "HTTP 201",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-09b",
+      "area": "Decision support",
+      "test": "Add the same item twice",
+      "expected": "no duplicate row",
+      "actual": "rows=1",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-09c",
+      "area": "Decision support",
+      "test": "Watch an unsupported vegetable",
+      "expected": "400",
+      "actual": "HTTP 400",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-09d",
+      "area": "Decision support",
+      "test": "Price alerts for watched items",
+      "expected": "200, only current moves ≥ 5%",
+      "actual": "HTTP 200 – no alerts",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-09e",
+      "area": "Decision support",
+      "test": "No alert from outdated market data (Cabbage)",
+      "expected": "Cabbage not in alerts",
+      "actual": "alerts for Cabbage: 0",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-10a",
+      "area": "Decision support",
+      "test": "Freshness check when all listings are fresh",
+      "expected": "200, no alerts",
+      "actual": "HTTP 200",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-10b",
+      "area": "Decision support",
+      "test": "Freshness check with an ageing onion listing (no API key)",
+      "expected": "503 JSON (LLM not configured)",
+      "actual": "HTTP 503 – AI features are not configured. Add ANTH",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-11a",
+      "area": "Marketplace",
+      "test": "Match buyer demand (Carrot, 50 kg, Kandy)",
+      "expected": "200, Kandy listings first, then cheapest",
+      "actual": "HTTP 200 – Kandy Rs210 > Kandy Rs240 > Kurunegala Rs220 > Kurunegala Rs230",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-11b",
+      "area": "Marketplace",
+      "test": "Match with quantity larger than most listings",
+      "expected": "200, only listings ≥ 150 kg",
+      "actual": "HTTP 200 – 1 match(es)",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-11c",
+      "area": "Marketplace",
+      "test": "Match without vegetable",
+      "expected": "400",
+      "actual": "HTTP 400",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-16a",
+      "area": "Marketplace",
+      "test": "Buyer saves a farm",
+      "expected": "201",
+      "actual": "HTTP 201",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-16b",
+      "area": "Marketplace",
+      "test": "Saved farms list (after saving twice)",
+      "expected": "200, one entry",
+      "actual": "HTTP 200 – 1 entry",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-16c",
+      "area": "Marketplace",
+      "test": "Buyer removes saved farm",
+      "expected": "200",
+      "actual": "HTTP 200",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-12a",
+      "area": "Orders",
+      "test": "Place order within available quantity",
+      "expected": "201, Pending, total = price × qty",
+      "actual": "HTTP 201 – total Rs 8800",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-12d",
+      "area": "Orders",
+      "test": "Stock is reduced when an order is placed",
+      "expected": "120 kg → 80 kg",
+      "actual": "stock 80 kg",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-12b",
+      "area": "Orders",
+      "test": "Order more than available stock",
+      "expected": "400",
+      "actual": "HTTP 400 – Only 80kg available.",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-12c",
+      "area": "Orders",
+      "test": "Order with negative quantity",
+      "expected": "400",
+      "actual": "HTTP 400",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-13a",
+      "area": "Orders",
+      "test": "Farmer confirms own order",
+      "expected": "200, Confirmed",
+      "actual": "HTTP 200",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-13b",
+      "area": "Orders",
+      "test": "Set an invalid status",
+      "expected": "400",
+      "actual": "HTTP 400",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-13c",
+      "area": "Orders",
+      "test": "Another farmer updates this farmer's order",
+      "expected": "404",
+      "actual": "HTTP 404",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-13d",
+      "area": "Orders",
+      "test": "Move a Confirmed order back to Pending",
+      "expected": "409 (transition not allowed)",
+      "actual": "HTTP 409",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-14a",
+      "area": "Orders",
+      "test": "Buyer cancels a Confirmed order; stock restored",
+      "expected": "200, Cancelled, stock back to 120 kg",
+      "actual": "HTTP 200 – Cancelled; stock 120 kg",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-13e",
+      "area": "Orders",
+      "test": "Re-open a Cancelled order",
+      "expected": "409 (Cancelled is final)",
+      "actual": "HTTP 409",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-13f",
+      "area": "Orders",
+      "test": "Mark a Pending order as Delivered (skips Confirmed)",
+      "expected": "409",
+      "actual": "HTTP 409",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-14b",
+      "area": "Orders",
+      "test": "Buyer cancels a Delivered order",
+      "expected": "400",
+      "actual": "HTTP 400",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-14c",
+      "area": "Orders",
+      "test": "Buyer views own orders",
+      "expected": "200, 2 orders",
+      "actual": "HTTP 200 – Delivered, Cancelled",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-14d",
+      "area": "Orders",
+      "test": "Farmer dashboard statistics",
+      "expected": "200, revenue counts the delivered order only",
+      "actual": "HTTP 200 – {\"totalSales\":1,\"revenue\":2200,\"active\":3}",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-15a",
+      "area": "Messaging",
+      "test": "Buyer sends message (with token)",
+      "expected": "201",
+      "actual": "HTTP 201",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-15b",
+      "area": "Messaging",
+      "test": "Send message without token",
+      "expected": "401",
+      "actual": "HTTP 401",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-15c",
+      "area": "Messaging",
+      "test": "Farmer opens conversation list",
+      "expected": "200 with 1 conversation",
+      "actual": "HTTP 200 – 1 conversation(s)",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-17a",
+      "area": "Language",
+      "test": "Every English interface key has a Sinhala translation",
+      "expected": "0 missing keys",
+      "actual": "66 keys, 0 missing",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-17b",
+      "area": "Language",
+      "test": "t() returns Sinhala after switching language, with English fallback",
+      "expected": "Sinhala text; unknown key falls back",
+      "actual": "si: වෙළඳපොල මිල | en: Market Prices",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-19a",
+      "area": "AI assistant",
+      "test": "FreshBot chat without token",
+      "expected": "401",
+      "actual": "HTTP 401",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-19b",
+      "area": "AI assistant",
+      "test": "FreshBot chat with token, no API key on server",
+      "expected": "503 JSON, key never sent to app",
+      "actual": "HTTP 503",
+      "result": "Pass"
+    },
+    {
+      "id": "SEC-01",
+      "area": "Access control",
+      "test": "Change order status with no token",
+      "expected": "401",
+      "actual": "HTTP 401",
+      "result": "Pass"
+    },
+    {
+      "id": "SEC-02",
+      "area": "Access control",
+      "test": "Read a buyer's orders with no token",
+      "expected": "401",
+      "actual": "HTTP 401",
+      "result": "Pass"
+    },
+    {
+      "id": "SEC-03",
+      "area": "Access control",
+      "test": "Delete a listing with no token",
+      "expected": "401",
+      "actual": "HTTP 401",
+      "result": "Pass"
+    },
+    {
+      "id": "SEC-04",
+      "area": "Access control",
+      "test": "Buyer token used on farmer-only messages route",
+      "expected": "403",
+      "actual": "HTTP 403",
+      "result": "Pass"
+    },
+    {
+      "id": "SEC-05",
+      "area": "Error handling",
+      "test": "Unknown route",
+      "expected": "404 JSON (not HTML)",
+      "actual": "HTTP 404",
+      "result": "Pass"
+    },
+    {
+      "id": "SEC-06",
+      "area": "Access control",
+      "test": "Farmer deletes another farmer's listing",
+      "expected": "404, listing kept",
+      "actual": "HTTP 404; listing kept=true",
+      "result": "Pass"
+    },
+    {
+      "id": "SEC-07",
+      "area": "Access control",
+      "test": "Read watchlist alerts with no token",
+      "expected": "401",
+      "actual": "HTTP 401",
+      "result": "Pass"
+    },
+    {
+      "id": "SEC-08",
+      "area": "Access control",
+      "test": "Buyer token used on farmer order-status route",
+      "expected": "403",
+      "actual": "HTTP 403",
+      "result": "Pass"
+    },
+    {
+      "id": "SEC-09",
+      "area": "Access control",
+      "test": "Buyer reads another buyer's orders",
+      "expected": "403",
+      "actual": "HTTP 403",
+      "result": "Pass"
+    },
+    {
+      "id": "SEC-10",
+      "area": "Access control",
+      "test": "Buyer token used to create a listing",
+      "expected": "403",
+      "actual": "HTTP 403",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-18a",
+      "area": "Resilience",
+      "test": "Prediction request while ML service is stopped",
+      "expected": "502 JSON error",
+      "actual": "HTTP 502 – Prediction service is unavailable right now.",
+      "result": "Pass"
+    },
+    {
+      "id": "TC-18b",
+      "area": "Resilience",
+      "test": "Selling verdicts while ML service is stopped",
+      "expected": "200, listing-only verdicts",
+      "actual": "HTTP 200 – WAIT, WAIT, WAIT",
+      "result": "Pass"
+    }
+  ]
+}

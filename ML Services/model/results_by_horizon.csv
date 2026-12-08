@@ -1,0 +1,17 @@
+horizon_weeks,model,MAE,RMSE,R2,MAPE
+1,"Mean price per vegetable, market and type",122.727,182.185,-0.285,38.74
+1,4-week moving average,62.497,102.623,0.592,24.643
+1,Naive (last observed price),44.437,76.408,0.774,16.291
+1,Previous model (Random Forest),42.78,72.616,0.796,15.842
+1,Single model: gradient boosting,41.895,71.326,0.803,15.691
+1,Single model: extra trees,42.068,72.018,0.799,15.578
+1,Single model: ridge,42.376,72.844,0.795,15.741
+1,FreshLanka ensemble (new),41.78,71.574,0.802,15.535
+2,"Mean price per vegetable, market and type",121.775,181.124,-0.279,38.64
+2,4-week moving average,78.468,125.811,0.383,31.768
+2,Naive (last observed price),65.214,107.246,0.552,24.86
+2,FreshLanka ensemble (new),58.857,97.388,0.63,22.889
+4,"Mean price per vegetable, market and type",118.269,170.42,-0.295,38.437
+4,4-week moving average,98.456,149.308,0.006,43.468
+4,Naive (last observed price),91.436,141.828,0.103,37.749
+4,FreshLanka ensemble (new),76.221,115.875,0.401,31.712

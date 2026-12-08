@@ -1,0 +1,256 @@
+{
+  "model": "Ensemble of gradient boosting (absolute error), extra trees and ridge regression",
+  "target": "log(price h weeks ahead / last observed price)",
+  "horizons_weeks": [
+    1,
+    2,
+    4
+  ],
+  "range_coverage_target": 0.8,
+  "vegetables": [
+    "Beans",
+    "Brinjal",
+    "Cabbage",
+    "Carrot",
+    "Onion",
+    "Potato",
+    "Pumpkin",
+    "Snake Gourd",
+    "Tomato"
+  ],
+  "markets": [
+    "Dambulla",
+    "Pettah"
+  ],
+  "price_types": [
+    "Retail",
+    "Wholesale"
+  ],
+  "district_market": {
+    "Colombo": "Pettah",
+    "Gampaha": "Pettah",
+    "Kalutara": "Pettah",
+    "Galle": "Pettah",
+    "Matara": "Pettah",
+    "Hambantota": "Pettah",
+    "Ratnapura": "Pettah",
+    "Kegalle": "Pettah",
+    "Puttalam": "Pettah",
+    "Matale": "Dambulla",
+    "Kandy": "Dambulla",
+    "Nuwara Eliya": "Dambulla",
+    "Badulla": "Dambulla",
+    "Monaragala": "Dambulla",
+    "Anuradhapura": "Dambulla",
+    "Polonnaruwa": "Dambulla",
+    "Kurunegala": "Dambulla",
+    "Trincomalee": "Dambulla",
+    "Batticaloa": "Dambulla",
+    "Ampara": "Dambulla",
+    "Jaffna": "Dambulla",
+    "Kilinochchi": "Dambulla",
+    "Mannar": "Dambulla",
+    "Mullaitivu": "Dambulla",
+    "Vavuniya": "Dambulla"
+  },
+  "regions": [
+    "Ampara",
+    "Anuradhapura",
+    "Badulla",
+    "Batticaloa",
+    "Colombo",
+    "Galle",
+    "Gampaha",
+    "Hambantota",
+    "Jaffna",
+    "Kalutara",
+    "Kandy",
+    "Kegalle",
+    "Kilinochchi",
+    "Kurunegala",
+    "Mannar",
+    "Matale",
+    "Matara",
+    "Monaragala",
+    "Mullaitivu",
+    "Nuwara Eliya",
+    "Polonnaruwa",
+    "Puttalam",
+    "Ratnapura",
+    "Trincomalee",
+    "Vavuniya"
+  ],
+  "data": {
+    "source": "vegetablesSriLanka v1.1.0 (CRAN, 2026), weekly means of daily prices",
+    "observed_weekly_prices": 17320,
+    "series": 36,
+    "vegetables": [
+      "Beans",
+      "Brinjal",
+      "Cabbage",
+      "Carrot",
+      "Onion",
+      "Potato",
+      "Pumpkin",
+      "Snake Gourd",
+      "Tomato"
+    ],
+    "markets": [
+      "Dambulla",
+      "Pettah"
+    ],
+    "price_types": [
+      "Retail",
+      "Wholesale"
+    ],
+    "first_week": "2016-08-01",
+    "last_week": "2026-03-09",
+    "updates_rows": 0
+  },
+  "trained_at": "2026-11-21T05:42:58+00:00",
+  "evaluation_train_period": [
+    "2016-09-26",
+    "2023-12-25"
+  ],
+  "evaluation_test_period": [
+    "2024-01-01",
+    "2026-03-09"
+  ],
+  "test_mae": {
+    "1": 41.78,
+    "2": 58.86,
+    "4": 76.22
+  },
+  "test_mape": {
+    "1": 15.54,
+    "2": 22.89,
+    "4": 31.71
+  },
+  "naive_mae": {
+    "1": 44.44,
+    "2": 65.21,
+    "4": 91.44
+  },
+  "range_coverage": {
+    "1": 0.77,
+    "2": 0.778,
+    "4": 0.804
+  },
+  "typical_error_by_vegetable": {
+    "1": {
+      "Beans": {
+        "mae": 78.0,
+        "mape": 19.4
+      },
+      "Brinjal": {
+        "mae": 50.08,
+        "mape": 19.6
+      },
+      "Cabbage": {
+        "mae": 33.21,
+        "mape": 15.4
+      },
+      "Carrot": {
+        "mae": 67.67,
+        "mape": 18.5
+      },
+      "Onion": {
+        "mae": 21.06,
+        "mape": 9.9
+      },
+      "Potato": {
+        "mae": 19.98,
+        "mape": 6.6
+      },
+      "Pumpkin": {
+        "mae": 14.63,
+        "mape": 11.6
+      },
+      "Snake Gourd": {
+        "mae": 30.22,
+        "mape": 14.3
+      },
+      "Tomato": {
+        "mae": 60.68,
+        "mape": 24.1
+      }
+    },
+    "2": {
+      "Beans": {
+        "mae": 105.43,
+        "mape": 27.5
+      },
+      "Brinjal": {
+        "mae": 75.36,
+        "mape": 30.2
+      },
+      "Cabbage": {
+        "mae": 48.02,
+        "mape": 23.8
+      },
+      "Carrot": {
+        "mae": 91.37,
+        "mape": 25.5
+      },
+      "Onion": {
+        "mae": 29.12,
+        "mape": 14.4
+      },
+      "Potato": {
+        "mae": 26.87,
+        "mape": 9.0
+      },
+      "Pumpkin": {
+        "mae": 22.67,
+        "mape": 18.4
+      },
+      "Snake Gourd": {
+        "mae": 45.7,
+        "mape": 21.0
+      },
+      "Tomato": {
+        "mae": 84.41,
+        "mape": 35.7
+      }
+    },
+    "4": {
+      "Beans": {
+        "mae": 130.75,
+        "mape": 35.6
+      },
+      "Brinjal": {
+        "mae": 86.45,
+        "mape": 35.2
+      },
+      "Cabbage": {
+        "mae": 63.92,
+        "mape": 34.5
+      },
+      "Carrot": {
+        "mae": 114.26,
+        "mape": 36.9
+      },
+      "Onion": {
+        "mae": 44.22,
+        "mape": 21.6
+      },
+      "Potato": {
+        "mae": 36.19,
+        "mape": 12.4
+      },
+      "Pumpkin": {
+        "mae": 34.28,
+        "mape": 29.0
+      },
+      "Snake Gourd": {
+        "mae": 58.94,
+        "mape": 27.7
+      },
+      "Tomato": {
+        "mae": 115.89,
+        "mape": 51.8
+      }
+    }
+  },
+  "feature_count": 29
+}

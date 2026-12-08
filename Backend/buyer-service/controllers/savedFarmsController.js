@@ -16,7 +16,7 @@ async function getSavedFarms(req, res) {
               COUNT(v.id)::int AS active_listings
        FROM saved_farms sf
        JOIN farmers f ON sf.farmer_id = f.id
-       LEFT JOIN vegetables v ON v.farmer_id = f.id
+       LEFT JOIN vegetables v ON v.farmer_id = f.id AND v.is_active AND v.quantity > 0
        WHERE sf.buyer_id = $1
        GROUP BY sf.id, f.id
        ORDER BY sf.created_at DESC`,
@@ -34,7 +34,9 @@ async function saveFarm(req, res) {
   try {
     const { farmer_id } = req.body;
     const buyerId = req.user.id;
-    if (!farmer_id) return res.status(400).json({ success: false, error: "farmer_id required" });
+    if (!/^\d{1,9}$/.test(String(farmer_id || ""))) return res.status(400).json({ success: false, error: "A valid farmer_id is required." });
+    const exists = await pool.query("SELECT 1 FROM farmers WHERE id = $1", [farmer_id]);
+    if (!exists.rows.length) return res.status(404).json({ success: false, error: "Farmer not found." });
     await pool.query(
       `INSERT INTO saved_farms (buyer_id, farmer_id) VALUES ($1, $2) ON CONFLICT DO NOTHING`,
       [buyerId, farmer_id]

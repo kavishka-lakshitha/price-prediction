@@ -6,8 +6,7 @@
 
 const express = require("express");
 const router  = express.Router();
-const jwt     = require("jsonwebtoken");
-const { getVerdictsForFarmer, getVerdicts } = require("../controllers/sellingAgentController");
+const { getVerdictsForFarmer } = require("../controllers/sellingAgentController");
 const { getFreshnessAlertsForFarmer } = require("../controllers/freshnessAgentController");
 
 const ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY;
@@ -60,18 +59,8 @@ days-since-harvest data, not estimates). For each:
   general guidelines, not guarantees, and you should say so if relevant`;
 
 // ─── AUTH MIDDLEWARE ──────────────────────────────────────────────────────────
-const JWT_SECRET = process.env.JWT_SECRET || "your_jwt_secret";
-
-function authMiddleware(req, res, next) {
-  const token = req.headers.authorization?.split(" ")[1];
-  if (!token) return res.status(401).json({ error: "No token" });
-  try {
-    req.user = jwt.verify(token, JWT_SECRET);
-    next();
-  } catch {
-    return res.status(401).json({ error: "Invalid token" });
-  }
-}
+// JWT + farmer-role check (no default secret; the user id comes from the token)
+const authMiddleware = require("../middleware/farmerAuth");
 
 // ─── RATE LIMIT (simple in-memory) ───────────────────────────────────────────
 const rateLimitMap = new Map();
@@ -134,11 +123,14 @@ router.post("/ai/chat", authMiddleware, rateLimit, async (req, res) => {
   const { messages } = req.body;
 
   if (!messages || !Array.isArray(messages) || messages.length === 0) {
-    return res.status(400).json({ error: "messages array is required" });
+    return res.status(400).json({ success: false, error: "messages array is required" });
   }
   for (const msg of messages) {
-    if (!["user", "assistant"].includes(msg.role) || typeof msg.content !== "string") {
-      return res.status(400).json({ error: "Invalid message format" });
+    if (!msg || !["user", "assistant"].includes(msg.role) || typeof msg.content !== "string" || !msg.content.trim()) {
+      return res.status(400).json({ success: false, error: "Invalid message format" });
+    }
+    if (msg.content.length > 2000) {
+      return res.status(400).json({ success: false, error: "Each message can be at most 2000 characters." });
     }
   }
 
@@ -156,15 +148,22 @@ router.post("/ai/chat", authMiddleware, rateLimit, async (req, res) => {
     console.log(`AI Chat - User ${req.user.id} - Tokens: ${usage?.input_tokens}in ${usage?.output_tokens}out`);
     res.json({ content: [{ type: "text", text }], usage });
   } catch (err) {
-    res.status(err.status || 500).json({ error: err.message || "Server error. Please try again." });
+    res.status(err.status || 500).json({ success: false, error: err.message || "Server error. Please try again." });
   }
 });
 
 // GET /api/ai/verdicts?farmerId=1&district=Colombo
 // Lightweight — no LLM call. Returns SELL_NOW / WAIT / FIND_BUYER per listing
 // for rendering badges directly in the UI (fast, free, always available).
-router.get("/ai/verdicts", async (req, res) => {
-  return getVerdicts(req, res);
+router.get("/ai/verdicts", authMiddleware, async (req, res) => {
+  try {
+    // a farmer can only see the verdicts for their own listings (id from the token)
+    const data = await getVerdictsForFarmer(req.user.id, req.query.district);
+    res.json({ success: true, data });
+  } catch (err) {
+    console.error("getVerdicts error:", err.message);
+    res.status(500).json({ success: false, error: "Could not compute selling verdicts." });
+  }
 });
 
 // ─── AI SELLING ASSISTANT AGENT ───────────────────────────────────────────────
@@ -174,8 +173,8 @@ router.get("/ai/verdicts", async (req, res) => {
 // real data (listing age, ML price trend, real demand) — Claude is only used
 // afterwards to explain those verdicts in plain bilingual language.
 router.post("/ai/selling-advice", authMiddleware, rateLimit, async (req, res) => {
-  const { farmerId, district } = req.body;
-  if (!farmerId) return res.status(400).json({ error: "farmerId is required" });
+  const farmerId = req.user.id; // from the verified token
+  const { district } = req.body;
 
   try {
     const verdicts = await getVerdictsForFarmer(farmerId, district);
@@ -206,7 +205,7 @@ router.post("/ai/selling-advice", authMiddleware, rateLimit, async (req, res) =>
     res.json({ content: [{ type: "text", text }], usage, verdicts });
   } catch (err) {
     console.error("Selling advice error:", err.message);
-    res.status(err.status || 500).json({ error: err.message || "Could not generate selling advice." });
+    res.status(err.status || 500).json({ success: false, error: err.message || "Could not generate selling advice." });
   }
 });
 
@@ -216,8 +215,7 @@ router.post("/ai/selling-advice", authMiddleware, rateLimit, async (req, res) =>
 // Real harvest-age data computed in code -> Claude turns it into a concrete
 // bilingual action plan for aging/at-risk listings.
 router.post("/ai/freshness-advice", authMiddleware, rateLimit, async (req, res) => {
-  const { farmerId } = req.body;
-  if (!farmerId) return res.status(400).json({ error: "farmerId is required" });
+  const farmerId = req.user.id; // from the verified token
 
   try {
     const alerts = await getFreshnessAlertsForFarmer(farmerId);

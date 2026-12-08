@@ -7,6 +7,9 @@ import { Ionicons } from "@expo/vector-icons";
 import { BASE_URL, FARMER_URL } from "../../config";
 import buyerTheme from "../../theme/buyer";
 import { vegetableImage } from "../../constants/images";
+import { useCart } from "../../context/CartContext";
+import { useSession } from "../../context/AuthContext";
+import { useFeedback } from "../../components/feedback";
 
 const { colors, spacing, radius, fonts, shadow } = buyerTheme;
 
@@ -38,6 +41,9 @@ export default function VegetableDetailScreen({ navigation, route }) {
   const [qty, setQty]             = useState(1);
   const [activePhoto, setActivePhoto] = useState(0);
   const [imgFailed, setImgFailed] = useState(false);
+  const cart = useCart();
+  const session = useSession(route);
+  const { toast } = useFeedback();
 
   function normalize(raw) {
     if (!raw) return null;
@@ -72,9 +78,11 @@ export default function VegetableDetailScreen({ navigation, route }) {
 
   useEffect(() => {
     if (passedListing) {
+      // show what we already have instantly, then refresh stock/price from the server
       setVegetable(normalize(passedListing));
       setFarmer(normalizeFarmer(passedListing));
       setLoading(false);
+      if (passedListing.id) fetchVegetableDetail(passedListing.id, true);
     } else if (vegetableId) {
       fetchVegetableDetail();
     } else {
@@ -84,37 +92,62 @@ export default function VegetableDetailScreen({ navigation, route }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [vegetableId]);
 
-  async function fetchVegetableDetail() {
+  async function fetchVegetableDetail(idArg, silent = false) {
+    const vid = idArg || vegetableId || passedListing?.id;
     try {
-      setLoading(true);
+      if (!silent) setLoading(true);
       setError(null);
-      const res = await fetch(`${BASE_URL}/listings/vegetables/${vegetableId}`, {
+      const res = await fetch(`${BASE_URL}/listings/vegetables/${vid}`, {
         headers: { "ngrok-skip-browser-warning": "true" },
       });
       const data = await res.json();
       if (!data.success) throw new Error(data.error || `Server error: ${res.status}`);
-      setVegetable(normalize(data.data));
+      const v = normalize(data.data);
+      setVegetable(v);
+      setQty((q) => Math.max(Math.min(q, v.quantity), Math.min(1, v.quantity)));
       setFarmer(normalizeFarmer(data.data));
     } catch (err) {
       console.error("VegetableDetail fetch error:", err.message);
-      setError("Could not load this listing. Check your connection and try again.");
+      if (!silent) setError("Could not load this listing. Check your connection and try again.");
+      else if (/no longer/i.test(err.message)) setVegetable((v) => (v ? { ...v, quantity: 0 } : v));
     } finally {
       setLoading(false);
     }
   }
 
-  function handleBuyNow() {
-    if (!vegetable) return;
-    navigation.navigate("PlaceOrder", {
-      listing: {
-        id: vegetable.id,
-        name: vegetable.name,
-        price_per_kg: vegetable.price,
-        available_kg: vegetable.quantity,
-      },
+  // The cart item keeps what the cart/checkout screens need to show; the server
+  // re-reads price and stock at checkout.
+  function cartItem() {
+    return {
+      vegetable_id: vegetable.id,
+      name: vegetable.name,
+      price: vegetable.price,
+      available: vegetable.quantity,
       quantity: qty,
-      token, buyerId: buyerId || id, id: buyerId || id,
-    });
+      farmer_id: vegetable.farmer_id,
+      farm_name: farmer?.farm_name || `${farmer?.first_name || ""} ${farmer?.last_name || ""}`.trim(),
+      district: vegetable.district,
+      photo: hasPhotos ? photoUrl(vegetable.photos[0]) : null,
+    };
+  }
+
+  function checkQty() {
+    if (!(qty > 0)) { toast("Choose a quantity first.", "error"); return false; }
+    if (qty > vegetable.quantity) { toast(`Only ${vegetable.quantity} kg available.`, "error"); return false; }
+    return true;
+  }
+
+  function handleAddToCart() {
+    if (!vegetable || !checkQty()) return;
+    const r = cart.add(cartItem());
+    if (!r.ok) toast(r.error, "error");
+    else toast(`${vegetable.name} added to cart (${r.quantity} kg)`, "success");
+  }
+
+  // "Buy now" checks out just this item without touching the cart
+  function handleBuyNow() {
+    if (!vegetable || !checkQty()) return;
+    navigation.navigate("Checkout", { items: [cartItem()], buyNow: true, token: session.token, buyerId: session.buyerId });
   }
 
   // Photos
@@ -150,7 +183,7 @@ export default function VegetableDetailScreen({ navigation, route }) {
       <View style={styles.centered}>
         <Ionicons name="alert-circle-outline" size={48} color={colors.danger} />
         <Text style={styles.errorText}>{error}</Text>
-        <TouchableOpacity style={styles.retryBtn} onPress={fetchVegetableDetail}>
+        <TouchableOpacity style={styles.retryBtn} onPress={() => fetchVegetableDetail()}>
           <Text style={styles.retryText}>Retry</Text>
         </TouchableOpacity>
       </View>
@@ -184,8 +217,16 @@ export default function VegetableDetailScreen({ navigation, route }) {
           <View style={styles.heroScrim} />
 
           {/* Back button */}
-          <TouchableOpacity style={styles.backBtn} onPress={() => navigation?.goBack()} activeOpacity={0.8}>
+          <TouchableOpacity style={styles.backBtn} onPress={() => navigation?.goBack()} activeOpacity={0.8} accessibilityLabel="Back">
             <Ionicons name="arrow-back" size={20} color={colors.textDark} />
+          </TouchableOpacity>
+
+          {/* Cart button with item count */}
+          <TouchableOpacity style={styles.heroCartBtn} onPress={() => navigation.navigate("CartScreen")} activeOpacity={0.8} accessibilityLabel="Open cart">
+            <Ionicons name="cart-outline" size={20} color={colors.textDark} />
+            {cart.count > 0 ? (
+              <View style={styles.cartBadge}><Text style={styles.cartBadgeText}>{cart.count}</Text></View>
+            ) : null}
           </TouchableOpacity>
 
           {/* Harvest badge */}
@@ -261,20 +302,22 @@ export default function VegetableDetailScreen({ navigation, route }) {
                 <View style={styles.farmerInfo}>
                   <Text style={styles.farmerName}>{farmer.first_name} {farmer.last_name}</Text>
                   <Text style={styles.farmerMeta}>{farmer.farm_name}</Text>
-                  <Text style={styles.farmerMeta}>{farmer.district} • {farmer.farming_practice}</Text>
+                  <Text style={styles.farmerMeta}>{[farmer.district, farmer.farming_practice].filter(Boolean).join(" • ")}</Text>
                 </View>
                 <TouchableOpacity
                   style={styles.actionBtn}
+                  accessibilityLabel="Call farmer"
                   onPress={() => farmer.mobile && Linking.openURL(`tel:${farmer.mobile}`)}
                 >
                   <Ionicons name="call-outline" size={18} color={colors.green700} />
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={[styles.actionBtn, { marginLeft: 8 }]}
+                  accessibilityLabel="Chat with farmer"
                   onPress={() => navigation.navigate("ChatScreen", {
                     farmerId: vegetable.farmer_id,
                     farmerName: farmer.farm_name || `${farmer.first_name} ${farmer.last_name}`,
-                    token, buyerId: buyerId || id,
+                    token: session.token, buyerId: session.buyerId,
                   })}
                 >
                   <Ionicons name="chatbubble-outline" size={18} color={colors.green700} />
@@ -292,22 +335,34 @@ export default function VegetableDetailScreen({ navigation, route }) {
       </ScrollView>
 
       {/* ── Sticky action bar ── */}
-      <View style={styles.footer}>
-        <View style={styles.qtyBox}>
-          <TouchableOpacity onPress={() => setQty(Math.max(1, qty - 1))}>
-            <Text style={styles.qtyBtn}>−</Text>
+      {vegetable.quantity <= 0 ? (
+        <View style={styles.footer}>
+          <View style={[styles.cartBtn, { flex: 1, backgroundColor: colors.textMuted }]}>
+            <Text style={styles.cartText}>Sold out</Text>
+          </View>
+        </View>
+      ) : (
+        <View style={styles.footer}>
+          <View style={styles.qtyBox}>
+            <TouchableOpacity onPress={() => setQty(Math.max(Math.min(1, vegetable.quantity), qty - 1))} accessibilityLabel="Decrease quantity">
+              <Text style={[styles.qtyBtn, qty <= 1 && { opacity: 0.35 }]}>−</Text>
+            </TouchableOpacity>
+            <Text style={styles.qtyText}>{qty} kg</Text>
+            <TouchableOpacity onPress={() => setQty(Math.min(vegetable.quantity, qty + 1))} accessibilityLabel="Increase quantity">
+              <Text style={[styles.qtyBtn, qty + 1 > vegetable.quantity && { opacity: 0.35 }]}>+</Text>
+            </TouchableOpacity>
+          </View>
+
+          <TouchableOpacity style={styles.addBtn} onPress={handleAddToCart} activeOpacity={0.85} accessibilityLabel="Add to cart">
+            <Ionicons name="cart-outline" size={20} color={colors.green700} />
           </TouchableOpacity>
-          <Text style={styles.qtyText}>{qty} kg</Text>
-          <TouchableOpacity onPress={() => setQty(Math.min(vegetable.quantity, qty + 1))}>
-            <Text style={styles.qtyBtn}>+</Text>
+
+          <TouchableOpacity style={styles.cartBtn} onPress={handleBuyNow} activeOpacity={0.85}>
+            <Ionicons name="flash-outline" size={18} color="#fff" />
+            <Text style={styles.cartText}> Buy Now</Text>
           </TouchableOpacity>
         </View>
-
-        <TouchableOpacity style={styles.cartBtn} onPress={handleBuyNow} activeOpacity={0.85}>
-          <Ionicons name="cart-outline" size={18} color="#fff" />
-          <Text style={styles.cartText}> Buy Now</Text>
-        </TouchableOpacity>
-      </View>
+      )}
     </View>
   );
 }
@@ -339,8 +394,16 @@ const styles = StyleSheet.create({
     ...shadow.soft,
   },
 
+  heroCartBtn: {
+    position: "absolute", top: 54, right: 20, zIndex: 20,
+    backgroundColor: "rgba(255,255,255,0.95)",
+    width: 40, height: 40, borderRadius: radius.md,
+    alignItems: "center", justifyContent: "center",
+    ...shadow.soft,
+  },
+
   harvestBadge: {
-    position: "absolute", top: 56, right: 20, zIndex: 20,
+    position: "absolute", top: 104, right: 20, zIndex: 20,
     backgroundColor: "rgba(255,255,255,0.94)",
     paddingHorizontal: 11, paddingVertical: 6, borderRadius: radius.sm,
     flexDirection: "row", alignItems: "center",
@@ -429,4 +492,7 @@ const styles = StyleSheet.create({
     ...shadow.soft,
   },
   cartText: { color: "#fff", fontFamily: fonts.bold, fontSize: 15 },
+  addBtn: { width: 50, height: 50, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.green600, alignItems: "center", justifyContent: "center", marginRight: 10, backgroundColor: "#fff" },
+  cartBadge: { position: "absolute", top: -4, right: -4, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: colors.danger || "#D32F2F", alignItems: "center", justifyContent: "center", paddingHorizontal: 4 },
+  cartBadgeText: { color: "#fff", fontSize: 10, fontFamily: fonts.bold },
 });

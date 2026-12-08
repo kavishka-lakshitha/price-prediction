@@ -169,7 +169,7 @@ export default function ForgotPassword({ navigation, route }) {
             borderBottomRightRadius: 28,
           }}
         >
-          <TouchableOpacity
+          <TouchableOpacity accessibilityLabel="Back"
             onPress={() => navigation.goBack()}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             style={{
@@ -392,7 +392,7 @@ export default function ForgotPassword({ navigation, route }) {
             </View>
           )}
 
-          <TouchableOpacity
+          <TouchableOpacity accessibilityLabel="Back"
             onPress={() => navigation.goBack()}
             style={{ alignItems: "center", paddingVertical: 20 }}
           >

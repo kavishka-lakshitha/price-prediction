@@ -1,129 +1,135 @@
 // Pages/Farmer/FarmerNotifications.js
-import React, { useState, useEffect, useCallback } from "react";
-import {
-  View, Text, ScrollView, TouchableOpacity, StatusBar,
-  ActivityIndicator,
-} from "react-native";
-import {
-  useFonts, Poppins_400Regular, Poppins_500Medium,
-  Poppins_600SemiBold, Poppins_700Bold, Poppins_800ExtraBold,
-} from "@expo-google-fonts/poppins";
+// Two kinds of notifications in one place:
+//   • Orders & payments — stored in the notifications table (new order, cancelled, paid)
+//   • Price alerts      — worked out live from the farmer's watchlist + price forecast
+import React, { useCallback, useState } from "react";
+import { View, Text, ScrollView, TouchableOpacity, StatusBar, StyleSheet, RefreshControl } from "react-native";
+import { useFocusEffect } from "@react-navigation/native";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
-import { FARMER_URL } from "../../config";
+import { colors, spacing, radius, fonts, shadow } from "../../theme";
+import { useSession } from "../../context/AuthContext";
 import { useLanguage } from "../../i18n/LanguageContext";
+import { farmerApi } from "../../services/api";
+import { ErrorState } from "../../components/feedback";
+import { Loader } from "../../components/ui";
 
-const THEME = {
-  primary: "#4a6741", bg: "#f7f9f4", card: "#ffffff", border: "#dce8dc",
-  textDark: "#1c3d1a", textLight: "#7a9e76",
-  up: "#2E7D32", upBg: "#E8F5E9",
-  down: "#c0392b", downBg: "#fdecea",
+const ICONS = {
+  order: { icon: "package-variant", color: colors.info, bg: colors.infoBg },
+  payment: { icon: "credit-card-check-outline", color: colors.green700, bg: colors.green100 },
+  default: { icon: "bell-outline", color: colors.amberText, bg: colors.amberBg },
+};
+const timeAgo = (d) => {
+  const m = Math.floor((Date.now() - new Date(d)) / 60000);
+  if (m < 1) return "Just now"; if (m < 60) return `${m}m ago`; if (m < 1440) return `${Math.floor(m / 60)}h ago`;
+  return `${Math.floor(m / 1440)}d ago`;
 };
 
 export default function FarmerNotifications({ navigation, route }) {
-  const farmerId = route?.params?.farmerId || route?.params?.id;
+  const session = useSession(route);
+  const { t } = useLanguage();
+  const [notes, setNotes] = useState([]);
   const [alerts, setAlerts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState(null);
-  const { t } = useLanguage();
-
-  const [fontsLoaded] = useFonts({
-    Poppins_400Regular, Poppins_500Medium, Poppins_600SemiBold, Poppins_700Bold, Poppins_800ExtraBold,
-  });
 
   const load = useCallback(async () => {
-    if (!farmerId) { setLoading(false); return; }
-    setLoading(true);
     setError(null);
     try {
-      const res  = await fetch(`${FARMER_URL}/api/watchlist/alerts?farmerId=${farmerId}`, {
-        headers: { "ngrok-skip-browser-warning": "true" },
-      });
-      const data = await res.json();
-      if (data.success) setAlerts(data.data);
-      else setError(data.error || "Could not load notifications.");
-    } catch {
-      setError("Could not reach the server. Check your connection.");
+      const [n, a] = await Promise.all([
+        farmerApi.get("/api/notifications", { token: session.token }),
+        farmerApi.get("/api/watchlist/alerts", { token: session.token }).catch(() => ({ data: [] })),
+      ]);
+      setNotes(n.data || []);
+      setAlerts(a.data || []);
+    } catch (e) {
+      setError(e.message);
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
-  }, [farmerId]);
+  }, [session.token]);
 
-  useEffect(() => { load(); }, [load]);
+  useFocusEffect(useCallback(() => { load(); }, [load]));
 
-  if (!fontsLoaded) return null;
+  async function markAll() {
+    try { await farmerApi.patch("/api/notifications/read-all", undefined, { token: session.token }); setNotes((x) => x.map((n) => ({ ...n, is_read: true }))); } catch {}
+  }
+  async function open(n) {
+    if (!n.is_read) farmerApi.patch(`/api/notifications/${n.id}/read`, undefined, { token: session.token }).catch(() => {});
+    setNotes((x) => x.map((y) => (y.id === n.id ? { ...y, is_read: true } : y)));
+    if (n.order_id) navigation.navigate("ViewOrders", { farmerId: session.farmerId, token: session.token, district: session.district });
+  }
+
+  const unread = notes.filter((n) => !n.is_read).length;
 
   return (
-    <View style={{ flex: 1, backgroundColor: THEME.bg }}>
-      <StatusBar barStyle="dark-content" backgroundColor={THEME.bg} />
-
-      <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 20, paddingTop: 52, paddingBottom: 14, gap: 12 }}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Ionicons name="arrow-back" size={22} color={THEME.textDark} />
-        </TouchableOpacity>
-        <View>
-          <Text style={{ fontSize: 20, fontFamily: "Poppins_800ExtraBold", color: THEME.textDark }}>
-            🔔 {t("priceAlerts")}
-          </Text>
-          <Text style={{ fontSize: 12, fontFamily: "Poppins_400Regular", color: THEME.textLight }}>
-            From your watchlist
-          </Text>
+    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+      <StatusBar barStyle="dark-content" />
+      <View style={s.header}>
+        <TouchableOpacity onPress={() => navigation.goBack()} style={s.iconBtn} accessibilityLabel="Back"><Ionicons name="arrow-back" size={20} color={colors.textStrong} /></TouchableOpacity>
+        <View style={{ flex: 1 }}>
+          <Text style={s.title}>Notifications</Text>
+          <Text style={s.subtitle}>{unread ? `${unread} unread` : "You're all caught up"}</Text>
         </View>
+        {unread ? <TouchableOpacity onPress={markAll}><Text style={s.markAll}>Mark all read</Text></TouchableOpacity> : null}
       </View>
 
-      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
-        {loading ? (
-          <View style={{ alignItems: "center", marginTop: 60 }}>
-            <ActivityIndicator size="large" color={THEME.primary} />
-          </View>
-        ) : error ? (
-          <View style={{ alignItems: "center", marginTop: 60, gap: 10 }}>
-            <Text style={{ color: THEME.textLight, fontFamily: "Poppins_500Medium" }}>{error}</Text>
-            <TouchableOpacity onPress={load}>
-              <Text style={{ color: THEME.primary, fontFamily: "Poppins_700Bold" }}>Retry</Text>
-            </TouchableOpacity>
-          </View>
-        ) : alerts.length === 0 ? (
-          <View style={{ alignItems: "center", marginTop: 60, gap: 10, paddingHorizontal: 30 }}>
-            <MaterialCommunityIcons name="bell-sleep-outline" size={40} color={THEME.textLight} />
-            <Text style={{ color: THEME.textLight, fontFamily: "Poppins_600SemiBold", textAlign: "center" }}>
-              No alerts right now
-            </Text>
-            <Text style={{ color: THEME.textLight, fontFamily: "Poppins_400Regular", fontSize: 12, textAlign: "center" }}>
-              Star a vegetable in Market Prices to get notified when its price is predicted to move.
-            </Text>
-          </View>
-        ) : (
-          alerts.map((a, i) => {
-            const isUp = a.trend === "up";
+      {loading ? <Loader label="Loading…" /> : error ? <ErrorState message={error} onRetry={() => { setLoading(true); load(); }} /> : (
+        <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingTop: spacing.xs, paddingBottom: 40 }}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} tintColor={colors.green600} />}>
+          <Text style={s.section}>ORDERS & PAYMENTS</Text>
+          {notes.length === 0 ? <Text style={s.none}>No order notifications yet. You'll be told here when a buyer orders.</Text> : notes.map((n) => {
+            const cfg = ICONS[n.type] || ICONS.default;
             return (
-              <View key={i} style={{
-                flexDirection: "row", gap: 12, alignItems: "flex-start",
-                backgroundColor: THEME.card, borderRadius: 14, padding: 14, marginBottom: 10,
-                borderWidth: 1, borderColor: THEME.border,
-              }}>
-                <View style={{
-                  width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center",
-                  backgroundColor: isUp ? THEME.upBg : THEME.downBg,
-                }}>
-                  <MaterialCommunityIcons
-                    name={isUp ? "trending-up" : "trending-down"}
-                    size={18}
-                    color={isUp ? THEME.up : THEME.down}
-                  />
+              <TouchableOpacity key={n.id} activeOpacity={0.85} onPress={() => open(n)} style={[s.card, !n.is_read && s.unread]}>
+                <View style={[s.icon, { backgroundColor: cfg.bg }]}><MaterialCommunityIcons name={cfg.icon} size={20} color={cfg.color} /></View>
+                <View style={{ flex: 1 }}>
+                  <Text style={s.cardTitle}>{n.title}</Text>
+                  <Text style={s.cardMsg}>{n.message}</Text>
+                  <Text style={s.time}>{timeAgo(n.created_at)}</Text>
+                </View>
+                {!n.is_read ? <View style={s.dot} /> : null}
+              </TouchableOpacity>
+            );
+          })}
+
+          <Text style={[s.section, { marginTop: spacing.lg }]}>{(t("priceAlerts") || "Price alerts").toUpperCase()}</Text>
+          {alerts.length === 0 ? (
+            <Text style={s.none}>No price alerts. Star a vegetable in Market Prices to be told when its price is forecast to move by 5% or more.</Text>
+          ) : alerts.map((a, i) => {
+            const up = a.trend === "up";
+            return (
+              <View key={i} style={s.card}>
+                <View style={[s.icon, { backgroundColor: up ? colors.green100 : colors.dangerBg }]}>
+                  <MaterialCommunityIcons name={up ? "trending-up" : "trending-down"} size={20} color={up ? colors.green700 : colors.danger} />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={{ fontSize: 13, fontFamily: "Poppins_700Bold", color: THEME.textDark }}>
-                    {a.vegetable} · {a.district}
-                  </Text>
-                  <Text style={{ fontSize: 12, fontFamily: "Poppins_400Regular", color: THEME.textLight, marginTop: 2, lineHeight: 17 }}>
-                    {a.message}
-                  </Text>
+                  <Text style={s.cardTitle}>{a.vegetable} · {a.district}</Text>
+                  <Text style={s.cardMsg}>{a.message}</Text>
                 </View>
               </View>
             );
-          })
-        )}
-      </ScrollView>
+          })}
+        </ScrollView>
+      )}
     </View>
   );
 }
+
+const s = StyleSheet.create({
+  header: { flexDirection: "row", alignItems: "center", gap: spacing.sm, paddingHorizontal: spacing.lg, paddingTop: 52, paddingBottom: spacing.sm },
+  iconBtn: { width: 40, height: 40, borderRadius: radius.md, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center", ...shadow.soft },
+  title: { fontFamily: fonts.bold, fontSize: 20, color: colors.textDark },
+  subtitle: { fontFamily: fonts.regular, fontSize: 12.5, color: colors.textSub },
+  markAll: { fontFamily: fonts.semibold, fontSize: 12.5, color: colors.green700 },
+  section: { fontFamily: fonts.semibold, fontSize: 11, letterSpacing: 1, color: colors.textMuted, marginBottom: spacing.xs },
+  none: { fontFamily: fonts.regular, fontSize: 13, color: colors.textSub, lineHeight: 19, backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.md },
+  card: { flexDirection: "row", gap: spacing.sm, alignItems: "flex-start", backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.md, marginBottom: spacing.xs, borderWidth: 1, borderColor: "transparent", ...shadow.soft },
+  unread: { borderColor: colors.green300, backgroundColor: "#FBFFF8" },
+  icon: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
+  cardTitle: { fontFamily: fonts.bold, fontSize: 13.5, color: colors.textDark },
+  cardMsg: { fontFamily: fonts.regular, fontSize: 12.5, color: colors.textSub, lineHeight: 18, marginTop: 2 },
+  time: { fontFamily: fonts.regular, fontSize: 11, color: colors.textMuted, marginTop: 4 },
+  dot: { width: 9, height: 9, borderRadius: 5, backgroundColor: colors.green600, marginTop: 4 },
+});

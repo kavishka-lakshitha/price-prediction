@@ -19,12 +19,12 @@ export const local = {
 const u = (id, w = 1200) =>
   `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=80`;
 
-export const remote = {
-  // Heroes / banners
-  farmField:   u("1500937386664-56d1dfef3854", 1400),
-  freshMarket: u("1542838132-92c53300491e", 1400),
-  harvest:     u("1464226184884-fa280b87c399", 1400),
-  delivery:    u("1595246140625-573b715d11dc", 1400),
+export const remote = { 
+  // Heroes / banners 
+  farmField:   u("1500382017468-3624e23e91ad", 1600), 
+  freshMarket: u("1542838132-92c53300491e", 1400), 
+  harvest:     u("1464226184884-fa280b87c399", 1400), 
+  delivery:    u("1595246140625-573b715d11dc", 1400), 
 
   // Empty / informational states
   emptyBasket: u("1518843875459-f738682238a6", 800),

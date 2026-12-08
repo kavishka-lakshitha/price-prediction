@@ -6,48 +6,14 @@
 // plain bilingual language — it never decides the verdict itself.
 
 const { pool } = require('../utils/db');
-const { predictOne, getMeta } = require('./predictionController');
+const { predictOne, getMeta, normalizeVegetable } = require('./predictionController');
 
-const STALE_DAYS = 3; // a listing sitting this long without being renewed is "stale"
+const { STALE_DAYS, computeVerdict } = require('../utils/sellingRules');
 
 function daysSince(date) {
   if (!date) return 0;
   const ms = Date.now() - new Date(date).getTime();
   return Math.max(0, Math.floor(ms / (1000 * 60 * 60 * 24)));
-}
-
-function computeVerdict({ daysListed, trend, demand }) {
-  const isStale = daysListed >= STALE_DAYS;
-
-  if (isStale && (trend === "down" || demand === "Low")) {
-    return {
-      verdict: "SELL_NOW",
-      waitDays: null,
-      reason: `Listed ${daysListed} day(s), and ${trend === "down" ? "price is trending down" : "demand is low"} — selling now avoids losing more value.`,
-    };
-  }
-  if (isStale) {
-    return {
-      verdict: "FIND_BUYER",
-      waitDays: null,
-      reason: `Listed ${daysListed} day(s) with no obvious price problem — the issue is likely visibility. Try Buyer Matching or lowering the price ~5% to attract interest.`,
-    };
-  }
-  if (trend === "up" && demand !== "Low") {
-    return {
-      verdict: "WAIT",
-      // The ML model gives a single-point prediction, not a multi-day forecast,
-      // so this is a recommended check-in window (re-run the prediction then),
-      // not a guaranteed number of days to a better price.
-      waitDays: 2,
-      reason: `Still fresh (${daysListed} day(s) listed) and price is trending up — check back in ~2 days, holding a bit longer may get a better price.`,
-    };
-  }
-  return {
-    verdict: "WAIT",
-    waitDays: 3,
-    reason: `Still fresh (${daysListed} day(s) listed). No urgent signal yet — recheck in ~3 days.`,
-  };
 }
 
 // Core function: real listings + real predictions + real age -> verdicts.
@@ -70,9 +36,10 @@ async function getVerdictsForFarmer(farmerId, district) {
 
       let trend = null, demand = null, predictedPrice = null, dataSource = "listing-only";
 
-      if (meta.vegetables.includes(listing.name)) {
+      const modelVegetable = meta.vegetables.includes(listing.name) ? listing.name : normalizeVegetable(listing.name);
+      if (modelVegetable && meta.vegetables.includes(modelVegetable)) {
         try {
-          const pred = await predictOne(listing.name, listingDistrict, meta.vegetables);
+          const pred = await predictOne(modelVegetable, listingDistrict, meta.vegetables);
           trend = pred.trend;
           demand = pred.demand;
           predictedPrice = pred.predictedPrice;
@@ -97,7 +64,7 @@ async function getVerdictsForFarmer(farmerId, district) {
         verdict,     // "SELL_NOW" | "WAIT" | "FIND_BUYER"
         waitDays,    // number of days suggested to wait/recheck (only set for WAIT)
         reason,
-        dataSource,  // "real" | "limited" | "estimated" | "listing-only"
+        dataSource,  // "market" | "marketplace" | "outdated" | "listing-only"
       };
     })
   );
