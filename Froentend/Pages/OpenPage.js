@@ -1,11 +1,6 @@
 import React from "react";
-import {
-  View,
-  Text,
-  ImageBackground,
-  TouchableOpacity,
-  StatusBar,
-} from "react-native";
+import { View, ImageBackground, TouchableOpacity, StatusBar } from "react-native";
+import { Text } from "../i18n/autoTranslate"; // shows the text in Sinhala when Sinhala is selected
 import { useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";

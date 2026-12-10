@@ -1,9 +1,7 @@
 // Pages/Farmer/PricePrediction.js
 import React, { useState, useEffect, useCallback } from "react";
-import {
-  View, Text, ScrollView, TouchableOpacity, StatusBar,
-  ActivityIndicator, Dimensions, StyleSheet,
-} from "react-native";
+import { View, ScrollView, TouchableOpacity, StatusBar, ActivityIndicator, Dimensions, StyleSheet } from "react-native";
+import { Text } from "../../i18n/autoTranslate"; // shows the text in Sinhala when Sinhala is selected
 import {
   useFonts, Poppins_400Regular, Poppins_500Medium,
   Poppins_600SemiBold, Poppins_700Bold, Poppins_800ExtraBold,
@@ -248,7 +246,7 @@ export default function PricePrediction({ navigation, route }) {
             <View style={styles.card}>
               <View style={styles.priceRow}>
                 <View style={{ flexShrink: 1 }}>
-                  <Text style={styles.priceLabel}>Next week · {fmtWeek(p.forecastWeek)}</Text>
+                  <Text style={styles.priceLabel}>{p.dataSource === "outdated" ? "Forecast" : "Next week"} · {fmtWeek(p.forecastWeek)}</Text>
                   <Text style={styles.priceVal}>{rs(p.predictedPrice)}</Text>
                   <Text style={styles.priceSub}>Likely range {rs(p.predictedLow)} – {rs(p.predictedHigh)}</Text>
                   <Text style={styles.priceSub}>
@@ -274,11 +272,13 @@ export default function PricePrediction({ navigation, route }) {
             {/* ── 1 / 2 / 4 WEEKS ───────────────────────────────────── */}
             <View style={styles.card}>
               <Text style={styles.cardTitle}>Forecast for the coming weeks</Text>
-              <Text style={styles.cardSub}>Rs / kg · likely range covers ~80% of outcomes</Text>
+              <Text style={styles.cardSub}>Rs / kg · in 2024–26 tests the real price fell inside the range 77–80% of the time</Text>
               {(p.forecasts || []).map((f, i) => (
                 <View key={f.horizonWeeks} style={[styles.hRow, i > 0 && styles.hRowBorder]}>
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.hTitle}>{f.horizonWeeks === 1 ? "Next week" : `In ${f.horizonWeeks} weeks`}</Text>
+                    <Text style={styles.hTitle}>{p.dataSource === "outdated"
+                      ? `${f.horizonWeeks} week${f.horizonWeeks > 1 ? "s" : ""} after the data`
+                      : f.horizonWeeks === 1 ? "Next week" : `In ${f.horizonWeeks} weeks`}</Text>
                     <Text style={styles.hSub}>Week of {fmtWeek(f.week)}</Text>
                   </View>
                   <View style={{ alignItems: "flex-end" }}>
@@ -311,7 +311,7 @@ export default function PricePrediction({ navigation, route }) {
               </View>
               <View style={[styles.statCard, { flex: 1 }]}>
                 <Ionicons name="arrow-up-circle-outline" size={20} color={THEME.primary} />
-                <Text style={styles.statLabel}>Next week</Text>
+                <Text style={styles.statLabel}>{p.dataSource === "outdated" ? "Forecast" : "Next week"}</Text>
                 <Text style={[
                   styles.statVal,
                   p.trend === "up"   && { color: "#2E7D32" },

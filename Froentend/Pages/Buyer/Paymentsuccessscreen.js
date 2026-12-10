@@ -3,7 +3,8 @@
 // which only marks an order "Paid" after PayHere's signed notification — so the
 // app never shows a payment as successful unless it really is.
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { View, Text, TouchableOpacity, StyleSheet, StatusBar, Animated, ScrollView, Linking, ActivityIndicator } from "react-native";
+import { View, TouchableOpacity, StyleSheet, StatusBar, Animated, ScrollView, Linking, ActivityIndicator } from "react-native";
+import { Text } from "../../i18n/autoTranslate"; // shows the text in Sinhala when Sinhala is selected
 import { Ionicons } from "@expo/vector-icons";
 import buyerTheme from "../../theme/buyer";
 import { useSession } from "../../context/AuthContext";

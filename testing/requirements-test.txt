@@ -1,0 +1,7 @@
+# Test tools only (small). The ML service's own libraries (fastapi, scikit-learn,
+# pandas ...) are NOT re-installed: the test environment reads them from
+# "ML Services/.venv" through a .pth link, so the project's versions are used as-is.
+pytest==8.3.4
+pytest-cov==6.0.0
+pytest-html==4.1.1
+openpyxl==3.1.5

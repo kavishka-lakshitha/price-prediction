@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FreshLanka — Viva Presentation</title>
+<style>
+  :root{
+    --forest:#14382A; --green:#2D6A4F; --mid:#40916C; --leaf:#52B788; --mint:#B7E4C7; --tint:#EDF5EF;
+    --amber:#F2A541; --coral:#D9534F; --ink:#1B2B21; --muted:#4A5D52; --white:#fff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#0d241b;font-family:"Segoe UI",Calibri,Arial,sans-serif;color:var(--ink)}
+  .deck{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+  .slide{position:absolute;width:1280px;height:720px;background:var(--white);border-radius:14px;overflow:hidden;
+    padding:46px 60px 56px;display:none;flex-direction:column;transform-origin:center center;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+  .slide.active{display:flex;animation:in .35s ease}
+  @keyframes in{from{opacity:0;transform:var(--scale) translateY(10px)}to{opacity:1;transform:var(--scale)}}
+  .slide.dark{background:var(--forest);color:var(--white)}
+  h1{font-family:Cambria,Georgia,serif;font-size:76px;line-height:1.05;color:var(--white)}
+  h2{font-family:Cambria,Georgia,serif;font-size:40px;color:var(--forest);margin-bottom:26px}
+  .dark h2{color:var(--white)}
+  h3{font-size:21px;color:var(--forest);margin-bottom:8px}
+  p,li{font-size:19px;line-height:1.45}
+  ul{padding-left:22px} li{margin-bottom:8px} li::marker{color:var(--leaf)}
+  .foot{position:absolute;left:60px;right:60px;bottom:20px;display:flex;justify-content:space-between;font-size:13px;color:var(--green)}
+  .dark .foot{color:var(--mint)}
+  .grid{display:grid;gap:22px}
+  .g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.g5{grid-template-columns:repeat(5,1fr)}
+  .card{background:var(--tint);border-radius:16px;padding:22px 24px}
+  .card p{font-size:17px;color:var(--ink)}
+  .dot{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;background:var(--green);margin-bottom:12px;flex-shrink:0}
+  .dot.red{background:var(--coral)}.dot.amber{background:var(--amber)}.dot.light{background:var(--leaf)}
+  .row{display:flex;gap:16px;align-items:flex-start}
+  .big{font-family:Cambria,Georgia,serif;font-size:52px;font-weight:700;color:var(--green);line-height:1.1}
+  .small{font-size:14px;color:var(--muted)}
+  table{width:100%;border-collapse:collapse;font-size:16px}
+  th{background:var(--forest);color:#fff;text-align:left;padding:11px 14px;font-size:16px}
+  td{padding:10px 14px;border-bottom:1px solid #d3e4d9;vertical-align:top}
+  tr:nth-child(even) td{background:#f6faf7}
+  .hl{color:var(--green);font-weight:700}
+  .tag{display:inline-block;padding:3px 12px;border-radius:20px;font-size:14px;font-weight:700;background:var(--mint);color:var(--forest)}
+  .quote{font-style:italic;color:var(--amber);font-size:23px}
+  /* title */
+  .hero{flex:1;display:flex;align-items:center;justify-content:space-between}
+  .hero .circle{width:330px;height:330px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;font-size:150px}
+  .sub{color:var(--mint);font-size:24px;margin-top:18px;max-width:700px;line-height:1.4}
+  /* steps */
+  .steps{display:flex;gap:12px;align-items:stretch}
+  .step{flex:1;background:var(--tint);border-radius:14px;padding:16px;text-align:center;position:relative}
+  .step b{display:block;font-size:18px;color:var(--forest);margin:6px 0 4px}
+  .step span{font-size:14px;color:var(--muted)}
+  .step:not(:last-child)::after{content:"▶";position:absolute;right:-12px;top:42%;color:var(--amber);font-size:14px}
+  .step .dot{margin:0 auto 6px;width:50px;height:50px;font-size:24px}
+  .pipe{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:10px}
+  .pipe div{background:var(--tint);border-radius:12px;padding:12px;font-size:15px;text-align:center;display:flex;align-items:center;justify-content:center;min-height:78px}
+  .pipe div.key{background:var(--green);color:#fff;font-weight:700}
+  /* architecture */
+  .arch{position:relative;flex:1}
+  .node{position:absolute;border-radius:14px;padding:14px 18px;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+  .node b{font-size:19px;display:block;margin-bottom:6px}
+  .node span{font-size:15px;line-height:1.4;display:block}
+  .node.light{background:var(--tint);color:var(--ink)} .node.light b{color:var(--forest)}
+  .arch svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  /* bar chart */
+  .chart{display:flex;gap:46px;align-items:flex-end;height:330px;padding:0 20px;border-bottom:2px solid #cfe0d5}
+  .grp{flex:1;display:flex;gap:12px;align-items:flex-end;justify-content:center;height:100%;position:relative}
+  .bar{width:72px;border-radius:8px 8px 0 0;position:relative}
+  .bar i{position:absolute;top:-28px;left:0;right:0;text-align:center;font-style:normal;font-weight:700;font-size:17px;color:var(--ink)}
+  .lbls{display:flex;gap:46px;padding:10px 20px 0}.lbls div{flex:1;text-align:center;font-size:16px;font-weight:600}
+  .legend{display:flex;gap:24px;font-size:15px;margin-top:14px}.legend span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-2px;background:var(--c)}
+  img.fig{width:100%;border-radius:10px;border:1px solid #dde9e1}
+  .qa{columns:2;column-gap:34px}.qa .item{break-inside:avoid;margin-bottom:14px;background:var(--tint);border-radius:12px;padding:12px 16px}
+  .qa b{display:block;color:var(--forest);font-size:16px;margin-bottom:4px}.qa p{font-size:15px;line-height:1.4}
+  /* controls */
+  .nav{position:fixed;bottom:14px;right:18px;display:flex;gap:8px;z-index:5}
+  .nav button{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:7px 14px;font-size:15px;cursor:pointer}
+  .nav button:hover{background:rgba(255,255,255,.28)}
+  .progress{position:fixed;top:0;left:0;height:4px;background:var(--amber);z-index:5;transition:width .3s}
+  .notes{position:fixed;left:0;right:0;bottom:0;background:#fffbea;color:#3d3200;font-size:17px;line-height:1.45;padding:14px 22px 54px;
+    border-top:3px solid var(--amber);display:none;z-index:4;max-height:38vh;overflow:auto}
+  .notes.show{display:block}
+  .notes b{color:#8a5a00}
+  .help{position:fixed;top:12px;left:16px;color:rgba(255,255,255,.55);font-size:13px;z-index:5}
+  @media print{
+    body{background:#fff}.nav,.progress,.notes,.help{display:none!important}
+    .deck{position:static;display:block}.slide{display:flex!important;position:relative;transform:none!important;margin:0 auto;page-break-after:always;box-shadow:none;border-radius:0}
+    @page{size:1280px 720px;margin:0}
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="help">← → or Space: move · N: speaker notes · F: full screen</div>
+<div class="deck" id="deck">
+
+<!-- 1 TITLE -->
+<section class="slide dark" data-notes="Good morning. My project is FreshLanka — a mobile platform that connects Sri Lankan farmers directly with buyers, and uses machine learning to tell farmers what prices will be in the coming weeks, so they can decide when to sell.">
+  <div class="hero">
+    <div>
+      <span class="tag">Final Year Project · Viva</span>
+      <h1 style="margin-top:22px">FreshLanka</h1>
+      <p class="sub">A Smart Farm-to-Buyer Marketplace for Sri Lanka<br>Machine-Learning Price Forecasting · Transport Booking · Sinhala Interface</p>
+      <p style="margin-top:34px;font-size:19px;color:#fff">[Your name] · [Index number] · Supervisor: [Name]</p>
+    </div>
+    <div class="circle">🌱</div>
+  </div>
+  <div class="foot"><span>FreshLanka</span><span class="n"></span></div>
+</section>
+
+<!-- 2 INTRO -->
+<section class="slide" data-notes="FreshLanka has two types of users — farmers and buyers — each with its own app experience and its own backend service. The farmer side is decision-support: it does not just list vegetables, it tells the farmer WHEN and at WHAT PRICE to sell.">
+  <h2>Introduction</h2>
+  <div class="grid g2" style="flex:1">
+    <div>
+      <p style="font-size:23px;margin-bottom:22px">A mobile marketplace that connects <span class="hl">farmers directly with buyers</span> — shops, hotels, supermarkets and wholesalers.</p>
+      <ul>
+        <li>Farmers list harvest, see <b>price forecasts</b>, get <b>smart selling advice</b> and <b>book transport</b></li>
+        <li>Buyers find fresh produce, order, pay safely and chat with farmers</li>
+        <li>Available in <b>English and Sinhala</b></li>
+      </ul>
+    </div>
+    <div class="grid" style="gap:16px">
+      <div class="card row"><div class="dot">🚜</div><div><h3>Farmers</h3><p>Sell directly, earn a fairer price</p></div></div>
+      <div class="card row"><div class="dot">🛒</div><div><h3>Buyers</h3><p>Fresh produce from a known source</p></div></div>
+      <div class="card row"><div class="dot">📈</div><div><h3>Data</h3><p>Real market prices + machine learning</p></div></div>
+    </div>
+  </div>
+  <div class="foot"><span>FreshLanka · Final Year Project Viva</span><span class="n"></span></div>
+</section>
+
+<!-- 3 BACKGROUND -->
+<section class="slide" data-notes="The farmer does the hard work but receives the smallest share of the price, and has no information about where prices are going. At the same time, official price data exists. FreshLanka turns that data into decisions for the farmer.">
+  <h2>Background</h2>
+  <div class="grid g3" style="margin-bottom:26px">
+    <div class="card"><div class="dot">👨‍🌾</div><h3>Key livelihood</h3><p>Agriculture supports a large share of Sri Lanka's workforce</p></div>
+    <div class="card"><div class="dot red">🥬</div><h3>Post-harvest loss</h3><p>A significant share of fruits and vegetables is lost after harvest</p></div>
+    <div class="card"><div class="dot amber">📉</div><h3>Volatile prices</h3><p>Vegetable prices change sharply every week with weather and season</p></div>
+  </div>
+  <ul>
+    <li>Produce passes through several middlemen: collectors → Dambulla / Pettah wholesalers → retailers</li>
+    <li>Smartphone use in rural areas is growing fast — a mobile solution is realistic</li>
+    <li>The Central Bank publishes <b>daily market prices</b> — public data ready to be used</li>
+  </ul>
+  <div class="foot"><span>FreshLanka · Final Year Project Viva</span><span class="n"></span></div>
+</section>
+
+<!-- 4 PROBLEMS -->
+<section class="slide" data-notes="In one sentence: farmers lack a direct market and lack information about future prices — which leads to low income and waste.">
+  <h2>Problem Statement</h2>
+  <div class="grid g3" style="flex:1">
+    <div class="card"><div class="row"><div class="dot red">👥</div><h3 style="margin-top:14px">Middlemen dependency</h3></div><p>Low income for farmers, higher cost for buyers</p></div>
+    <div class="card"><div class="row"><div class="dot red">❓</div><h3 style="margin-top:14px">Price uncertainty</h3></div><p>Farmers sell without knowing next week's price</p></div>
+    <div class="card"><div class="row"><div class="dot red">⏳</div><h3 style="margin-top:14px">Perishability</h3></div><p>A late sale means waste and lost income</p></div>
+    <div class="card"><div class="row"><div class="dot red">🚚</div><h3 style="margin-top:14px">Transport difficulty</h3></div><p>Finding a vehicle on time at a fair rate</p></div>
+    <div class="card"><div class="row"><div class="dot red">🔤</div><h3 style="margin-top:14px">Language barrier</h3></div><p>Most digital tools are English-only</p></div>
+    <div class="card"><div class="row"><div class="dot red">🔒</div><h3 style="margin-top:14px">Trust</h3></div><p>Need for safe payment and a reliable order record</p></div>
+  </div>
+  <div class="foot"><span>FreshLanka · Final Year Project Viva</span><span class="n"></span></div>
+</section>
+
+<!-- 5 AIM -->
+<section class="slide" data-notes="Every one of these objectives is implemented and tested — and I will show the evidence.">
+  <h2>Aim &amp; Objectives</h2>
+  <div class="grid" style="grid-template-columns:400px 1fr;flex:1">
+    <div class="card" style="background:var(--forest);color:#fff">
+      <div class="dot amber">🎯</div>
+      <h3 style="color:#fff;font-size:26px">Aim</h3>
+      <p style="color:#fff;font-size:19px;margin-top:8px">To build a mobile platform that connects Sri Lankan farmers directly with buyers and supports better selling decisions using machine-learning price forecasts.</p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:11px">
+      <div class="row"><div class="dot" style="width:40px;height:40px;font-size:18px;color:#fff;margin:0">1</div><p>Build a direct marketplace: listings, search, cart, orders and chat</p></div>
+      <div class="row"><div class="dot" style="width:40px;height:40px;font-size:18px;color:#fff;margin:0">2</div><p>Forecast prices <b>1, 2 and 4 weeks</b> ahead from real data, beating the baseline, with an 80% range</p></div>
+      <div class="row"><div class="dot" style="width:40px;height:40px;font-size:18px;color:#fff;margin:0">3</div><p>Secure ordering and payment (database transactions, PayHere)</p></div>
+      <div class="row"><div class="dot" style="width:40px;height:40px;font-size:18px;color:#fff;margin:0">4</div><p>Intelligent advice (Sell Now / Wait / Find Buyer) and transport booking</p></div>
+      <div class="row"><div class="dot" style="width:40px;height:40px;font-size:18px;color:#fff;margin:0">5</div><p>Make the system accessible in <b>Sinhala</b></p></div>
+      <div class="row"><div class="dot" style="width:40px;height:40px;font-size:18px;color:#fff;margin:0">6</div><p>Validate with functional, security, ML accuracy and end-to-end testing</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>FreshLanka · Final Year Project Viva</span><span class="n"></span></div>
+</section>
+
+<!-- 6 LITERATURE -->
+<section class="slide" data-notes="Key point from the literature: many forecasting studies report accuracy but never compare against the simplest baseline — 'same price as last week'. I made that comparison central to my evaluation, which makes my results honest and strong. (Add the exact paper names from your thesis.)">
+  <h2>Literature Review — Summary</h2>
+  <table>
+    <tr><th style="width:30%">Area</th><th style="width:34%">Existing work</th><th>Gap</th></tr>
+    <tr><td><b>Agri marketplaces</b><br><span class="small">Helaviru, Govi Mithuru, India's e-NAM</span></td><td>Trading platforms or advisory services</td><td>No forecasting, no integrated transport, limited local language</td></tr>
+    <tr><td><b>Price forecasting</b><br><span class="small">ARIMA, SARIMA, Random Forest, Gradient Boosting, LSTM</span></td><td>ML outperforms classical models on volatile prices</td><td>Many studies skip the naive baseline and give no uncertainty range</td></tr>
+    <tr><td><b>Supply chain studies</b></td><td>Middlemen reduce the farmer's share</td><td>Need a direct, transparent channel</td></tr>
+    <tr><td><b>Post-harvest logistics</b></td><td>Transport and delays cause losses</td><td>Transport linked to orders</td></tr>
+  </table>
+  <div class="card" style="margin-top:22px;background:var(--forest);color:#fff">
+    <p style="font-size:20px;color:#fff"><b style="color:var(--amber)">Research gap:</b> no single platform combines a <b>direct marketplace</b> + <b>validated price forecasting with uncertainty</b> + <b>transport</b> + <b>Sinhala</b>. FreshLanka fills this gap.</p>
+  </div>
+  <div class="foot"><span>FreshLanka · Final Year Project Viva</span><span class="n"></span></div>
+</section>
+
+<!-- 7 METHODOLOGY -->
+<section class="slide" data-notes="The dataset ended in March 2026, so I extended it myself. I wrote scripts that download the Central Bank PDF reports, extract the price tables and convert them to weekly prices. To prove the extraction is correct, I compared it with the published dataset for overlapping weeks — all 108 out of 108 prices matched within 50 cents.">
+  <h2>Methodology</h2>
+  <p style="margin-bottom:14px"><b>Development:</b> Agile, iterative — each feature designed, built and tested in a sprint</p>
+  <div class="steps" style="margin-bottom:26px">
+    <div class="step"><div class="dot">🔍</div><b>Requirements</b><span>Farmer &amp; buyer needs</span></div>
+    <div class="step"><div class="dot">📐</div><b>Design</b><span>Architecture, DB, screens</span></div>
+    <div class="step"><div class="dot">💻</div><b>Implement</b><span>App, 2 services, ML</span></div>
+    <div class="step"><div class="dot">🧪</div><b>Test</b><span>API, security, ML, E2E</span></div>
+    <div class="step"><div class="dot">🔄</div><b>Refine</b><span>Fix, retrain, repeat</span></div>
+  </div>
+  <h3 style="font-size:23px">Machine-learning pipeline</h3>
+  <div class="pipe">
+    <div>Dataset 2016–26 + <b>&nbsp;199 CBSL reports&nbsp;</b></div>
+    <div>18,706 weekly prices · 36 series</div>
+    <div>16 leak-free features</div>
+    <div class="key">Ensemble: Gradient Boosting + Extra Trees + Ridge</div>
+    <div>80% range: quantile + conformal</div>
+    <div>Test on 3 unseen years + forward test</div>
+  </div>
+  <div class="foot"><span>FreshLanka · Final Year Project Viva</span><span class="n"></span></div>
+</section>
+
+<!-- 8 OVERVIEW -->
+<section class="slide" data-notes="One design principle I want to highlight: the selling decision is calculated by code from real data — the AI only explains it in simple Sinhala and English. The AI never invents numbers, which makes the advice reliable.">
+  <h2>System Overview</h2>
+  <div class="grid g3" style="flex:1">
+    <div class="card"><div class="row"><div class="dot">🚜</div><h3 style="margin-top:14px;font-size:24px">Farmer</h3></div>
+      <ul><li>Registration + email verification</li><li>Listings with photos</li><li>Price forecast &amp; market prices</li><li>AI Selling Assistant</li><li>Freshness advisor, price alerts</li><li>Orders, transport, chat, AI help</li></ul></div>
+    <div class="card"><div class="row"><div class="dot" style="background:var(--mid)">🛒</div><h3 style="margin-top:14px;font-size:24px">Buyer</h3></div>
+      <ul><li>Browse &amp; search produce</li><li>Smart farmer matching</li><li>Cart &amp; secure checkout</li><li>Cash on Delivery / PayHere</li><li>Order tracking</li><li>Saved farms, chat, notifications</li></ul></div>
+    <div class="card"><div class="row"><div class="dot" style="background:var(--forest)">⚙️</div><h3 style="margin-top:14px;font-size:24px">Platform</h3></div>
+      <ul><li>Secure login (JWT + bcrypt)</li><li>Sinhala / English switch</li><li>Validation on app + server</li><li><b>"AI explains, code decides"</b></li></ul></div>
+  </div>
+  <div class="foot"><span>FreshLanka · Final Year Project Viva</span><span class="n"></span></div>
+</section>
+
+<!-- 9 ARCHITECTURE -->
+<section class="slide" data-notes="I used a service-based architecture. Farmers and buyers each have their own service, so a problem or heavy load on one side does not affect the other. Both verify the same secure token and share one database, so an order is a single record both sides see. The ML service is separate because it is Python — and the app keeps working even if it is unavailable.">
+  <h2>System Architecture</h2>
+  <div class="arch">
+    <svg viewBox="0 0 1160 560" preserveAspectRatio="none">
+      <defs><marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#40916C"/></marker></defs>
+      <g stroke="#40916C" stroke-width="3" fill="none" marker-end="url(#ar)">
+        <path d="M262 180 L388 110"/><path d="M262 330 L388 400"/>
+        <path d="M688 100 L812 85"/><path d="M688 135 L812 245"/><path d="M688 390 L812 275"/><path d="M688 420 L812 425"/>
+      </g>
+    </svg>
+    <div class="node" style="left:0;top:90px;width:262px;height:310px;background:var(--forest)"><b>📱 Mobile App</b><span>React Native (Expo)<br><br>Farmer screens<br>Buyer screens<br><br>English / සිංහල</span></div>
+    <div class="node" style="left:388px;top:20px;width:300px;height:170px;background:var(--green)"><b>🖥️ Farmer Service</b><span>Node.js + Express<br>auth, listings, orders, forecasts, AI, transport</span></div>
+    <div class="node" style="left:388px;top:320px;width:300px;height:170px;background:var(--mid)"><b>🖥️ Buyer Service</b><span>Node.js + Express<br>marketplace, checkout, PayHere, matching</span></div>
+    <div class="node" style="left:812px;top:20px;width:340px;height:140px;background:var(--amber);color:var(--ink)"><b>🧠 ML Service</b><span>Python FastAPI + scikit-learn ensemble</span></div>
+    <div class="node light" style="left:812px;top:190px;width:340px;height:130px"><b>🗄️ PostgreSQL</b><span>13 tables: farmers, buyers, vegetables, orders, payments, messages, transport…</span></div>
+    <div class="node light" style="left:812px;top:350px;width:340px;height:150px"><b>🌐 External services</b><span>PayHere · Email (SMTP) · OpenStreetMap routing · Claude AI · WhatsApp / Uber / PickMe</span></div>
+  </div>
+  <div class="foot"><span>FreshLanka · Final Year Project Viva</span><span class="n"></span></div>
+</section>
+
+<!-- 10 TECH -->
+<section class="slide" data-notes="I chose React Native so one codebase runs on Android and iOS, and PostgreSQL because orders and payments need strong transactions.">
+  <h2>Technology Stack</h2>
+  <div class="grid g4" style="flex:1">
+    <div class="card" style="text-align:center"><div class="dot" style="margin:0 auto 12px">📱</div><h3>Mobile app</h3><p>React Native, Expo</p></div>
+    <div class="card" style="text-align:center"><div class="dot" style="margin:0 auto 12px">🖥️</div><h3>Backend</h3><p>Node.js, Express (2 services)</p></div>
+    <div class="card" style="text-align:center"><div class="dot" style="margin:0 auto 12px">🗄️</div><h3>Database</h3><p>PostgreSQL</p></div>
+    <div class="card" style="text-align:center"><div class="dot" style="margin:0 auto 12px">🧠</div><h3>Machine learning</h3><p>Python, FastAPI, scikit-learn</p></div>
+    <div class="card" style="text-align:center"><div class="dot" style="margin:0 auto 12px">🔐</div><h3>Security</h3><p>JWT, bcrypt, rate limiting, signed links</p></div>
+    <div class="card" style="text-align:center"><div class="dot" style="margin:0 auto 12px">💳</div><h3>Payment</h3><p>PayHere</p></div>
+    <div class="card" style="text-align:center"><div class="dot" style="margin:0 auto 12px">🗺️</div><h3>Routing</h3><p>OpenStreetMap (OSRM)</p></div>
+    <div class="card" style="text-align:center"><div class="dot" style="margin:0 auto 12px">✉️</div><h3>Email</h3><p>SMTP verification</p></div>
+  </div>
+  <div class="foot"><span>FreshLanka · Final Year Project Viva</span><span class="n"></span></div>
+</section>
+
+<!-- 11 ML RESULTS -->
+<section class="slide" data-notes="The baseline is 'next week's price = this week's price'. In vegetable markets this is very hard to beat — many published models fail to beat it. My model beats it at every horizon, and the advantage grows with the horizon: 14% better at 4 weeks — exactly when a farmer needs help planning harvest and sale. Data validation: 108 out of 108 extracted prices matched the official dataset.">
+  <h2>Price Forecasting Results</h2>
+  <div class="grid" style="grid-template-columns:1.35fr 1fr;flex:1">
+    <div>
+      <p class="small" style="margin-bottom:40px;font-size:16px">Average error (MAE, Rs/kg) on <b>3 years of unseen data</b> (2024–2026) — lower is better</p>
+      <div class="chart">
+        <div class="grp"><div class="bar" style="height:48.8%;background:var(--mint)"><i>42.3</i></div><div class="bar" style="height:46.3%;background:var(--green)"><i>40.1</i></div></div>
+        <div class="grp"><div class="bar" style="height:71.6%;background:var(--mint)"><i>62.0</i></div><div class="bar" style="height:65.6%;background:var(--green)"><i>56.8</i></div></div>
+        <div class="grp"><div class="bar" style="height:100%;background:var(--mint)"><i>86.6</i></div><div class="bar" style="height:85.9%;background:var(--green)"><i>74.4</i></div></div>
+      </div>
+      <div class="lbls"><div>1 week</div><div>2 weeks</div><div>4 weeks</div></div>
+      <div class="legend"><span style="--c:var(--mint)">Baseline (last week's price)</span><span style="--c:var(--green)">FreshLanka ensemble</span></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="card"><div class="big">14%</div><p>more accurate than the baseline at 4 weeks (5% · 8% · 14%)</p></div>
+      <div class="card"><div class="big">85%</div><p>of real prices inside the predicted range in the Mar–Dec 2026 forward test</p></div>
+      <div class="card"><div class="big">108/108</div><p>extracted CBSL prices matched the official dataset</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>FreshLanka · Final Year Project Viva</span><span class="n"></span></div>
+</section>
+
+<!-- 12 FORWARD TEST -->
+<section class="slide" data-notes="I ran a true forward test: I trained the model only on data up to March 2026, then asked it to forecast every week until December. The orange forecast follows the black real price closely, and the real price stayed inside the blue range 85% of the time.">
+  <h2>Forward Test — Forecasting Prices the Model Never Saw</h2>
+  <div class="grid" style="grid-template-columns:1.9fr 1fr;align-items:start">
+    <img class="fig" src="../ML%20Services/model/fig_forward_test_2026.png" alt="Forward test: real price, forecast and 80% range for carrot, tomato, beans and onion, March to December 2026">
+    <ul style="margin-top:10px">
+      <li>Trained only up to <b>9 March 2026</b></li>
+      <li>Forecast every week, <b>March – December 2026</b></li>
+      <li><b>Beat the baseline</b> at 1, 2 and 4 weeks</li>
+      <li><span style="color:#d35f00;font-weight:700">Orange</span> forecast follows the <b>black</b> real price</li>
+      <li><span style="color:#3b8bb0;font-weight:700">Blue band</span> = 80% range — held the real price 85% of the time</li>
+    </ul>
+  </div>
+  <div class="foot"><span>FreshLanka · Final Year Project Viva</span><span class="n"></span></div>
+</section>
+
+<!-- 13 KEY FEATURES -->
+<section class="slide" data-notes="Transport: when a farmer books a vehicle, the system creates a secure unique link. The farmer sends it on WhatsApp; the driver opens it on any phone — no app or account needed — and taps Accept. The booking confirms automatically and both farmer and buyer are notified. The farmer can also open Uber with the trip pre-filled, or PickMe Truck, in one tap.">
+  <h2>Key Technical Features</h2>
+  <div class="grid g2" style="flex:1">
+    <div class="card row"><div class="dot">🔒</div><div><h3>Safe checkout</h3><p>One database transaction with row locking — two buyers can never buy the same last stock. Prices are always read from the database.</p></div></div>
+    <div class="card row"><div class="dot">💳</div><div><h3>Secure payments (PayHere)</h3><p>The app never handles card details. A payment is accepted only when PayHere's signed notification and the amount both match.</p></div></div>
+    <div class="card row"><div class="dot">🚚</div><div><h3>Transport booking</h3><p>Real road distance (OpenStreetMap) and cost estimate · secure driver confirmation link via WhatsApp · one-tap Uber &amp; PickMe Truck.</p></div></div>
+    <div class="card row"><div class="dot">🇱🇰</div><div><h3>Full Sinhala support</h3><p>One switch changes every screen, button, message and error (~800 texts) — a missing translation can never break the app.</p></div></div>
+  </div>
+  <div class="foot"><span>FreshLanka · Final Year Project Viva</span><span class="n"></span></div>
+</section>
+
+<!-- 14 SECURITY -->
+<section class="slide" data-notes="I tested these directly: I tried to read another buyer's orders using a valid token — refused. I sent a forged payment notification — rejected.">
+  <h2>Security by Design</h2>
+  <div class="grid g3" style="flex:1">
+    <div class="card"><div class="dot">🔑</div><h3>Passwords</h3><p>Hashed with bcrypt — never stored in plain text</p></div>
+    <div class="card"><div class="dot">🎫</div><h3>JWT with roles</h3><p>A buyer cannot call farmer functions</p></div>
+    <div class="card"><div class="dot">🙅</div><h3>No data leaks between users</h3><p>Identity always comes from the verified token</p></div>
+    <div class="card"><div class="dot">🛡️</div><h3>SQL injection safe</h3><p>Every query is parameterised</p></div>
+    <div class="card"><div class="dot">⏱️</div><h3>Rate limiting</h3><p>On login and password reset</p></div>
+    <div class="card"><div class="dot">✅</div><h3>Two-layer validation</h3><p>App for user-friendliness, server for security</p></div>
+  </div>
+  <div class="foot"><span>FreshLanka · Final Year Project Viva</span><span class="n"></span></div>
+</section>
+
+<!-- 15 TESTING -->
+<section class="slide" data-notes="I wrote over 200 automated tests covering functionality, security and ML accuracy. The ML tests act as quality gates: if a retrained model does not beat the baseline, the test fails. (If asked: functional is 71 of 73 — the 2 are AI-chat tests that need the external AI service key.)">
+  <h2>Testing &amp; Evaluation</h2>
+  <div class="grid g5" style="margin-bottom:26px">
+    <div class="card" style="text-align:center"><div class="big">16</div><h3>ML service</h3><p class="small">accuracy, API, data freshness</p></div>
+    <div class="card" style="text-align:center"><div class="big">33</div><h3>Transport</h3><p class="small">booking, driver link, security</p></div>
+    <div class="card" style="text-align:center"><div class="big">73</div><h3>Functional &amp; security</h3><p class="small">auth, listings, orders, access control</p></div>
+    <div class="card" style="text-align:center"><div class="big">33</div><h3>Checkout &amp; payment</h3><p class="small">transactions, stock, signatures</p></div>
+    <div class="card" style="text-align:center"><div class="big">62</div><h3>End-to-end</h3><p class="small">every farmer &amp; buyer flow</p></div>
+  </div>
+  <div class="card" style="background:var(--forest);color:#fff;display:flex;align-items:center;gap:26px">
+    <div class="big" style="color:var(--amber)">200+</div>
+    <p style="font-size:21px;color:#fff">automated tests · run on a separate test database · ML tests act as quality gates</p>
+  </div>
+  <div class="foot"><span>FreshLanka · Final Year Project Viva</span><span class="n"></span></div>
+</section>
+
+<!-- 16 DEMO -->
+<section class="slide dark" data-notes="Show only these steps. Avoid in the demo: AI chat (unless the key is fixed), Google sign-in, PayHere online payment — show Cash on Delivery instead.">
+  <h2>Live Demonstration</h2>
+  <div class="grid g2" style="flex:1;gap:16px 34px">
+    <div class="row"><div class="dot amber" style="color:var(--ink);font-weight:700">1</div><p style="margin-top:12px">Switch the whole app to <b>සිංහල</b></p></div>
+    <div class="row"><div class="dot amber" style="color:var(--ink);font-weight:700">5</div><p style="margin-top:12px">Farmer gets <b>“New order”</b> → Confirm → Delivered</p></div>
+    <div class="row"><div class="dot amber" style="color:var(--ink);font-weight:700">2</div><p style="margin-top:12px">Farmer dashboard → <b>Price Forecast</b> (1/2/4 weeks + range)</p></div>
+    <div class="row"><div class="dot amber" style="color:var(--ink);font-weight:700">6</div><p style="margin-top:12px">Buyer is notified <b>“Delivered”</b></p></div>
+    <div class="row"><div class="dot amber" style="color:var(--ink);font-weight:700">3</div><p style="margin-top:12px">Add a vegetable listing (show validation)</p></div>
+    <div class="row"><div class="dot amber" style="color:var(--ink);font-weight:700">7</div><p style="margin-top:12px">Find Transport → Book → driver link → <b>Accept</b> → Confirmed</p></div>
+    <div class="row"><div class="dot amber" style="color:var(--ink);font-weight:700">4</div><p style="margin-top:12px">Buyer searches → cart → <b>Checkout (Cash on Delivery)</b></p></div>
+  </div>
+  <div class="foot"><span>FreshLanka · Final Year Project Viva</span><span class="n"></span></div>
+</section>
+
+<!-- 17 FUTURE -->
+<section class="slide" data-notes="The core platform is complete and tested. These are the next steps to take it from a working prototype to a nationwide service.">
+  <h2>Future Enhancements</h2>
+  <div class="grid g3" style="flex:1">
+    <div class="card"><div class="dot light">☁️</div><h3>Cloud deployment</h3><p>HTTPS hosting for nationwide use</p></div>
+    <div class="card"><div class="dot light">💳</div><h3>Live payments</h3><p>PayHere merchant account (integrated in sandbox today)</p></div>
+    <div class="card"><div class="dot light">🚚</div><h3>Logistics partnerships</h3><p>PickMe / logistics API via partnership, automatic driver SMS, driver self-registration</p></div>
+    <div class="card"><div class="dot light">🔔</div><h3>Real-time</h3><p>Push notifications and live chat</p></div>
+    <div class="card"><div class="dot light">📈</div><h3>Smarter forecasts</h3><p>Automatic weekly price import, weather data, more vegetables and markets</p></div>
+    <div class="card"><div class="dot light">📞</div><h3>Wider reach</h3><p>SMS / voice channel for farmers without smartphones</p></div>
+  </div>
+  <div class="foot"><span>FreshLanka · Final Year Project Viva</span><span class="n"></span></div>
+</section>
+
+<!-- 18 CONCLUSION -->
+<section class="slide dark" data-notes="Summarise in one breath, then invite questions with confidence.">
+  <h2>Conclusion</h2>
+  <div class="hero" style="align-items:center">
+    <div style="display:flex;flex-direction:column;gap:20px">
+      <div class="row"><div class="dot light">🤝</div><p style="font-size:23px;margin-top:12px">A working direct marketplace for farmers and buyers</p></div>
+      <div class="row"><div class="dot light">📈</div><p style="font-size:23px;margin-top:12px">A validated ML forecasting model on real, up-to-date data</p></div>
+      <div class="row"><div class="dot light">🔒</div><p style="font-size:23px;margin-top:12px">Secure, consistent ordering and payment</p></div>
+      <div class="row"><div class="dot light">🇱🇰</div><p style="font-size:23px;margin-top:12px">Transport booking and full Sinhala accessibility</p></div>
+      <p class="quote" style="margin-top:10px">FreshLanka — helping farmers sell smarter.</p>
+    </div>
+    <div class="circle" style="width:280px;height:280px;font-size:34px;font-family:Cambria,serif;font-weight:700;text-align:center;line-height:1.3">Thank you<br>Questions?</div>
+  </div>
+  <div class="foot"><span>FreshLanka · Final Year Project Viva</span><span class="n"></span></div>
+</section>
+
+<!-- 19 Q&A BACKUP -->
+<section class="slide" data-notes="Backup slide — only open it if you need it while answering.">
+  <h2>Backup: Likely Questions</h2>
+  <div class="qa">
+    <div class="item"><b>PickMe API?</b><p>PickMe has no public API — only via business partnership. I built my own secure driver-confirmation link and connected PickMe Truck and Uber through official app links.</p></div>
+    <div class="item"><b>Are the vehicles real?</b><p>The vehicle list is sample data for demonstration; booking, distance and driver confirmation are fully functional.</p></div>
+    <div class="item"><b>Only 5% at 1 week?</b><p>The baseline is very strong for one week; the real value is at 2–4 weeks (8%, 14%), confirmed with bootstrap confidence intervals.</p></div>
+    <div class="item"><b>Why 9 vegetables?</b><p>They have reliable official long-term prices; other vegetables get rule-based selling advice.</p></div>
+    <div class="item"><b>Is the data outdated?</b><p>Extended to December 2026 from CBSL reports with validated extraction; refresh is automated.</p></div>
+    <div class="item"><b>Two buyers, last stock?</b><p>Row locks in one transaction — the second buyer gets a clear message; stock can never go negative.</p></div>
+    <div class="item"><b>Payment secure?</b><p>Card details never touch the app; only PayHere's signed notification with a matching amount is accepted.</p></div>
+    <div class="item"><b>ML service down?</b><p>The rest of the app keeps working; the assistant falls back to rule-based advice.</p></div>
+  </div>
+  <div class="foot"><span>FreshLanka · Final Year Project Viva</span><span class="n"></span></div>
+</section>
+
+</div>
+
+<div class="notes" id="notes"></div>
+<div class="nav">
+  <button onclick="go(-1)" aria-label="Previous slide">◀</button>
+  <button onclick="toggleNotes()" aria-label="Show speaker notes">Notes</button>
+  <button onclick="fullscreen()" aria-label="Full screen">⛶</button>
+  <button onclick="go(1)" aria-label="Next slide">▶</button>
+</div>
+
+<script>
+  const slides=[...document.querySelectorAll(".slide")];
+  let i=Math.max(0,Math.min(slides.length-1,(parseInt(location.hash.slice(1))||1)-1));
+  const notes=document.getElementById("notes");
+  slides.forEach((s,k)=>s.querySelector(".n").textContent=(k+1)+" / "+slides.length);
+  function fit(){
+    const sc=Math.min(innerWidth/1300,innerHeight/740);
+    slides.forEach(s=>{s.style.setProperty("--scale","scale("+sc+")");s.style.transform="scale("+sc+")";});
+  }
+  function show(){
+    slides.forEach((s,k)=>s.classList.toggle("active",k===i));
+    document.getElementById("progress").style.width=((i+1)/slides.length*100)+"%";
+    notes.innerHTML="<b>Say:</b> "+(slides[i].dataset.notes||"");
+    history.replaceState(null,"","#"+(i+1));
+  }
+  function go(d){i=Math.max(0,Math.min(slides.length-1,i+d));show();}
+  function toggleNotes(){notes.classList.toggle("show");}
+  function fullscreen(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}
+  addEventListener("keydown",e=>{
+    if(["ArrowRight","PageDown"," ","Enter"].includes(e.key)){e.preventDefault();go(1);}
+    else if(["ArrowLeft","PageUp","Backspace"].includes(e.key)){e.preventDefault();go(-1);}
+    else if(e.key==="Home"){i=0;show();} else if(e.key==="End"){i=slides.length-1;show();}
+    else if(e.key.toLowerCase()==="n")toggleNotes(); else if(e.key.toLowerCase()==="f")fullscreen();
+  });
+  addEventListener("hashchange",()=>{const n=parseInt(location.hash.slice(1));if(n&&n-1!==i){i=Math.max(0,Math.min(slides.length-1,n-1));show();}});
+  addEventListener("resize",fit); fit(); show();
+</script>
+</body>
+</html>

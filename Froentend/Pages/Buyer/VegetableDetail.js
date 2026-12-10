@@ -1,8 +1,6 @@
 import React, { useState, useEffect } from "react";
-import {
-  View, Text, Image, TouchableOpacity, StyleSheet,
-  StatusBar, ScrollView, ActivityIndicator, Linking,
-} from "react-native";
+import { View, Image, TouchableOpacity, StyleSheet, StatusBar, ScrollView, ActivityIndicator, Linking } from "react-native";
+import { Text } from "../../i18n/autoTranslate"; // shows the text in Sinhala when Sinhala is selected
 import { Ionicons } from "@expo/vector-icons";
 import { BASE_URL, FARMER_URL } from "../../config";
 import buyerTheme from "../../theme/buyer";

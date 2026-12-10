@@ -116,76 +116,61 @@ FreshLanka is a farm-to-table platform connecting Sri Lankan farmers directly wi
 
 ```
 FreshLanka New/
+├── README.md                         # this file
+├── start-backend.bat                 # ① start ML :8001 + farmer :5002 + buyer :5003
+├── start-app.bat                     # ② start Expo for the phone
+├── seed-demo-data.bat                # ③ add the viva demo accounts and data (safe to re-run)
+│
 ├── Backend/
-│   ├── migrations/                   # SQL migrations (run in order)
-│   │   ├── 002_novelty_features.sql  # farmer_watchlist, saved_farms
-│   │   ├── 003_listing_created_at.sql# vegetables.created_at
-│   │   ├── 004_orders.sql            # orders table
-│   │   └── 005_messages.sql          # messages table
-│   ├── farmer-service/               # port 5002
+│   ├── farmer-service/               # port 5002 — auth, listings, photos, orders, AI, prices, transport
 │   │   ├── server.js
-│   │   ├── Dockerfile
-│   │   ├── .env
-│   │   ├── controllers/              # vegetable, order, prediction, watchlist,
-│   │   │                             #   weather, messages, selling/freshness agents
-│   │   ├── routes/                   # auth, vegetable, order, prediction,
-│   │   │                             #   watchlist, weather, messages, aiChat
-│   │   ├── middleware/               # authMiddleware, farmerAuth, requireRole, upload, errorHandler
-│   │   ├── utils/                    # db.js, sellingRules.js
-│   │   └── uploads/                  # uploaded listing photos
-│   ├── buyer-service/                # port 5003
+│   │   ├── controllers/              # vegetable, order, prediction, watchlist, weather, messages,
+│   │   │                             #   transport, selling + freshness agents
+│   │   ├── routes/                   # auth, vegetable, image, order, prediction, watchlist, weather,
+│   │   │                             #   messages, notification, farmerProfile, transport, aiChat
+│   │   ├── middleware/               # farmerAuth, requireRole, upload (photos in memory), errorHandler
+│   │   ├── utils/                    # db, imageStore (photos in PostgreSQL), mailer, districtGeo, sellingRules
+│   │   ├── scripts/                  # repair-env, apply-migrations, setup-email, test-email
+│   │   ├── .env                      # your settings (not in git) — see .env.example
+│   │   └── Dockerfile
+│   ├── buyer-service/                # port 5003 — marketplace, cart, checkout, PayHere, chat
 │   │   ├── server.js
-│   │   ├── .env
-│   │   ├── controllers/              # listing, match, order, payment,
-│   │   │                             #   savedFarms, messages, buyerProfile, notifications
-│   │   ├── routes/                   # listing, match, order, payment,
-│   │   │                             #   savedFarms, messages, buyer, notifications
-│   │   ├── middleware/               # buyerAuth.js
-│   │   └── utils/
-│   ├── shared/                       # validation, notifications helpers
-│   └── tests/                        # functional + checkout test suites
+│   │   ├── controllers/              # listing, match, cart, order, payment, savedFarms,
+│   │   │                             #   messages, buyerProfile, notifications
+│   │   ├── routes/
+│   │   ├── middleware/               # buyerAuth, requireRole
+│   │   └── utils/                    # db, payhere
+│   ├── migrations/                   # 001 … 010 SQL (008–010 are also applied on start-up)
+│   ├── shared/                       # validation + notification helpers used by both services
+│   ├── seed/                         # seed_demo_data.js (used by seed-demo-data.bat)
+│   └── tests/                        # functional, checkout, auth, transport, db-storage suites
 │
 ├── Froentend/                        # React Native / Expo app
-│   ├── App.js                        # Root navigator + providers
-│   ├── index.js
-│   ├── config.js                     # finds the backend automatically (or from .env)
-│   ├── ConfigContext.js              # gives screens the farmer URL
-│   ├── .env.example                  # only needed for APK / ngrok / cloud
-│   ├── i18n/
-│   │   ├── LanguageContext.js        # provider + useLanguage() hook
-│   │   └── translations.js           # en / si dictionary
-│   ├── Pages/
-│   │   ├── OpenPage.js, Home.js, SignUp.js,
-│   │   ├── SignInFarmer*.js, SignInBuyer.js, ForgotPassword.js
-│   │   ├── FarmerHome.js + FarmerHomeStyles.js
-│   │   ├── Farmer/                   # Addvegetable, Vieworders, Marketprices,
-│   │   │                             #   PricePrediction, FarmerAIChat, SellDecisions,
-│   │   │                             #   FarmerNotifications, FarmerChatList/Screen
-│   │   └── Buyer/                    # Buyerhome, BuyerMatch, VegetableList,
-│   │                                 #   VegetableDetail, Cartscreen, PlaceOrder,
-│   │                                 #   Payment/CardPayment, MyOrders, OrderDetail,
-│   │                                 #   SavedFarms, BuyerProfile, EditProfile,
-│   │                                 #   Notifications, ChatList/Screen
-│   ├── assets/
-│   ├── app.json, babel.config.js, metro.config.js
-│   └── package.json
+│   ├── App.js                        # navigator + providers
+│   ├── config.js, ConfigContext.js   # finds the backend on your PC automatically
+│   ├── Pages/                        # sign-in / sign-up / verify email / home screens
+│   │   ├── Farmer/                   # listings, orders, prices, prediction, AI chat, transport …
+│   │   └── Buyer/                    # browse, match, cart, payment, orders, chat …
+│   ├── components/  context/  services/  utils/  theme/  constants/  i18n/
+│   ├── plugins/                      # Android cleartext (HTTP to your PC)
+│   ├── e2e-tests/                    # browser click-through tests
+│   └── app.json, eas.json, package.json
 │
-├── ML Services/                      # Python ML service (see ML Services/README.md)
-│   ├── predict_api.py                # FastAPI: /forecast, /forecast/all, /predict, /meta, /prices
-│   ├── price_features.py             # shared feature builder (training = serving)
-│   ├── train_model.py                # training + evaluation + figures
-│   ├── update_prices.py              # add newer market prices from a CSV
-│   ├── data/                         # vegetablesSriLanka weekly prices (+ price_updates.csv)
-│   ├── model/                        # forecast_models.joblib, model_meta.json, results, figures
-│   ├── tests/test_ml_service.py      # ML-01 … ML-16
+├── ML Services/                      # Python FastAPI price model (see ML Services/README.md)
+│   ├── predict_api.py, price_features.py, train_model.py, update_prices.py
+│   ├── data/  model/  tests/
 │   └── requirements.txt
 │
-├── start-backend.bat                 # starts ML + farmer + buyer services
-├── start-app.bat                     # starts Expo for the phone
-├── allow-firewall.bat                # run once as Administrator
-├── SETUP_GUIDE.md
-├── CHANGES.md
-└── .gitignore
+├── docs/                             # guides
+│   ├── VIVA_GUIDE.md, APK_VIVA_GUIDE.md, SETUP_GUIDE.md
+│   ├── GOOGLE_AND_EMAIL_SETUP.md, TEST_CASE_DOCUMENT.md, CHANGES.md
+│
+└── scripts/                          # helpers you only need now and then
+    ├── allow-firewall.bat            # run once as Administrator
+    ├── build-apk.bat                 # build the Android APK (EAS)
+    ├── create-missing-tables.bat     # create any missing tables (migrations 008–010)
+    ├── setup-email.bat               # save Gmail settings for verification emails
+    └── test-email.bat                # send a test email
 ```
 
 ---
@@ -218,6 +203,7 @@ psql -U postgres -d freshlanka -f "Backend/migrations/004_orders.sql"
 psql -U postgres -d freshlanka -f "Backend/migrations/005_messages.sql"
 psql -U postgres -d freshlanka -f "Backend/migrations/006_listing_constraints.sql"
 psql -U postgres -d freshlanka -f "Backend/migrations/007_checkout_notifications.sql"   # checkout, payments, notifications
+psql -U postgres -d freshlanka -f "Backend/migrations/008_email_verification_google.sql" # email verification + Google sign-in (also applied automatically when farmer-service starts)
 ```
 
 > `farmers`, `buyers` and `vegetables` are core tables. Columns expected:
@@ -337,8 +323,27 @@ Optional. During development the app uses your PC's IP automatically (taken from
 | `messages` | Farmer ↔ buyer chat | id, sender_id/type, receiver_id/type, content, order_id, is_read, created_at |
 | `farmer_watchlist` | Price alerts | id, farmer_id, vegetable, district, UNIQUE(farmer_id, vegetable, district) |
 | `saved_farms` | Buyer bookmarks | id, buyer_id, farmer_id, UNIQUE(buyer_id, farmer_id) |
+| `listing_images` | Vegetable photos (the image bytes themselves) | id, vegetable_id → vegetables ON DELETE CASCADE, mime_type, data (BYTEA), size_bytes, position |
+| `cart_items` | Buyer's cart | buyer_id, vegetable_id, quantity, added_at — PRIMARY KEY(buyer_id, vegetable_id) |
 
-**Migration order:** `002` → `003` → `004` → `005`.
+**Migration order:** `001` → `002` → … → `010`. Migrations `008`, `009` and `010` are also applied automatically when the services start.
+
+### Where every piece of data is stored
+
+Everything the app saves is in **PostgreSQL** — nothing is kept only on the phone or in a folder:
+
+| Data | Table |
+|---|---|
+| Accounts, profiles, email verification, Google link | `farmers`, `buyers` |
+| Listings **and their photos** | `vegetables` + `listing_images` (served at `GET /api/images/:id`) |
+| Cart | `cart_items` (`GET` / `PUT /cart` on the buyer-service) |
+| Orders, payments, notifications, chat | `orders`, `payments`, `notifications`, `messages` |
+| Watchlist, saved farms, transport | `farmer_watchlist`, `saved_farms`, `transporters`, `transport_requests` |
+
+The phone keeps only the sign-in token (so you stay signed in) and the chosen language.
+Photos that older versions saved in `farmer-service/uploads/` are copied into `listing_images`
+automatically on start-up (the files are left in place).
+The ML service reads its training data and trained model from files — they are the model, not user data.
 
 ---
 
@@ -473,7 +478,7 @@ The AI features require a valid `ANTHROPIC_API_KEY` in `Backend/farmer-service/.
 
 ### Running on your Android phone (Windows)
 
-1. **Once:** right-click `allow-firewall.bat` → *Run as administrator*, and set your Wi-Fi to *Private network* in Windows settings.
+1. **Once:** right-click `scripts\allow-firewall.bat` → *Run as administrator*, and set your Wi-Fi to *Private network* in Windows settings.
 2. Start PostgreSQL, then double-click `start-backend.bat` (opens ML :8001, farmer :5002, buyer :5003).
 3. Double-click `start-app.bat` and scan the QR code with **Expo Go**.
 4. Phone and PC must be on the **same Wi-Fi or hotspot**. The app reads your PC's IP from Expo, so it keeps working when the IP changes.
@@ -485,25 +490,65 @@ APK (`eas build -p android --profile preview`): there is no Expo dev server to d
 
 ---
 
+## Transport — find a lorry and book a pickup
+
+Farmers tap **Find Transport** on the home screen (or **Arrange Transport** on a confirmed order) to see
+lorries, mini trucks, three-wheelers and refrigerated trucks, nearest to the farm first. Each vehicle shows its
+capacity, rating and an **estimated trip price** (road distance between district centres × 1.35, the empty drive
+to the farm at half rate, the driver's minimum charge). The farmer can **Call** or **WhatsApp** the driver
+(a ready-made message), then **Book** a pickup with pickup/delivery addresses, load and day. In **My Transport**
+the booking moves Requested → Confirmed (driver agreed) → Completed, or Cancelled; **Route** opens Google Maps.
+When transport for a buyer's order is confirmed, the buyer gets a notification with the vehicle and driver.
+
+- Tables: `transporters`, `transport_requests` (migration `009_transport.sql`, also applied when farmer-service starts)
+- API (farmer login): `GET /api/transport/providers`, `POST /api/transport/requests`,
+  `GET /api/transport/requests`, `PATCH /api/transport/requests/:id/status`
+- Sample vehicles come from `seed-demo-data.bat`; tests: `node Backend/tests/run_transport_tests.js` (24 cases)
+- Drivers do not have app accounts yet: the farmer records the driver's answer. A driver app, live GPS
+  tracking and adding the transport cost to checkout are the next steps.
+
+---
+
+## Demo Data (for the viva)
+
+`seed-demo-data.bat` (or `node Backend/seed/seed_demo_data.js`) adds 3 farmers, 2 buyers, 9 listings,
+7 orders in every status, chats, notifications, saved farms and price watchlists — through the real APIs,
+so stock and notifications are exactly what the app would create. It also adds 8 transport providers and 2 transport bookings. It only adds data and is safe to run again.
+PostgreSQL and both Node services must be running first. Password for every demo account: `Fresh1234`.
+
+| Role | Name | Email |
+|---|---|---|
+| Farmer | Kithmal Tharinda (Nuwara Eliya) | kithmal.tharinda@demo.freshlanka.lk |
+| Farmer | Hirushi Herath (Matale, organic) | hirushi.herath@demo.freshlanka.lk |
+| Farmer | Malithi Induwari (Kurunegala) | malithi.induwari@demo.freshlanka.lk |
+| Buyer | Theekshana Dunalajana (Supermarket, Colombo) | theekshana.dunalajana@demo.freshlanka.lk |
+| Buyer | Ovini Galathure (Restaurant, Kandy) | ovini.galathure@demo.freshlanka.lk |
+
+---
+
+## Google Sign-In & Email Verification
+
+Farmers and buyers can sign in with **Continue with Google**, and new email/password accounts must confirm
+their email with a 6-digit code. Existing accounts are treated as verified. Setup (Gmail app password,
+Google OAuth client) and how it works: **[docs/GOOGLE_AND_EMAIL_SETUP.md](docs/GOOGLE_AND_EMAIL_SETUP.md)**.
+
+New endpoints (farmer-service): `POST /api/auth/verify-email`, `POST /api/auth/resend-verification`,
+`GET /api/auth/google/config`, `GET /api/auth/google/start`, `GET /api/auth/google/callback`.
+
+---
+
 ## Testing
-
-The `Backend/` folder contains helper scripts:
-
-```bash
-cd Backend
-node test_registration.js
-node test-login.js
-node test-login-with-data.js
-node update_db.js
-```
 
 Automated suites (all passing on 21 Nov 2026):
 
 | Suite | Checks |
 |---|---|
 | `ML Services/tests/test_ml_service.py` | 16 — price model and API |
-| `Backend/tests/run_functional_tests.js` | 75 — auth, listings, orders, prediction, security, resilience |
+| `Backend/tests/run_functional_tests.js` | 73 — auth, listings, orders, prediction, security, resilience |
 | `Backend/tests/run_checkout_tests.mjs` | 33 — checkout transaction, PayHere signatures, notifications, safe delete, validation |
+| `Backend/tests/run_auth_verification_tests.js` | 25 — email verification codes, expiry, attempts, Google sign-in |
+| `Backend/tests/run_transport_tests.js` | 24 — distance/cost, ranking, bookings, status changes |
+| `Backend/tests/run_db_storage_tests.js` | 25 — photos stored in / served from PostgreSQL, fake images rejected, cart saved in the database |
 | `Froentend/e2e-tests/` | 62 — real browser clicks through every farmer and buyer flow (see its README) |
 
 ```bash
@@ -511,7 +556,7 @@ Automated suites (all passing on 21 Nov 2026):
 cd Backend && node tests/run_checkout_tests.mjs
 # ML service: 16 tests (ML-01 … ML-16)
 cd "ML Services" && python tests/test_ml_service.py
-# Whole backend: 75 functional / security / resilience cases (needs an empty test DB + all services running)
+# Whole backend: 73 functional / security / resilience cases (needs an empty test DB + all services running)
 cd Backend && node tests/run_functional_tests.js
 ```
 

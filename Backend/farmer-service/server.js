@@ -7,16 +7,21 @@ const app = express();
 app.set("trust proxy", 1);
 app.use(cors());
 app.use(express.json({ limit: "100kb" }));
+// Old photos only (saved as files before photos moved into PostgreSQL). New photos: /api/images/:id
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 // DB connection check (queries use the shared pool in utils/db.js)
 const connectDB = require("./utils/db");
-connectDB().catch((err) =>
-  console.error("❌ PostgreSQL unreachable — check DB_USER/DB_PASSWORD/DB_NAME in .env:", err.message)
-);
+const { migrateLegacyUploads } = require("./utils/imageStore");
+connectDB()
+  .then(() => migrateLegacyUploads()) // photos + cart tables, and copy any old uploads/ photos into the DB
+  .catch((err) =>
+    console.error("❌ PostgreSQL unreachable — check DB_USER/DB_PASSWORD/DB_NAME in .env:", err.message)
+  );
 
 // Routers
 app.use("/api/vegetables", require("./routes/vegetableRoutes"));
+app.use("/api/images", require("./routes/imageRoutes")); // vegetable photos, read from PostgreSQL
 app.use("/api/auth", require("./routes/authRoutes"));
 app.use("/api/predictions", require("./routes/predictionRoutes"));
 app.use("/api/watchlist", require("./routes/watchlistRoutes"));
@@ -26,6 +31,8 @@ app.get("/farmers/:farmerId/stats", require("./middleware/farmerAuth"), require(
 app.use("/messages", require("./routes/messagesRoutes"));
 app.use("/api/notifications", require("./routes/notificationRoutes"));
 app.use("/api/farmers", require("./routes/farmerProfileRoutes"));
+app.use("/api/transport", require("./routes/transportRoutes")); // find a lorry & book a pickup
+app.use("/t", require("./routes/driverLinkRoutes")); // driver opens the trip link → Accept / Decline (no login)
 
 // ── AI Chat ──────────────────────────────────────
 const aiChat = require("./routes/aiChat");

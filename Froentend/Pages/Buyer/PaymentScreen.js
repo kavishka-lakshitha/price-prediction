@@ -4,9 +4,8 @@
 // 3. Cash on Delivery -> done.  PayHere -> the server gives a signed payment link
 //    that opens PayHere's secure page; the app never handles card numbers.
 import React, { useState } from "react";
-import {
-  View, Text, TouchableOpacity, StyleSheet, ScrollView, StatusBar, KeyboardAvoidingView, Platform, Linking,
-} from "react-native";
+import { View, TouchableOpacity, StyleSheet, ScrollView, StatusBar, KeyboardAvoidingView, Platform, Linking } from "react-native";
+import { Text } from "../../i18n/autoTranslate"; // shows the text in Sinhala when Sinhala is selected
 import { Ionicons } from "@expo/vector-icons";
 import buyerTheme from "../../theme/buyer";
 import { useCart } from "../../context/CartContext";

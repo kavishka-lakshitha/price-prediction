@@ -18,8 +18,9 @@ app.use('/buyers', require('./routes/buyer'));
 app.use('/notifications', require('./routes/notificationsRoutes'));
 app.use('/payments', require('./routes/paymentRoutes'));
 app.use('/messages', require('./routes/messagesRoutes'));
+app.use('/cart', require('./routes/cartRoutes')); // buyer's cart, saved in PostgreSQL
 
-// Static files
+// (Photos are stored in PostgreSQL and served by the farmer-service at /api/images/:id)
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 // Health check

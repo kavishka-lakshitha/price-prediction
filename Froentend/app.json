@@ -2,6 +2,7 @@
   "expo": {
     "name": "FreshLanka",
     "slug": "FreshLanka",
+    "scheme": "freshlanka",
     "owner": "janapala",
     "version": "1.0.0",
     "orientation": "portrait",

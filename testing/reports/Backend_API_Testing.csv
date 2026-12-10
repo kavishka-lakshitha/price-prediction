@@ -1,0 +1,124 @@
+﻿Test Case ID,API Endpoint,Test Scenario,Test Steps,Expected Result,Actual Result,Status (Pass/Fail)
+HLT-001,GET /health (farmer :5002),Service health check,Send GET /health,200 {status: 'ok'},"HTTP 200 {""status"":""ok""}",Pass
+HLT-002,POST /health,Unsupported HTTP method,Send POST to a GET-only route,"404 {success:false, error:'No route: POST /health'} (Express has no 405)","HTTP 404 ""No route: POST /health"" (Express gives 404, not 405)",Pass
+HLT-003,POST /api/auth/login/farmer,Malformed JSON body,Send cut-off JSON text,400 'The request body is not valid JSON.',"HTTP 400 ""The request body is not valid JSON.""",Pass
+HLT-004,POST /api/auth/login/farmer,Null JSON body,Send body 'null',400 'The request body is not valid JSON.',"HTTP 400 ""The request body is not valid JSON.""",Pass
+HLT-005,POST /api/auth/login/farmer,Body larger than 100 kB,Send 110 kB JSON,413 'The request is too large.',"HTTP 413 ""The request is too large.""",Pass
+HLT-006,GET /api/does-not-exist,Unknown route,Send GET to a missing path,404 'No route: GET /api/does-not-exist',"HTTP 404 ""No route: GET /api/does-not-exist""",Pass
+HLT-007,GET /health (buyer :5003),Service health check,Send GET /health,"200 {status:'ok', service:'buyer-service'}","HTTP 200 {""status"":""ok"",""service"":""buyer-service""}",Pass
+AUTH-001,POST /api/auth/login/farmer,Correct email and password,Send valid credentials (email in capitals),"200, JWT token, user without password","HTTP 200, JWT token returned, user object has no password hash, email lower-cased",Pass
+AUTH-002,POST /api/auth/login/farmer,Wrong password,Send wrong password,401 'Incorrect email or password.',"HTTP 401 ""Incorrect email or password.""",Pass
+AUTH-003,POST /api/auth/login/farmer,Email not registered,Send unknown email,401 'Incorrect email or password.',"HTTP 401 ""Incorrect email or password."" (same message, account cannot be guessed)",Pass
+AUTH-004,POST /api/auth/login/farmer,Empty fields,Send email '' and password '',400 'Email and password are required.',"HTTP 400 ""Email and password are required.""",Pass
+AUTH-005,POST /api/auth/login/farmer,Invalid email format,Send email 'nimal@',400 'Enter a valid email address.',"HTTP 400 ""Enter a valid email address.""",Pass
+AUTH-006,POST /api/auth/login/farmer,Password of wrong type,Send password as a number,400 'Email and password are required.',"HTTP 400 ""Email and password are required.""",Pass
+AUTH-007,POST /api/auth/login/farmer,Email not verified yet,Login with email_verified = false,"403 code EMAIL_NOT_VERIFIED, no token","HTTP 403, code EMAIL_NOT_VERIFIED, no token",Pass
+AUTH-008,POST /api/auth/farmer,Register with valid details,Send test_data/register_farmer.json,201 + token; mobile normalised; bcrypt hash stored,"HTTP 201 with token; mobile saved as 0771234567; password stored as bcrypt hash, not returned",Pass
+AUTH-009,POST /api/auth/farmer,Register with invalid/missing fields,Send register_farmer_invalid.json,"400 + 7 field errors, nothing saved","HTTP 400, 7 field errors (firstName, lastName, nic, phone, email, district, password), nothing saved",Pass
+AUTH-010,POST /api/auth/farmer,Duplicate NIC,Register with an NIC that exists,409 'An account with this NIC already exists.',"HTTP 409 ""An account with this NIC already exists.""",Pass
+AUTH-011,POST /api/auth/forgot-password,Unknown email,Request reset for unknown email,200 generic message (no account disclosure),"HTTP 200 ""If that email is registered, a reset code has been created.""",Pass
+AUTH-012,POST /api/auth/login/farmer,Brute-force protection,Send wrong passwords repeatedly,429 'Too many wrong attempts…' after 10,"HTTP 429 ""Too many wrong attempts. Please wait 15 minutes and try again."" (after 10 wrong attempts in 15 min)",Pass
+VEG-001,GET /api/vegetables,List active listings,Send GET,"200, data array","HTTP 200, 2 listings",Pass
+VEG-002,POST /api/vegetables,No token,Send without Authorization,401 'No token provided',"HTTP 401 ""No token provided""",Pass
+VEG-003,POST /api/vegetables,Wrong role (buyer token),Send with buyer JWT,403 'This action is only available to farmers.',"HTTP 403 ""This action is only available to farmers.""",Pass
+VEG-004,POST /api/vegetables,Valid listing,Send valid fields + farmer_id 99 in body,201; saved with farmer id from token,"HTTP 201 ""Vegetable listed successfully."", saved with farmer_id 1 from the token (body farmer_id 99 ignored)",Pass
+VEG-005,POST /api/vegetables,"Invalid price, district, date","Send price −5, Atlantis, 2026-02-30",400 price message + 3 field errors,"HTTP 400 ""Price must be between Rs 1 and Rs 100,000 per kg."" + fields district, harvest_date",Pass
+VEG-006,POST /api/vegetables (multipart),Real PNG photo,Upload test_data/real_photo.png,"201, photo url /api/images/<id>","HTTP 201, photo saved in the database, url /api/images/900",Pass
+VEG-007,POST /api/vegetables (multipart),Non-image bytes named .jpg,Upload fake_photo.jpg,"400 'is not a real JPG, PNG or WEBP image.'","HTTP 400 '""fake_photo.jpg"" is not a real JPG, PNG or WEBP image.', nothing saved",Pass
+VEG-008,POST /api/vegetables (multipart),Text file upload,Upload notes.txt,"400 'Images only! (jpg, png, webp)'","HTTP 400 ""Images only! (jpg, png, webp)""",Pass
+VEG-009,GET /api/vegetables/:id,Invalid id,GET /api/vegetables/abc,400 'Invalid id.',"HTTP 400 ""Invalid id.""",Pass
+VEG-010,GET /api/vegetables/:id,Listing does not exist,GET /api/vegetables/99999,404 'Listing not found.',"HTTP 404 ""Listing not found.""",Pass
+VEG-011,PUT /api/vegetables/:id,Empty body,Send {},400 'Nothing to update.',"HTTP 400 ""Nothing to update.""",Pass
+VEG-012,PUT /api/vegetables/:id,Another farmer's listing,Update a listing not owned,404 'Listing not found for this farmer.',"HTTP 404 ""Listing not found for this farmer.""",Pass
+VEG-013,DELETE /api/vegetables/:id,Listing with open orders,Delete listing with 2 open orders,409 'This listing has 2 open order(s)…',"HTTP 409 ""This listing has 2 open order(s). Deliver or cancel them before removing it.""",Pass
+PRD-001,GET /api/predictions,Supported vegetable + district,vegetable=Carrot&district=Kurunegala,"200, 3 forecasts, range, trend, advice","HTTP 200, Dambulla market, Rs 300 → Rs 315 (268–362), 3 forecasts, trend up, advice WAIT 2 days",Pass
+PRD-002,GET /api/predictions,Missing district,vegetable=Carrot only,400 'vegetable and district are required.',"HTTP 400 ""vegetable and district are required.""",Pass
+PRD-003,GET /api/predictions,Unsupported vegetable,vegetable=Leeks,"400 ""Price forecast not available for 'Leeks' yet…""","HTTP 400 ""Price forecast not available for 'Leeks' yet. Supp…""",Pass
+PRD-004,GET /api/predictions,Unknown district,district=Atlantis,"400 ""Unknown district 'Atlantis'…""","HTTP 400 ""Unknown district 'Atlantis'. Supported: Colom…""",Pass
+PRD-005,GET /api/predictions,Invalid priceType,priceType=Bulk,400 'priceType must be one of: …',"HTTP 400 ""priceType must be one of: Retail, Wholesale""",Pass
+PRD-006,GET /api/predictions,Sinhala name,vegetable=wambatu,"200, vegetable Brinjal","HTTP 200, vegetable = Brinjal",Pass
+PRD-007,GET /api/predictions/all,Missing district,Send without district,400 'district is required.',"HTTP 400 ""district is required.""",Pass
+PRD-008,GET /api/predictions,Market data out of date,ML returns is_outdated = true,"200, dataSource 'outdated', no advice","HTTP 200, dataSource 'outdated', advice null, changePct null, tip explains the data date",Pass
+WCH-001,GET /api/watchlist,No token,Send without token,401 'No token provided',"HTTP 401 ""No token provided""",Pass
+WCH-002,POST /api/watchlist,Missing field,Send vegetable only,400 'vegetable and district are required.',"HTTP 400 ""vegetable and district are required.""",Pass
+WCH-003,POST /api/watchlist,Valid item,"Carrot, Kurunegala",201 'Added to watchlist.',"HTTP 201 ""Added to watchlist."" for farmer 1",Pass
+WCH-004,POST /api/watchlist,Unsupported vegetable,"Leeks, Kurunegala","400 ""Predictions not available for 'Leeks'…""","HTTP 400 ""Predictions not available for 'Leeks' in 'Kurunegala' yet.""",Pass
+WCH-005,DELETE /api/watchlist/:id,Invalid id,DELETE /api/watchlist/abc,400 'Invalid id.',"HTTP 400 ""Invalid id.""",Pass
+AI-001,POST /api/ai/chat,Farmer asks FreshBot,Send test_data/ai_chat.json (Claude stubbed),200 content[0].text; key sent from server only,"HTTP 200 with the assistant's text; key sent only from the server (x-api-key), FreshBot system prompt used",Pass
+AI-002,POST /api/ai/chat,Missing messages,Send {},400 'messages array is required',"HTTP 400 ""messages array is required""",Pass
+AI-003,POST /api/ai/chat,Invalid role (prompt injection),role 'system',400 'Invalid message format',"HTTP 400 ""Invalid message format""",Pass
+AI-004,POST /api/ai/chat,Message too long,"2,001 characters",400 'Each message can be at most 2000 characters.',"HTTP 400 ""Each message can be at most 2000 characters.""",Pass
+AI-005,POST /api/ai/chat,Starts with assistant,Only an assistant message,400 'Conversation must start with a user message',"HTTP 400 ""Conversation must start with a user message""",Pass
+AI-006,POST /api/ai/chat,No token,Send without token,401 'No token provided',"HTTP 401 ""No token provided""",Pass
+AI-007,POST /api/ai/chat,Claude API error,Stub returns HTTP 500,502 'AI service error. Please try again.',"HTTP 502 ""AI service error. Please try again.""",Pass
+AI-008,GET /api/ai/verdicts,Verdicts for listings,"Carrot 5 days, Leeks 1 day","200: FIND_BUYER, WAIT (listing-only)","HTTP 200: Carrot (5 days, price up) → FIND_BUYER; Leeks (no model) → WAIT, dataSource listing-only",Pass
+AI-009,POST /api/ai/selling-advice,Farmer has no listings,No listings in DB,"200, bilingual 'no listings' text, Claude not called","HTTP 200, verdicts [], bilingual message 'You don't have any vegetable listings yet…' (Claude not called)",Pass
+TRN-001,GET /api/transport/providers,No token,Send without token,401 'No token provided',"HTTP 401 ""No token provided""",Pass
+TRN-002,GET /api/transport/providers,Invalid pickup district,pickupDistrict=Atlantis,400 'Please check the search details.',"HTTP 400 ""Please check the search details."" field pickupDistrict",Pass
+TRN-003,GET /api/transport/providers,Search vehicles Kandy → Colombo,"2 vehicles (Kandy, Colombo), 500 kg","200, nearest first, cost, PickMe + Uber links","HTTP 200, Kandy vehicle first (approach 0 km), cost Rs 15300, distance 'estimate' (offline), PickMe + Uber links",Pass
+TRN-004,POST /api/transport/requests,Missing booking details,Send {},400 with 6 field errors,"HTTP 400, field errors: transporterId, pickupAddress, dropAddress, pickupDistrict, dropDistrict, loadKg, pickupDate",Pass
+TRN-005,PATCH /api/transport/requests/:id/status,Invalid status,status 'Flying',"400 'status must be one of: Requested, …'","HTTP 400 ""status must be one of: Requested, Confirmed, Completed, Cancelled""",Pass
+DRV-001,GET /t/:token,Badly formed driver link,GET /t/abc,404 HTML 'Link not valid',HTTP 404 HTML page 'Link not valid',Pass
+DRV-002,GET /t/:token,Unknown driver link,32-char token not in DB,404 'Link not valid' + X-Frame-Options DENY,"HTTP 404 'Link not valid', security headers set (X-Frame-Options DENY)",Pass
+DRV-003,POST /t/:token/accept,Accept with invalid link,POST /t/abc/accept,"404, nothing changed","HTTP 404, booking not changed",Pass
+ORD-001,GET /orders/farmer/:farmerId,Another farmer's orders,Farmer 1 reads farmer 2,403 'You can only view your own orders.',"HTTP 403 ""You can only view your own orders.""",Pass
+ORD-002,PATCH /orders/:id/status,Invalid status,status 'Shipped',"400 'status must be one of: Pending, …'","HTTP 400 ""status must be one of: Pending, Confirmed, Delivered, Cancelled""",Pass
+IMG-001,GET /api/images/:id,Invalid id,GET /api/images/abc,400 'Invalid image id.',"HTTP 400 ""Invalid image id.""",Pass
+IMG-002,GET /api/images/:id,Image not found,GET /api/images/777,404 'Image not found.',"HTTP 404 ""Image not found.""",Pass
+WTH-001,GET /api/weather,Missing district,Send without district,400 'district is required.',"HTTP 400 ""district is required.""",Pass
+PRF-001,GET /api/farmers/me,Own profile,Send with farmer token,"200, profile; password not selected","HTTP 200, profile of farmer 1; the SQL does not select the password column",Pass
+MSG-001,POST /messages (farmer),Missing receiver/text,Send {},400 'receiver_id and a message are required.',"HTTP 400 ""receiver_id and a message are required.""",Pass
+MSG-002,POST /messages (farmer),Buyer does not exist,receiver_id 999,404 'That buyer account was not found.',"HTTP 404 ""That buyer account was not found.""",Pass
+MSG-003,POST /messages (buyer),Message too long,"1,001 characters",400 'A message can be at most 1000 characters.',"HTTP 400 ""A message can be at most 1000 characters.""",Pass
+NTF-001,PATCH /api/notifications/:id/read,Invalid id,PATCH …/abc/read,400 'Invalid id.',"HTTP 400 ""Invalid id.""",Pass
+NTF-002,GET /notifications (buyer),List with unread count,"3 notifications, 2 unread","200, unreadCount 2, own notifications only","HTTP 200, 3 notifications, unreadCount 2, filtered by buyer 5 from the token",Pass
+LST-001,GET /listings/vegetables,Search with filters,"q=carrot, Kurunegala, price_asc, min 100",200; values sent as SQL parameters,"HTTP 200; search/district/price sent as SQL parameters ($1..$n), sorted by price",Pass
+LST-002,GET /listings/vegetables,Invalid sort,sort=hack,400 'sort must be one of: …',"HTTP 400 ""sort must be one of: newest, price_asc, price_desc, quantity""",Pass
+LST-003,GET /listings/vegetables,Unknown district,district=Atlantis,400 'Unknown district.',"HTTP 400 ""Unknown district.""",Pass
+LST-004,GET /listings/vegetables,Long search / negative price,61-char q; min_price=-10,400 'Search text is too long.' / 'Price filters…',"HTTP 400 ""Search text is too long.""; HTTP 400 ""Price filters must be positive numbers.""",Pass
+LST-005,GET /listings/vegetables/:id,Invalid and unknown id,abc; 4040,400 'Invalid id.'; 404 'This vegetable is no longer listed.',"abc → HTTP 400 ""Invalid id.""; 4040 → HTTP 404 ""This vegetable is no longer listed.""",Pass
+MCH-001,GET /match,Buyer matching,vegetable=Carrot&quantity=50&district=Kurunegala,200 matches; parameterised query,"HTTP 200, 240 bytes, query params [Carrot, 50, Kurunegala]",Pass
+MCH-002,GET /match,Name too short,vegetable=a,400 'Enter the vegetable you need (2–60 characters).',"HTTP 400 ""Enter the vegetable you need (2–60 characters).""",Pass
+MCH-003,GET /match,Negative / text quantity,quantity=-1; quantity=abc,"400 'Quantity must be between 0 and 100,000 kg.'","-1 and 'abc' → HTTP 400 ""Quantity must be between 0 and 100,000 kg.""",Pass
+MCH-004,GET /match,Unknown district,district=Atlantis,400 'Unknown district.',"HTTP 400 ""Unknown district.""",Pass
+CHK-001,POST /orders/checkout,Checkout 2 items,test_data/checkout_valid.json,"201, total Rs 12,800, one transaction (FOR UPDATE)","HTTP 201, total Rs 12800, 2 orders, ref FLMX…; one transaction with SELECT … FOR UPDATE",Pass
+CHK-002,POST /orders/checkout,More than stock,checkout_over_stock.json (150 kg),"409 'Only 100 kg of Carrot is available.', rollback","HTTP 409 ""Only 100 kg of Carrot is available."", transaction rolled back, no order saved",Pass
+CHK-003,POST /orders/checkout,Empty cart,items [],400 'Your cart must have between 1 and 20 items.',"HTTP 400 ""Your cart must have between 1 and 20 items.""",Pass
+CHK-004,POST /orders/checkout,Same product twice,vegetable_id 1 twice,400 'The same product appears twice in the cart.',"HTTP 400 ""The same product appears twice in the cart.""",Pass
+CHK-005,POST /orders/checkout,"Missing address, bad mobile, bad payment","mobile 123, payment Bitcoin",400 + 3 field errors,"HTTP 400 ""Enter a full delivery address (10–300 characters)."" + fields contact_mobile, payment_method",Pass
+CHK-006,POST /orders/checkout,No token / farmer token,Send without token; with farmer JWT,401; 403 'only available to buyers.',"no token → 401 ""No token provided""; farmer token → 403 ""This action is only available to buyers.""",Pass
+CHK-007,GET /orders/buyer/:buyerId,Another buyer's orders (IDOR),Buyer 5 reads buyer 99,403 'You can only view your own orders.',"HTTP 403 ""You can only view your own orders.""",Pass
+CHK-008,"GET /orders/:id, /orders/checkout/:ref",Invalid id / status / reference,abc; status=Lost; bad-ref,400 for all three,"400 ""Invalid id.""; 400 ""Invalid status filter.""; 400 ""Invalid checkout reference.""",Pass
+CHK-009,GET /orders/:id,Order of another buyer,GET /orders/123,404 'Order not found.' (filtered by token),"HTTP 404 ""Order not found."" (query filtered by buyer 5 from the token)",Pass
+CHK-010,PATCH /orders/:id/cancel,Cancel a delivered order,Order not Pending/Confirmed,400 'This order cannot be cancelled…',"HTTP 400 ""This order cannot be cancelled (not foun…""",Pass
+CHK-011,POST /orders,Buy-now more than stock,150 kg of 100 kg,400 'Only 100kg available.',"HTTP 400 ""Only 100kg available.""",Pass
+PAY-001,POST /payments/payhere/start,Start online payment,checkout_ref of unpaid PayHere order,"200, signed link, amount from DB","HTTP 200, amount Rs 8800 (from DB), signed link valid 30 min, sandbox true",Pass
+PAY-002,POST /payments/payhere/start,Cash-on-delivery order,COD checkout,400 'This order is cash on delivery.',"HTTP 400 ""This order is cash on delivery.""",Pass
+PAY-003,POST /payments/payhere/start,Invalid ref / not configured,'1 OR 1=1'; secret removed,400 'Invalid checkout reference.'; 503,"'1 OR 1=1' → 400 ""Invalid checkout reference.""; no secret → 503",Pass
+PAY-004,GET /payments/payhere/checkout/:ref,Signed checkout page,Open link from PAY-001,"200 form to sandbox.payhere.lk, correct hash","HTTP 200 HTML form to sandbox.payhere.lk, correct MD5 hash, merchant secret not in the page",Pass
+PAY-005,GET /payments/payhere/checkout/:ref,Tampered link,Change buyer id and signature,400 'Payment link expired',"HTTP 400 HTML 'Payment link expired' (buyer id changed, signature wrong)",Pass
+PAY-006,POST /payments/notify,Valid PayHere notification,"Correct MD5 signature, Rs 8800.00",200; orders Paid; buyer + farmer notified,"HTTP 200, payment logged verified=true, orders set to Paid, buyer + farmer notified",Pass
+PAY-007,POST /payments/notify,Forged signature,Wrong md5sig,400; order stays Unpaid,"HTTP 400, logged verified=false, order stays Unpaid",Pass
+PAY-008,POST /payments/notify,Changed amount,"Signed Rs 10.00 for Rs 8,800 order",400; order stays Unpaid,"HTTP 400 (Rs 10.00 paid vs Rs 8,800 due), order stays Unpaid",Pass
+PAY-009,POST /payments/notify,Empty body,Send empty form,400,"HTTP 400, nothing updated",Pass
+PAY-010,"GET /payments/payhere/return, /cancel",Return and cancel pages,Open both pages,200 'Thank you!' / 'No money was taken',return → 200 'Thank you!'; cancel → 200 'Payment cancelled … No money was taken',Pass
+CRT-001,PUT /cart,Items not a list,items: 'carrot',400 'items must be a list.',"HTTP 400 ""items must be a list.""",Pass
+CRT-002,PUT /cart,Zero quantity / invalid id,quantity 0; vegetable_id 'x',400 quantity / vegetable_id message,"400 ""Each quantity must be between 0.01 and 100,000 kg.""; 400 ""Each item needs a valid vegetable_id.""",Pass
+SAV-001,POST /saved-farms,Invalid / unknown farmer,farmer_id 'x'; 404,400 'A valid farmer_id is required.'; 404,"'x' → 400 ""A valid farmer_id is required.""; 404 → 404 ""Farmer not found.""",Pass
+BPR-001,GET /buyers/:id/profile,Another buyer's profile,Buyer 5 opens buyer 9,403 'Forbidden',"HTTP 403 ""Forbidden""",Pass
+MLA-001,GET / (ML :8001),Service status,Send GET /,"200 status ok, horizons [1,2,4]","HTTP 200, status ok, horizons [1,2,4], data_last_week 2026-12-07",Pass
+MLA-002,GET /meta,Model information,Send GET /meta,"200 with vegetables, markets, test MAE, coverage","HTTP 200, 9 vegetables, markets ['Dambulla', 'Pettah'], test MAE (1 week) 40.09",Pass
+MLA-003,GET /forecast,"Carrot, Dambulla, Wholesale",Send valid query,"200, 3 forecasts, low ≤ price ≤ high","HTTP 200, last Rs 591.67, next week Rs 570.55 (436.94–753.2), 3 horizons",Pass
+MLA-004,GET /forecast,Unsupported vegetable,vegetable=Leeks,"400 ""Unsupported vegetable 'Leeks'…""","HTTP 400 ""Unsupported vegetable 'Leeks'. Supported…""",Pass
+MLA-005,GET /forecast,Missing parameter,No market,422 (query.market missing),"HTTP 422, detail says query parameter 'market' is missing",Pass
+MLA-006,GET /forecast,Bad back-test date,as_of=09-06-2025,400 'as_of must be in YYYY-MM-DD format',"HTTP 400 ""as_of must be in YYYY-MM-DD format""",Pass
+MLA-007,"POST /forecast, DELETE /meta",Unsupported HTTP method,Send POST and DELETE,405 'Method Not Allowed',POST /forecast → 405 'Method Not Allowed'; DELETE /meta → 405,Pass
+MLA-008,GET /forecast?as_of=,Back-test 9 Jun 2025,as_of=2025-06-09,"200, price inside its range","HTTP 200, predicted Rs 584.38 (range 440.52–765.59)",Pass
+MLA-009,POST /predict,Forecast from 12 weekly prices,test_data/predict_weekly_prices.json,"200, source 'custom', 3 forecasts","HTTP 200, source 'custom', next week Rs 386.78",Pass
+MLA-010,POST /predict,Null / malformed JSON,"'null', cut-off JSON, plain text","422 for all, no crash","null, cut-off JSON and plain text → HTTP 422 (validation error, no crash)",Pass
+MLA-011,POST /predict,Missing field / wrong type,No weekly_prices; text prices; [],422,"missing weekly_prices, text prices and an empty list → HTTP 422",Pass
+MLA-012,POST /predict,Business rules,−1 price; 5 weeks; gap in last 4; 23/11/2026,400 with the exact rule message,"4 × HTTP 400: 'greater than zero', 'at least 8 of the last 12 weeks', 'last 4 weeks … must all have a price', 'YYYY-MM-DD'",Pass
+MLA-013,GET /history,Valid and out-of-range weeks,weeks=8; weeks=0,200 ≤ 8 prices; 422,weeks=8 → HTTP 200 with 8 prices; weeks=0 → HTTP 422,Pass
+MLA-014,GET /forecast/all,Unknown and valid market,market=Kandy; market=Dambulla,400; 200 with all vegetables,Kandy → HTTP 400; Dambulla → HTTP 200 with 9 vegetables,Pass
+MLA-015,POST /prices,Admin key security,No key configured; wrong key,503; 401 'Invalid admin key.',no admin key configured → 503; wrong key → 401 'Invalid admin key.',Pass
+MLA-016,POST /prices,Upload validation,Future week; price 0; valid row,400; 422; 201 added 1,future week → 400; price 0 → 422; valid row → 201 added 1 (temporary data file),Pass

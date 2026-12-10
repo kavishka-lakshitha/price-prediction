@@ -1,6 +1,7 @@
 // Pages/Buyer/OrderDetail.js
 import React, { useState, useEffect } from "react";
-import { View, Text, ScrollView, TouchableOpacity, StatusBar, ActivityIndicator, Alert } from "react-native";
+import { View, ScrollView, TouchableOpacity, StatusBar, ActivityIndicator } from "react-native";
+import { Text, Alert } from "../../i18n/autoTranslate"; // shows the text in Sinhala when Sinhala is selected
 import { useFonts, Poppins_400Regular, Poppins_500Medium, Poppins_600SemiBold, Poppins_700Bold, Poppins_800ExtraBold } from "@expo-google-fonts/poppins";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { Ionicons } from "@expo/vector-icons";

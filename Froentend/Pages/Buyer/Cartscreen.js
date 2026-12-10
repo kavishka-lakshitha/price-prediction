@@ -1,9 +1,10 @@
 // Pages/Buyer/Cartscreen.js — the buyer's cart.
-// Items come from CartContext (saved on the phone per buyer). Quantities are
-// limited to the stock that was available when the item was added; the server
-// checks stock again at checkout.
+// Items come from CartContext, which keeps the cart in the database (buyer-service
+// /cart → cart_items). Price and stock are read from the database when the cart
+// loads; the server checks stock again at checkout.
 import React from "react";
-import { View, Text, TouchableOpacity, StyleSheet, FlatList, StatusBar, Image } from "react-native";
+import { View, TouchableOpacity, StyleSheet, FlatList, StatusBar, Image } from "react-native";
+import { Text } from "../../i18n/autoTranslate"; // shows the text in Sinhala when Sinhala is selected
 import { Ionicons } from "@expo/vector-icons";
 import buyerTheme from "../../theme/buyer";
 import { useCart } from "../../context/CartContext";

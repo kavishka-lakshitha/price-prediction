@@ -1,10 +1,7 @@
 // Pages/Farmer/FarmerAIChat.js
 import React, { useState, useRef, useEffect } from "react";
-import {
-  View, Text, TextInput, TouchableOpacity, FlatList,
-  StatusBar, ActivityIndicator, KeyboardAvoidingView,
-  Platform, StyleSheet, Animated,
-} from "react-native";
+import { View, TouchableOpacity, FlatList, StatusBar, ActivityIndicator, KeyboardAvoidingView, Platform, StyleSheet, Animated } from "react-native";
+import { Text, TextInput } from "../../i18n/autoTranslate"; // shows the text in Sinhala when Sinhala is selected
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   useFonts, Poppins_400Regular, Poppins_500Medium,

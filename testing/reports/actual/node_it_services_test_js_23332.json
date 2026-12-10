@@ -1,0 +1,9 @@
+{
+ "IT-001": "HTTP 200, Dambulla: Rs 591.67 → Rs 570.55 (436.94–753.2), same value as the ML service, source 'market'",
+ "IT-002": "HTTP 200, 9/9 vegetables forecast for the Pettah market",
+ "IT-003": "HTTP 200: Carrot 4d trend down → SELL_NOW; Tomato 0d trend stable → WAIT",
+ "IT-004": "HTTP 200; Claude received the rule-based verdict (SELL_NOW) and was told not to change it; reply returned with verdicts",
+ "IT-005": "HTTP 200 in 16 ms, fell back to distance 'estimate', trip Rs 16900, ride-app links 2",
+ "IT-006": "register 201 → login 200 (bcrypt check) → GET /api/farmers/me 200 with the new token; buyer token → 403",
+ "IT-007": "prediction → 502 \"Prediction service is unavailable right now.\"; verdicts still 200 (FIND_BUYER from listing age, dataSource listing-only)"
+}

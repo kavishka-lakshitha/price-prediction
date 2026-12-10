@@ -2,19 +2,8 @@
 // VegLink LK — Farmer & Buyer Registration Screen
 
 import React, { useState, useContext, useRef } from "react";
-import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  ImageBackground,
-  ScrollView,
-  Platform,
-  KeyboardAvoidingView,
-  Alert,
-  ActivityIndicator,
-  StatusBar,
-} from "react-native";
+import { View, TouchableOpacity, ImageBackground, ScrollView, Platform, KeyboardAvoidingView, ActivityIndicator, StatusBar } from "react-native";
+import { Text, TextInput, Alert } from "../i18n/autoTranslate"; // shows the text in Sinhala when Sinhala is selected
 import { Picker } from "@react-native-picker/picker";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
@@ -82,23 +71,28 @@ async function readJson(response) {
 // ─── Reusable Components ───────────────────────────────────────────────────
 function Field({ label, placeholder, value, onChangeText, keyboardType,
   secureTextEntry, autoCapitalize, style, error, maxLength, onFocus,
-  autoComplete, textContentType }) {
+  autoComplete, textContentType, editable = true }) {
   const [focused, setFocused] = useState(false);
+  const [show, setShow] = useState(false); // password fields: show / hide the text
   return (
     <View style={[styles.formGroup, style]}>
       {label && <Text style={styles.label}>{label}</Text>}
+      <View style={{ justifyContent: "center" }}>
       <TextInput
         style={[
           styles.input,
           focused && styles.inputFocused,
           error  && { borderColor: "#e53935", borderWidth: 1.5 },
+          !editable && { backgroundColor: "#eef2ea", color: "#5b6b50" },
+          secureTextEntry && { paddingRight: 46 },
         ]}
+        editable={editable}
         placeholder={placeholder}
         placeholderTextColor="#a0b090"
         value={value}
         onChangeText={onChangeText}
         keyboardType={keyboardType || "default"}
-        secureTextEntry={secureTextEntry}
+        secureTextEntry={secureTextEntry && !show}
         autoCapitalize={autoCapitalize || "words"}
         maxLength={maxLength}
         autoComplete={autoComplete}
@@ -106,6 +100,17 @@ function Field({ label, placeholder, value, onChangeText, keyboardType,
         onFocus={() => { setFocused(true); onFocus && onFocus(); }}
         onBlur={() => setFocused(false)}
       />
+      {secureTextEntry ? (
+        <TouchableOpacity
+          onPress={() => setShow((v) => !v)}
+          accessibilityLabel={show ? "Hide password" : "Show password"}
+          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          style={{ position: "absolute", right: 14 }}
+        >
+          <Ionicons name={show ? "eye-off-outline" : "eye-outline"} size={20} color="#6b7f5e" />
+        </TouchableOpacity>
+      ) : null}
+      </View>
       {error && (
         <Text style={{ color: "#e53935", fontSize: 11, marginTop: 3 }}>
           {error}
@@ -216,15 +221,15 @@ function SectionDivider({ title }) {
 // ═══════════════════════════════════════════════════════════════════════════
 // FARMER FORM — Farm details fields ඉවත් කළා ✅
 // ═══════════════════════════════════════════════════════════════════════════
-function FarmerForm({ navigation, onPasswordFocus }) {
+function FarmerForm({ navigation, onPasswordFocus, google }) {
   const auth = useAuth();
   const { baseUrl } = useContext(ConfigContext);
   const [loading,   setLoading]  = useState(false);
-  const [firstName, setFirst]    = useState("");
-  const [lastName,  setLast]     = useState("");
+  const [firstName, setFirst]    = useState(google?.firstName || "");
+  const [lastName,  setLast]     = useState(google?.lastName || "");
   const [nic,       setNic]      = useState("");
   const [phone,     setPhone]    = useState("");
-  const [email,     setEmail]    = useState("");
+  const [email,     setEmail]    = useState(google?.email || "");
   const [district,  setDistrict] = useState("Select District");
   const [password,  setPass]     = useState("");
   const [confirm,   setConfirm]  = useState("");
@@ -261,14 +266,16 @@ function FarmerForm({ navigation, onPasswordFocus }) {
       e.email = "Enter a valid email address";
     if (district === "Select District")
       e.district = "Please select your district";
-    if (!password)
-      e.password = "Password is required";
-    else if (!validate.password(password))
-      e.password = "Use at least 8 characters with letters and numbers";
-    if (!confirm)
-      e.confirm = "Please confirm your password";
-    else if (password !== confirm)
-      e.confirm = "Passwords do not match";
+    if (!google) { // Google sign-up needs no password
+      if (!password)
+        e.password = "Password is required";
+      else if (!validate.password(password))
+        e.password = "Use at least 8 characters with letters and numbers";
+      if (!confirm)
+        e.confirm = "Please confirm your password";
+      else if (password !== confirm)
+        e.confirm = "Passwords do not match";
+    }
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -288,11 +295,14 @@ function FarmerForm({ navigation, onPasswordFocus }) {
           phone:     normalizePhone(phone),
           email:     email.trim().toLowerCase(),
           district,
-          password,
+          ...(google ? { googleTicket: google.ticket } : { password }),
         }),
       });
       const data = await readJson(response);
-      if (data.success) {
+      if (data.success && data.needsVerification) {
+        // Email/password sign-up: confirm the email with the 6-digit code first
+        navigation.replace("VerifyEmail", { role: "farmer", email: data.email, devCode: data.devCode, message: data.message });
+      } else if (data.success) {
         // The server returns a token, so the new farmer is signed in straight away
         await auth.signIn("farmer", data.token, data.user);
         navigation.reset({ index: 0, routes: [{ name: "FarmerHome", params: homeParams("farmer", data.token, data.user) }] });
@@ -338,7 +348,7 @@ function FarmerForm({ navigation, onPasswordFocus }) {
 
       <Field
         label="Email" placeholder="yourname@gmail.com"
-        value={email} onChangeText={bind(setEmail, "email")}
+        value={email} onChangeText={bind(setEmail, "email")} editable={!google}
         keyboardType="email-address" autoCapitalize="none"
         autoComplete="email" textContentType="emailAddress"
         error={errors.email} maxLength={100}
@@ -350,6 +360,7 @@ function FarmerForm({ navigation, onPasswordFocus }) {
         error={errors.district}
       />
 
+      {!google && (<>
       <SectionDivider title="Account Security" />
 
       <Field
@@ -364,6 +375,7 @@ function FarmerForm({ navigation, onPasswordFocus }) {
         secureTextEntry autoCapitalize="none" error={errors.confirm}
         maxLength={64} onFocus={onPasswordFocus}
       />
+      </>)}
 
       <TouchableOpacity
         style={[styles.btnPrimary, loading && { opacity: 0.7 }]}
@@ -383,17 +395,17 @@ function FarmerForm({ navigation, onPasswordFocus }) {
 // ═══════════════════════════════════════════════════════════════════════════
 // BUYER FORM
 // ═══════════════════════════════════════════════════════════════════════════
-function BuyerForm({ navigation, onPasswordFocus }) {
+function BuyerForm({ navigation, onPasswordFocus, google }) {
   const auth = useAuth();
   const { baseUrl } = useContext(ConfigContext);
   const [loading,  setLoading]  = useState(false);
-  const [firstName,setFirst]    = useState("");
-  const [lastName, setLast]     = useState("");
+  const [firstName,setFirst]    = useState(google?.firstName || "");
+  const [lastName, setLast]     = useState(google?.lastName || "");
   const [bizName,  setBizName]  = useState("");
   const [bizReg,   setBizReg]   = useState("");
   const [bizType,  setBizType]  = useState("Select Business Type");
   const [phone,    setPhone]    = useState("");
-  const [email,    setEmail]    = useState("");
+  const [email,    setEmail]    = useState(google?.email || "");
   const [district, setDistrict] = useState("Select District");
   const [password, setPass]     = useState("");
   const [confirm,  setConfirm]  = useState("");
@@ -419,9 +431,7 @@ function BuyerForm({ navigation, onPasswordFocus }) {
       e.bizName = "Business name is required";
     else if (!validate.bizName(bizName))
       e.bizName = "Enter a valid business name (3–100 characters)";
-    if (!bizReg.trim())
-      e.bizReg = "Business registration number is required";
-    else if (!validate.bizReg(bizReg))
+    if (bizReg.trim() && !validate.bizReg(bizReg)) // optional, but must be valid if entered
       e.bizReg = "Enter a valid registration number (e.g. PV/1234/2023)";
     if (bizType === "Select Business Type")
       e.bizType = "Please select your business type";
@@ -435,14 +445,16 @@ function BuyerForm({ navigation, onPasswordFocus }) {
       e.email = "Enter a valid email address";
     if (district === "Select District")
       e.district = "Please select your district";
-    if (!password)
-      e.password = "Password is required";
-    else if (!validate.password(password))
-      e.password = "Use at least 8 characters with letters and numbers";
-    if (!confirm)
-      e.confirm = "Please confirm your password";
-    else if (password !== confirm)
-      e.confirm = "Passwords do not match";
+    if (!google) { // Google sign-up needs no password
+      if (!password)
+        e.password = "Password is required";
+      else if (!validate.password(password))
+        e.password = "Use at least 8 characters with letters and numbers";
+      if (!confirm)
+        e.confirm = "Please confirm your password";
+      else if (password !== confirm)
+        e.confirm = "Passwords do not match";
+    }
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -459,16 +471,18 @@ function BuyerForm({ navigation, onPasswordFocus }) {
           firstName: firstName.trim(),
           lastName:  lastName.trim(),
           bizName:   bizName.trim(),
-          bizReg:    bizReg.trim().toUpperCase(),
+          ...(bizReg.trim() ? { bizReg: bizReg.trim().toUpperCase() } : {}),
           bizType,
           phone:     normalizePhone(phone),
           email:     email.trim().toLowerCase(),
           district,
-          password,
+          ...(google ? { googleTicket: google.ticket } : { password }),
         }),
       });
       const data = await readJson(response);
-      if (data.success) {
+      if (data.success && data.needsVerification) {
+        navigation.replace("VerifyEmail", { role: "buyer", email: data.email, devCode: data.devCode, message: data.message });
+      } else if (data.success) {
         await auth.signIn("buyer", data.token, data.user);
         navigation.reset({ index: 0, routes: [{ name: "Buyerhome", params: homeParams("buyer", data.token, data.user) }] });
         Alert.alert("Welcome to FreshLanka!", `Your buyer account is ready, ${firstName}.`);
@@ -507,7 +521,7 @@ function BuyerForm({ navigation, onPasswordFocus }) {
           style={styles.halfField} error={errors.bizName} maxLength={100}
         />
         <Field
-          label="Business Reg. No" placeholder="PV/1234/2023"
+          label="Business Reg. No (optional)" placeholder="PV/1234/2023"
           value={bizReg} onChangeText={(v) => bind(setBizReg, "bizReg")(v.toUpperCase())}
           style={styles.halfField} error={errors.bizReg} maxLength={50}
           autoCapitalize="characters"
@@ -539,7 +553,7 @@ function BuyerForm({ navigation, onPasswordFocus }) {
 
       <Field
         label="Business Email" placeholder="info@freshmart.lk"
-        value={email} onChangeText={bind(setEmail, "email")}
+        value={email} onChangeText={bind(setEmail, "email")} editable={!google}
         keyboardType="email-address" autoCapitalize="none"
         autoComplete="email" textContentType="emailAddress"
         error={errors.email} maxLength={100}
@@ -551,6 +565,7 @@ function BuyerForm({ navigation, onPasswordFocus }) {
         error={errors.district}
       />
 
+      {!google && (<>
       <SectionDivider title="Account Security" />
 
       <Field
@@ -565,6 +580,7 @@ function BuyerForm({ navigation, onPasswordFocus }) {
         secureTextEntry autoCapitalize="none" error={errors.confirm}
         maxLength={64} onFocus={onPasswordFocus}
       />
+      </>)}
 
       <TouchableOpacity
         style={[styles.btnPrimary, styles.btnGold, loading && { opacity: 0.7 }]}
@@ -586,8 +602,10 @@ function BuyerForm({ navigation, onPasswordFocus }) {
 // ═══════════════════════════════════════════════════════════════════════════
 // MAIN SCREEN
 // ═══════════════════════════════════════════════════════════════════════════
-export default function SignUp({ navigation }) {
-  const [type, setType] = useState("farmer");
+export default function SignUp({ navigation, route }) {
+  // Set when the user came from "Continue with Google" and has no account yet
+  const google = route?.params?.google || null;
+  const [type, setType] = useState(google?.role === "buyer" ? "buyer" : "farmer");
   const isFarmer = type === "farmer";
   const scrollRef = useRef(null);
   const insets = useSafeAreaInsets();
@@ -598,6 +616,7 @@ export default function SignUp({ navigation }) {
 
   const changeRole = (nextType) => {
     if (nextType === type) return;
+    if (google) return; // the Google sign-up is for the role chosen on the sign-in screen
     setType(nextType);
     setTimeout(() => scrollRef.current?.scrollTo({ y: 0, animated: true }), 50);
   };
@@ -714,9 +733,18 @@ export default function SignUp({ navigation }) {
             </Text>
           </View>
 
+          {google && (
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: "#E8F0FE", borderRadius: 10, padding: 10, marginBottom: 12 }}>
+              <Ionicons name="logo-google" size={16} color="#1A73E8" />
+              <Text style={{ flex: 1, color: "#174EA6", fontSize: 12.5, fontWeight: "600" }}>
+                Signing up with Google ({google.email}). Fill in the remaining details — no password needed.
+              </Text>
+            </View>
+          )}
+
           {isFarmer
-            ? <FarmerForm navigation={navigation} onPasswordFocus={scrollToPassword} />
-            : <BuyerForm  navigation={navigation} onPasswordFocus={scrollToPassword} />
+            ? <FarmerForm navigation={navigation} onPasswordFocus={scrollToPassword} google={google} />
+            : <BuyerForm  navigation={navigation} onPasswordFocus={scrollToPassword} google={google} />
           }
 
           <TouchableOpacity

@@ -1,0 +1,1423 @@
+week,vegetable,market,price_type,price
+2026-03-09,Beans,Dambulla,Retail,281.0
+2026-03-09,Beans,Dambulla,Wholesale,251.0
+2026-03-09,Beans,Pettah,Retail,330.0
+2026-03-09,Beans,Pettah,Wholesale,280.0
+2026-03-09,Brinjal,Dambulla,Retail,275.0
+2026-03-09,Brinjal,Dambulla,Wholesale,245.0
+2026-03-09,Brinjal,Pettah,Retail,340.0
+2026-03-09,Brinjal,Pettah,Wholesale,290.0
+2026-03-09,Cabbage,Dambulla,Retail,175.0
+2026-03-09,Cabbage,Dambulla,Wholesale,147.0
+2026-03-09,Cabbage,Pettah,Retail,200.0
+2026-03-09,Cabbage,Pettah,Wholesale,150.0
+2026-03-09,Carrot,Dambulla,Retail,264.0
+2026-03-09,Carrot,Dambulla,Wholesale,234.0
+2026-03-09,Carrot,Pettah,Retail,320.0
+2026-03-09,Carrot,Pettah,Wholesale,270.0
+2026-03-09,Onion,Dambulla,Retail,160.8
+2026-03-09,Onion,Dambulla,Wholesale,140.8
+2026-03-09,Onion,Pettah,Retail,172.0
+2026-03-09,Onion,Pettah,Wholesale,132.4
+2026-03-09,Potato,Dambulla,Retail,251.0
+2026-03-09,Potato,Dambulla,Wholesale,231.0
+2026-03-09,Potato,Pettah,Retail,366.0
+2026-03-09,Potato,Pettah,Wholesale,292.8
+2026-03-09,Pumpkin,Dambulla,Retail,152.0
+2026-03-09,Pumpkin,Dambulla,Wholesale,122.0
+2026-03-09,Pumpkin,Pettah,Retail,194.0
+2026-03-09,Pumpkin,Pettah,Wholesale,136.0
+2026-03-09,Snake Gourd,Dambulla,Retail,115.6
+2026-03-09,Snake Gourd,Dambulla,Wholesale,85.6
+2026-03-09,Snake Gourd,Pettah,Retail,194.0
+2026-03-09,Snake Gourd,Pettah,Wholesale,144.0
+2026-03-09,Tomato,Dambulla,Retail,108.0
+2026-03-09,Tomato,Dambulla,Wholesale,78.0
+2026-03-09,Tomato,Pettah,Retail,146.0
+2026-03-09,Tomato,Pettah,Wholesale,96.0
+2026-03-16,Beans,Dambulla,Retail,234.0
+2026-03-16,Beans,Dambulla,Wholesale,204.0
+2026-03-16,Beans,Pettah,Retail,250.0
+2026-03-16,Beans,Pettah,Wholesale,200.0
+2026-03-16,Brinjal,Dambulla,Retail,276.0
+2026-03-16,Brinjal,Dambulla,Wholesale,246.0
+2026-03-16,Brinjal,Pettah,Retail,310.0
+2026-03-16,Brinjal,Pettah,Wholesale,260.0
+2026-03-16,Cabbage,Dambulla,Retail,138.6
+2026-03-16,Cabbage,Dambulla,Wholesale,108.6
+2026-03-16,Cabbage,Pettah,Retail,150.0
+2026-03-16,Cabbage,Pettah,Wholesale,100.0
+2026-03-16,Carrot,Dambulla,Retail,274.0
+2026-03-16,Carrot,Dambulla,Wholesale,244.0
+2026-03-16,Carrot,Pettah,Retail,310.0
+2026-03-16,Carrot,Pettah,Wholesale,260.0
+2026-03-16,Onion,Dambulla,Retail,167.0
+2026-03-16,Onion,Dambulla,Wholesale,147.0
+2026-03-16,Onion,Pettah,Retail,180.0
+2026-03-16,Onion,Pettah,Wholesale,139.2
+2026-03-16,Potato,Dambulla,Retail,271.0
+2026-03-16,Potato,Dambulla,Wholesale,249.0
+2026-03-16,Potato,Pettah,Retail,350.0
+2026-03-16,Potato,Pettah,Wholesale,316.0
+2026-03-16,Pumpkin,Dambulla,Retail,152.0
+2026-03-16,Pumpkin,Dambulla,Wholesale,122.0
+2026-03-16,Pumpkin,Pettah,Retail,200.0
+2026-03-16,Pumpkin,Pettah,Wholesale,140.0
+2026-03-16,Snake Gourd,Dambulla,Retail,102.0
+2026-03-16,Snake Gourd,Dambulla,Wholesale,72.0
+2026-03-16,Snake Gourd,Pettah,Retail,176.0
+2026-03-16,Snake Gourd,Pettah,Wholesale,126.0
+2026-03-16,Tomato,Dambulla,Retail,93.6
+2026-03-16,Tomato,Dambulla,Wholesale,63.6
+2026-03-16,Tomato,Pettah,Retail,138.0
+2026-03-16,Tomato,Pettah,Wholesale,88.0
+2026-03-23,Beans,Dambulla,Retail,279.0
+2026-03-23,Beans,Dambulla,Wholesale,249.0
+2026-03-23,Beans,Pettah,Retail,370.0
+2026-03-23,Beans,Pettah,Wholesale,320.0
+2026-03-23,Brinjal,Dambulla,Retail,164.0
+2026-03-23,Brinjal,Dambulla,Wholesale,134.0
+2026-03-23,Brinjal,Pettah,Retail,234.0
+2026-03-23,Brinjal,Pettah,Wholesale,184.0
+2026-03-23,Cabbage,Dambulla,Retail,117.0
+2026-03-23,Cabbage,Dambulla,Wholesale,87.0
+2026-03-23,Cabbage,Pettah,Retail,158.0
+2026-03-23,Cabbage,Pettah,Wholesale,108.0
+2026-03-23,Carrot,Dambulla,Retail,330.0
+2026-03-23,Carrot,Dambulla,Wholesale,300.0
+2026-03-23,Carrot,Pettah,Retail,370.0
+2026-03-23,Carrot,Pettah,Wholesale,320.0
+2026-03-23,Onion,Dambulla,Retail,179.2
+2026-03-23,Onion,Dambulla,Wholesale,159.2
+2026-03-23,Onion,Pettah,Retail,190.2
+2026-03-23,Onion,Pettah,Wholesale,157.8
+2026-03-23,Potato,Dambulla,Retail,254.0
+2026-03-23,Potato,Dambulla,Wholesale,234.0
+2026-03-23,Potato,Pettah,Retail,350.0
+2026-03-23,Potato,Pettah,Wholesale,319.4
+2026-03-23,Pumpkin,Dambulla,Retail,116.6
+2026-03-23,Pumpkin,Dambulla,Wholesale,87.6
+2026-03-23,Pumpkin,Pettah,Retail,200.0
+2026-03-23,Pumpkin,Pettah,Wholesale,140.0
+2026-03-23,Snake Gourd,Dambulla,Retail,83.6
+2026-03-23,Snake Gourd,Dambulla,Wholesale,53.6
+2026-03-23,Snake Gourd,Pettah,Retail,200.0
+2026-03-23,Snake Gourd,Pettah,Wholesale,130.0
+2026-03-23,Tomato,Dambulla,Retail,72.6
+2026-03-23,Tomato,Dambulla,Wholesale,42.6
+2026-03-23,Tomato,Pettah,Retail,116.0
+2026-03-23,Tomato,Pettah,Wholesale,72.0
+2026-03-30,Beans,Dambulla,Retail,361.67
+2026-03-30,Beans,Dambulla,Wholesale,331.67
+2026-03-30,Beans,Pettah,Retail,350.0
+2026-03-30,Beans,Pettah,Wholesale,300.0
+2026-03-30,Brinjal,Dambulla,Retail,136.67
+2026-03-30,Brinjal,Dambulla,Wholesale,106.67
+2026-03-30,Brinjal,Pettah,Retail,156.67
+2026-03-30,Brinjal,Pettah,Wholesale,106.67
+2026-03-30,Cabbage,Dambulla,Retail,126.67
+2026-03-30,Cabbage,Dambulla,Wholesale,96.67
+2026-03-30,Cabbage,Pettah,Retail,150.0
+2026-03-30,Cabbage,Pettah,Wholesale,100.0
+2026-03-30,Carrot,Dambulla,Retail,296.67
+2026-03-30,Carrot,Dambulla,Wholesale,266.67
+2026-03-30,Carrot,Pettah,Retail,333.33
+2026-03-30,Carrot,Pettah,Wholesale,283.33
+2026-03-30,Onion,Dambulla,Retail,160.33
+2026-03-30,Onion,Dambulla,Wholesale,140.33
+2026-03-30,Onion,Pettah,Retail,186.0
+2026-03-30,Onion,Pettah,Wholesale,145.0
+2026-03-30,Potato,Dambulla,Retail,273.33
+2026-03-30,Potato,Dambulla,Wholesale,253.33
+2026-03-30,Potato,Pettah,Retail,350.0
+2026-03-30,Potato,Pettah,Wholesale,307.0
+2026-03-30,Pumpkin,Dambulla,Retail,90.0
+2026-03-30,Pumpkin,Dambulla,Wholesale,60.0
+2026-03-30,Pumpkin,Pettah,Retail,200.0
+2026-03-30,Pumpkin,Pettah,Wholesale,140.0
+2026-03-30,Snake Gourd,Dambulla,Retail,111.67
+2026-03-30,Snake Gourd,Dambulla,Wholesale,81.67
+2026-03-30,Snake Gourd,Pettah,Retail,200.0
+2026-03-30,Snake Gourd,Pettah,Wholesale,136.67
+2026-03-30,Tomato,Dambulla,Retail,95.0
+2026-03-30,Tomato,Dambulla,Wholesale,65.0
+2026-03-30,Tomato,Pettah,Retail,116.67
+2026-03-30,Tomato,Pettah,Wholesale,76.67
+2026-04-06,Beans,Dambulla,Retail,255.0
+2026-04-06,Beans,Dambulla,Wholesale,226.0
+2026-04-06,Beans,Pettah,Retail,260.0
+2026-04-06,Beans,Pettah,Wholesale,210.0
+2026-04-06,Brinjal,Dambulla,Retail,153.0
+2026-04-06,Brinjal,Dambulla,Wholesale,123.0
+2026-04-06,Brinjal,Pettah,Retail,120.0
+2026-04-06,Brinjal,Pettah,Wholesale,70.0
+2026-04-06,Cabbage,Dambulla,Retail,91.0
+2026-04-06,Cabbage,Dambulla,Wholesale,61.0
+2026-04-06,Cabbage,Pettah,Retail,134.0
+2026-04-06,Cabbage,Pettah,Wholesale,84.0
+2026-04-06,Carrot,Dambulla,Retail,249.0
+2026-04-06,Carrot,Dambulla,Wholesale,219.0
+2026-04-06,Carrot,Pettah,Retail,310.0
+2026-04-06,Carrot,Pettah,Wholesale,260.0
+2026-04-06,Onion,Dambulla,Retail,135.4
+2026-04-06,Onion,Dambulla,Wholesale,115.4
+2026-04-06,Onion,Pettah,Retail,166.0
+2026-04-06,Onion,Pettah,Wholesale,121.6
+2026-04-06,Potato,Dambulla,Retail,243.0
+2026-04-06,Potato,Dambulla,Wholesale,221.0
+2026-04-06,Potato,Pettah,Retail,350.0
+2026-04-06,Potato,Pettah,Wholesale,310.2
+2026-04-06,Pumpkin,Dambulla,Retail,82.2
+2026-04-06,Pumpkin,Dambulla,Wholesale,52.2
+2026-04-06,Pumpkin,Pettah,Retail,130.0
+2026-04-06,Pumpkin,Pettah,Wholesale,80.0
+2026-04-06,Snake Gourd,Dambulla,Retail,135.0
+2026-04-06,Snake Gourd,Dambulla,Wholesale,105.0
+2026-04-06,Snake Gourd,Pettah,Retail,290.0
+2026-04-06,Snake Gourd,Pettah,Wholesale,240.0
+2026-04-06,Tomato,Dambulla,Retail,141.6
+2026-04-06,Tomato,Dambulla,Wholesale,111.6
+2026-04-06,Tomato,Pettah,Retail,176.0
+2026-04-06,Tomato,Pettah,Wholesale,126.0
+2026-04-13,Beans,Dambulla,Retail,235.0
+2026-04-13,Beans,Dambulla,Wholesale,205.0
+2026-04-13,Brinjal,Dambulla,Retail,175.0
+2026-04-13,Brinjal,Dambulla,Wholesale,145.0
+2026-04-13,Cabbage,Dambulla,Retail,125.0
+2026-04-13,Cabbage,Dambulla,Wholesale,95.0
+2026-04-13,Carrot,Dambulla,Retail,305.0
+2026-04-13,Carrot,Dambulla,Wholesale,275.0
+2026-04-13,Onion,Dambulla,Retail,154.0
+2026-04-13,Onion,Dambulla,Wholesale,134.0
+2026-04-13,Potato,Dambulla,Retail,197.5
+2026-04-13,Potato,Dambulla,Wholesale,217.5
+2026-04-13,Pumpkin,Dambulla,Retail,81.5
+2026-04-13,Pumpkin,Dambulla,Wholesale,51.5
+2026-04-13,Snake Gourd,Dambulla,Retail,140.0
+2026-04-13,Snake Gourd,Dambulla,Wholesale,110.0
+2026-04-13,Tomato,Dambulla,Retail,127.5
+2026-04-13,Tomato,Dambulla,Wholesale,97.5
+2026-04-20,Beans,Dambulla,Retail,335.0
+2026-04-20,Beans,Dambulla,Wholesale,305.0
+2026-04-20,Beans,Pettah,Retail,420.0
+2026-04-20,Beans,Pettah,Wholesale,370.0
+2026-04-20,Brinjal,Dambulla,Retail,139.6
+2026-04-20,Brinjal,Dambulla,Wholesale,109.6
+2026-04-20,Brinjal,Pettah,Retail,190.0
+2026-04-20,Brinjal,Pettah,Wholesale,140.0
+2026-04-20,Cabbage,Dambulla,Retail,98.0
+2026-04-20,Cabbage,Dambulla,Wholesale,68.0
+2026-04-20,Cabbage,Pettah,Retail,158.0
+2026-04-20,Cabbage,Pettah,Wholesale,108.0
+2026-04-20,Carrot,Dambulla,Retail,257.0
+2026-04-20,Carrot,Dambulla,Wholesale,227.0
+2026-04-20,Carrot,Pettah,Retail,320.0
+2026-04-20,Carrot,Pettah,Wholesale,270.0
+2026-04-20,Onion,Dambulla,Retail,152.4
+2026-04-20,Onion,Dambulla,Wholesale,132.4
+2026-04-20,Onion,Pettah,Retail,170.0
+2026-04-20,Onion,Pettah,Wholesale,130.2
+2026-04-20,Potato,Dambulla,Retail,249.0
+2026-04-20,Potato,Dambulla,Wholesale,229.0
+2026-04-20,Potato,Pettah,Retail,350.0
+2026-04-20,Potato,Pettah,Wholesale,297.2
+2026-04-20,Pumpkin,Dambulla,Retail,80.4
+2026-04-20,Pumpkin,Dambulla,Wholesale,50.4
+2026-04-20,Pumpkin,Pettah,Retail,100.0
+2026-04-20,Pumpkin,Pettah,Wholesale,50.0
+2026-04-20,Snake Gourd,Dambulla,Retail,151.0
+2026-04-20,Snake Gourd,Dambulla,Wholesale,121.0
+2026-04-20,Snake Gourd,Pettah,Retail,260.0
+2026-04-20,Snake Gourd,Pettah,Wholesale,210.0
+2026-04-20,Tomato,Dambulla,Retail,85.6
+2026-04-20,Tomato,Dambulla,Wholesale,55.6
+2026-04-20,Tomato,Pettah,Retail,174.0
+2026-04-20,Tomato,Pettah,Wholesale,124.0
+2026-04-27,Beans,Dambulla,Retail,510.0
+2026-04-27,Beans,Dambulla,Wholesale,480.0
+2026-04-27,Beans,Pettah,Retail,525.0
+2026-04-27,Beans,Pettah,Wholesale,475.0
+2026-04-27,Brinjal,Dambulla,Retail,205.0
+2026-04-27,Brinjal,Dambulla,Wholesale,175.0
+2026-04-27,Brinjal,Pettah,Retail,320.0
+2026-04-27,Brinjal,Pettah,Wholesale,270.0
+2026-04-27,Cabbage,Dambulla,Retail,101.25
+2026-04-27,Cabbage,Dambulla,Wholesale,71.25
+2026-04-27,Cabbage,Pettah,Retail,130.0
+2026-04-27,Cabbage,Pettah,Wholesale,75.0
+2026-04-27,Carrot,Dambulla,Retail,221.25
+2026-04-27,Carrot,Dambulla,Wholesale,191.25
+2026-04-27,Carrot,Pettah,Retail,262.5
+2026-04-27,Carrot,Pettah,Wholesale,212.5
+2026-04-27,Onion,Dambulla,Retail,149.5
+2026-04-27,Onion,Dambulla,Wholesale,129.5
+2026-04-27,Onion,Pettah,Retail,170.0
+2026-04-27,Onion,Pettah,Wholesale,134.25
+2026-04-27,Potato,Dambulla,Retail,235.0
+2026-04-27,Potato,Dambulla,Wholesale,215.0
+2026-04-27,Potato,Pettah,Retail,350.0
+2026-04-27,Potato,Pettah,Wholesale,279.0
+2026-04-27,Pumpkin,Dambulla,Retail,84.0
+2026-04-27,Pumpkin,Dambulla,Wholesale,54.0
+2026-04-27,Pumpkin,Pettah,Retail,100.0
+2026-04-27,Pumpkin,Pettah,Wholesale,50.0
+2026-04-27,Snake Gourd,Dambulla,Retail,256.25
+2026-04-27,Snake Gourd,Dambulla,Wholesale,226.25
+2026-04-27,Snake Gourd,Pettah,Retail,342.5
+2026-04-27,Snake Gourd,Pettah,Wholesale,292.5
+2026-04-27,Tomato,Dambulla,Retail,141.25
+2026-04-27,Tomato,Dambulla,Wholesale,111.25
+2026-04-27,Tomato,Pettah,Retail,200.0
+2026-04-27,Tomato,Pettah,Wholesale,150.0
+2026-05-04,Beans,Dambulla,Retail,499.0
+2026-05-04,Beans,Dambulla,Wholesale,469.0
+2026-05-04,Beans,Pettah,Retail,580.0
+2026-05-04,Beans,Pettah,Wholesale,530.0
+2026-05-04,Brinjal,Dambulla,Retail,287.0
+2026-05-04,Brinjal,Dambulla,Wholesale,257.0
+2026-05-04,Brinjal,Pettah,Retail,350.0
+2026-05-04,Brinjal,Pettah,Wholesale,300.0
+2026-05-04,Cabbage,Dambulla,Retail,102.0
+2026-05-04,Cabbage,Dambulla,Wholesale,72.0
+2026-05-04,Cabbage,Pettah,Retail,116.0
+2026-05-04,Cabbage,Pettah,Wholesale,60.0
+2026-05-04,Carrot,Dambulla,Retail,223.0
+2026-05-04,Carrot,Dambulla,Wholesale,193.0
+2026-05-04,Carrot,Pettah,Retail,250.0
+2026-05-04,Carrot,Pettah,Wholesale,200.0
+2026-05-04,Onion,Dambulla,Retail,188.0
+2026-05-04,Onion,Dambulla,Wholesale,168.0
+2026-05-04,Onion,Pettah,Retail,196.6
+2026-05-04,Onion,Pettah,Wholesale,163.8
+2026-05-04,Potato,Dambulla,Retail,231.0
+2026-05-04,Potato,Dambulla,Wholesale,211.0
+2026-05-04,Potato,Pettah,Retail,316.0
+2026-05-04,Potato,Pettah,Wholesale,261.8
+2026-05-04,Pumpkin,Dambulla,Retail,92.2
+2026-05-04,Pumpkin,Dambulla,Wholesale,62.2
+2026-05-04,Pumpkin,Pettah,Retail,106.0
+2026-05-04,Pumpkin,Pettah,Wholesale,56.0
+2026-05-04,Snake Gourd,Dambulla,Retail,292.0
+2026-05-04,Snake Gourd,Dambulla,Wholesale,262.0
+2026-05-04,Snake Gourd,Pettah,Retail,426.0
+2026-05-04,Snake Gourd,Pettah,Wholesale,376.0
+2026-05-04,Tomato,Dambulla,Retail,201.0
+2026-05-04,Tomato,Dambulla,Wholesale,171.0
+2026-05-04,Tomato,Pettah,Retail,270.0
+2026-05-04,Tomato,Pettah,Wholesale,220.0
+2026-05-11,Beans,Dambulla,Retail,475.0
+2026-05-11,Beans,Dambulla,Wholesale,445.0
+2026-05-11,Beans,Pettah,Retail,480.0
+2026-05-11,Beans,Pettah,Wholesale,430.0
+2026-05-11,Brinjal,Dambulla,Retail,371.0
+2026-05-11,Brinjal,Dambulla,Wholesale,341.0
+2026-05-11,Brinjal,Pettah,Retail,400.0
+2026-05-11,Brinjal,Pettah,Wholesale,350.0
+2026-05-11,Cabbage,Dambulla,Retail,120.0
+2026-05-11,Cabbage,Dambulla,Wholesale,90.0
+2026-05-11,Cabbage,Pettah,Retail,138.0
+2026-05-11,Cabbage,Pettah,Wholesale,88.0
+2026-05-11,Carrot,Dambulla,Retail,223.0
+2026-05-11,Carrot,Dambulla,Wholesale,193.0
+2026-05-11,Carrot,Pettah,Retail,254.0
+2026-05-11,Carrot,Pettah,Wholesale,204.0
+2026-05-11,Onion,Dambulla,Retail,208.0
+2026-05-11,Onion,Dambulla,Wholesale,188.0
+2026-05-11,Onion,Pettah,Retail,250.0
+2026-05-11,Onion,Pettah,Wholesale,197.6
+2026-05-11,Potato,Dambulla,Retail,228.0
+2026-05-11,Potato,Dambulla,Wholesale,208.0
+2026-05-11,Potato,Pettah,Retail,308.0
+2026-05-11,Potato,Pettah,Wholesale,249.8
+2026-05-11,Pumpkin,Dambulla,Retail,141.0
+2026-05-11,Pumpkin,Dambulla,Wholesale,111.0
+2026-05-11,Pumpkin,Pettah,Retail,146.0
+2026-05-11,Pumpkin,Pettah,Wholesale,96.0
+2026-05-11,Snake Gourd,Dambulla,Retail,289.0
+2026-05-11,Snake Gourd,Dambulla,Wholesale,259.0
+2026-05-11,Snake Gourd,Pettah,Retail,470.0
+2026-05-11,Snake Gourd,Pettah,Wholesale,420.0
+2026-05-11,Tomato,Dambulla,Retail,380.0
+2026-05-11,Tomato,Dambulla,Wholesale,350.0
+2026-05-11,Tomato,Pettah,Retail,500.0
+2026-05-11,Tomato,Pettah,Wholesale,450.0
+2026-05-18,Beans,Dambulla,Retail,545.0
+2026-05-18,Beans,Dambulla,Wholesale,515.0
+2026-05-18,Beans,Pettah,Retail,612.5
+2026-05-18,Beans,Pettah,Wholesale,562.5
+2026-05-18,Brinjal,Dambulla,Retail,415.0
+2026-05-18,Brinjal,Dambulla,Wholesale,385.0
+2026-05-18,Brinjal,Pettah,Retail,437.5
+2026-05-18,Brinjal,Pettah,Wholesale,387.5
+2026-05-18,Cabbage,Dambulla,Retail,138.75
+2026-05-18,Cabbage,Dambulla,Wholesale,108.75
+2026-05-18,Cabbage,Pettah,Retail,145.0
+2026-05-18,Cabbage,Pettah,Wholesale,95.0
+2026-05-18,Carrot,Dambulla,Retail,253.75
+2026-05-18,Carrot,Dambulla,Wholesale,223.75
+2026-05-18,Carrot,Pettah,Retail,260.0
+2026-05-18,Carrot,Pettah,Wholesale,210.0
+2026-05-18,Onion,Dambulla,Retail,179.75
+2026-05-18,Onion,Dambulla,Wholesale,159.75
+2026-05-18,Onion,Pettah,Retail,174.5
+2026-05-18,Onion,Pettah,Wholesale,151.0
+2026-05-18,Potato,Dambulla,Retail,225.0
+2026-05-18,Potato,Dambulla,Wholesale,205.0
+2026-05-18,Potato,Pettah,Retail,333.75
+2026-05-18,Potato,Pettah,Wholesale,266.5
+2026-05-18,Pumpkin,Dambulla,Retail,138.75
+2026-05-18,Pumpkin,Dambulla,Wholesale,108.75
+2026-05-18,Pumpkin,Pettah,Retail,180.0
+2026-05-18,Pumpkin,Pettah,Wholesale,120.0
+2026-05-18,Snake Gourd,Dambulla,Retail,310.0
+2026-05-18,Snake Gourd,Dambulla,Wholesale,280.0
+2026-05-18,Snake Gourd,Pettah,Retail,437.5
+2026-05-18,Snake Gourd,Pettah,Wholesale,387.5
+2026-05-18,Tomato,Dambulla,Retail,285.0
+2026-05-18,Tomato,Dambulla,Wholesale,255.0
+2026-05-18,Tomato,Pettah,Retail,380.0
+2026-05-18,Tomato,Pettah,Wholesale,320.0
+2026-05-25,Beans,Dambulla,Retail,541.25
+2026-05-25,Beans,Dambulla,Wholesale,511.25
+2026-05-25,Beans,Pettah,Retail,562.5
+2026-05-25,Beans,Pettah,Wholesale,512.5
+2026-05-25,Brinjal,Dambulla,Retail,425.0
+2026-05-25,Brinjal,Dambulla,Wholesale,395.0
+2026-05-25,Brinjal,Pettah,Retail,450.0
+2026-05-25,Brinjal,Pettah,Wholesale,400.0
+2026-05-25,Cabbage,Dambulla,Retail,152.5
+2026-05-25,Cabbage,Dambulla,Wholesale,122.5
+2026-05-25,Cabbage,Pettah,Retail,145.0
+2026-05-25,Cabbage,Pettah,Wholesale,95.0
+2026-05-25,Carrot,Dambulla,Retail,312.5
+2026-05-25,Carrot,Dambulla,Wholesale,282.5
+2026-05-25,Carrot,Pettah,Retail,300.0
+2026-05-25,Carrot,Pettah,Wholesale,250.0
+2026-05-25,Onion,Dambulla,Retail,208.75
+2026-05-25,Onion,Dambulla,Wholesale,188.75
+2026-05-25,Onion,Pettah,Retail,240.0
+2026-05-25,Onion,Pettah,Wholesale,198.0
+2026-05-25,Potato,Dambulla,Retail,240.0
+2026-05-25,Potato,Dambulla,Wholesale,220.0
+2026-05-25,Potato,Pettah,Retail,318.75
+2026-05-25,Potato,Pettah,Wholesale,279.0
+2026-05-25,Pumpkin,Dambulla,Retail,121.25
+2026-05-25,Pumpkin,Dambulla,Wholesale,91.25
+2026-05-25,Pumpkin,Pettah,Retail,165.0
+2026-05-25,Pumpkin,Pettah,Wholesale,115.0
+2026-05-25,Snake Gourd,Dambulla,Retail,283.75
+2026-05-25,Snake Gourd,Dambulla,Wholesale,253.75
+2026-05-25,Snake Gourd,Pettah,Retail,375.0
+2026-05-25,Snake Gourd,Pettah,Wholesale,325.0
+2026-05-25,Tomato,Dambulla,Retail,323.75
+2026-05-25,Tomato,Dambulla,Wholesale,296.25
+2026-05-25,Tomato,Pettah,Retail,425.0
+2026-05-25,Tomato,Pettah,Wholesale,375.0
+2026-06-01,Beans,Dambulla,Retail,390.0
+2026-06-01,Beans,Dambulla,Wholesale,360.0
+2026-06-01,Beans,Pettah,Retail,520.0
+2026-06-01,Beans,Pettah,Wholesale,470.0
+2026-06-01,Brinjal,Dambulla,Retail,412.0
+2026-06-01,Brinjal,Dambulla,Wholesale,382.0
+2026-06-01,Brinjal,Pettah,Retail,410.0
+2026-06-01,Brinjal,Pettah,Wholesale,360.0
+2026-06-01,Cabbage,Dambulla,Retail,215.0
+2026-06-01,Cabbage,Dambulla,Wholesale,185.0
+2026-06-01,Cabbage,Pettah,Retail,158.0
+2026-06-01,Cabbage,Pettah,Wholesale,108.0
+2026-06-01,Carrot,Dambulla,Retail,394.0
+2026-06-01,Carrot,Dambulla,Wholesale,364.0
+2026-06-01,Carrot,Pettah,Retail,350.0
+2026-06-01,Carrot,Pettah,Wholesale,300.0
+2026-06-01,Onion,Dambulla,Retail,209.6
+2026-06-01,Onion,Dambulla,Wholesale,189.6
+2026-06-01,Onion,Pettah,Retail,227.4
+2026-06-01,Onion,Pettah,Wholesale,188.2
+2026-06-01,Potato,Dambulla,Retail,262.0
+2026-06-01,Potato,Dambulla,Wholesale,242.0
+2026-06-01,Potato,Pettah,Retail,343.8
+2026-06-01,Potato,Pettah,Wholesale,290.0
+2026-06-01,Pumpkin,Dambulla,Retail,122.6
+2026-06-01,Pumpkin,Dambulla,Wholesale,92.6
+2026-06-01,Pumpkin,Pettah,Retail,166.0
+2026-06-01,Pumpkin,Pettah,Wholesale,116.0
+2026-06-01,Snake Gourd,Dambulla,Retail,300.0
+2026-06-01,Snake Gourd,Dambulla,Wholesale,270.0
+2026-06-01,Snake Gourd,Pettah,Retail,350.0
+2026-06-01,Snake Gourd,Pettah,Wholesale,300.0
+2026-06-01,Tomato,Dambulla,Retail,506.0
+2026-06-01,Tomato,Dambulla,Wholesale,476.0
+2026-06-01,Tomato,Pettah,Retail,560.0
+2026-06-01,Tomato,Pettah,Wholesale,510.0
+2026-06-08,Beans,Dambulla,Retail,398.0
+2026-06-08,Beans,Dambulla,Wholesale,368.0
+2026-06-08,Beans,Pettah,Retail,440.0
+2026-06-08,Beans,Pettah,Wholesale,390.0
+2026-06-08,Brinjal,Dambulla,Retail,336.0
+2026-06-08,Brinjal,Dambulla,Wholesale,306.0
+2026-06-08,Brinjal,Pettah,Retail,340.0
+2026-06-08,Brinjal,Pettah,Wholesale,290.0
+2026-06-08,Cabbage,Dambulla,Retail,144.0
+2026-06-08,Cabbage,Dambulla,Wholesale,114.0
+2026-06-08,Cabbage,Pettah,Retail,138.0
+2026-06-08,Cabbage,Pettah,Wholesale,88.0
+2026-06-08,Carrot,Dambulla,Retail,347.0
+2026-06-08,Carrot,Dambulla,Wholesale,317.0
+2026-06-08,Carrot,Pettah,Retail,310.0
+2026-06-08,Carrot,Pettah,Wholesale,260.0
+2026-06-08,Onion,Dambulla,Retail,185.2
+2026-06-08,Onion,Dambulla,Wholesale,165.2
+2026-06-08,Onion,Pettah,Retail,228.4
+2026-06-08,Onion,Pettah,Wholesale,188.2
+2026-06-08,Potato,Dambulla,Retail,276.0
+2026-06-08,Potato,Dambulla,Wholesale,256.0
+2026-06-08,Potato,Pettah,Retail,334.0
+2026-06-08,Potato,Pettah,Wholesale,285.6
+2026-06-08,Pumpkin,Dambulla,Retail,104.6
+2026-06-08,Pumpkin,Dambulla,Wholesale,74.6
+2026-06-08,Pumpkin,Pettah,Retail,130.0
+2026-06-08,Pumpkin,Pettah,Wholesale,80.0
+2026-06-08,Snake Gourd,Dambulla,Retail,232.0
+2026-06-08,Snake Gourd,Dambulla,Wholesale,202.0
+2026-06-08,Snake Gourd,Pettah,Retail,350.0
+2026-06-08,Snake Gourd,Pettah,Wholesale,300.0
+2026-06-08,Tomato,Dambulla,Retail,504.0
+2026-06-08,Tomato,Dambulla,Wholesale,474.0
+2026-06-08,Tomato,Pettah,Retail,550.0
+2026-06-08,Tomato,Pettah,Wholesale,500.0
+2026-06-15,Beans,Dambulla,Retail,446.0
+2026-06-15,Beans,Dambulla,Wholesale,416.0
+2026-06-15,Beans,Pettah,Retail,520.0
+2026-06-15,Beans,Pettah,Wholesale,470.0
+2026-06-15,Brinjal,Dambulla,Retail,220.0
+2026-06-15,Brinjal,Dambulla,Wholesale,190.0
+2026-06-15,Brinjal,Pettah,Retail,300.0
+2026-06-15,Brinjal,Pettah,Wholesale,250.0
+2026-06-15,Cabbage,Dambulla,Retail,155.0
+2026-06-15,Cabbage,Dambulla,Wholesale,125.0
+2026-06-15,Cabbage,Pettah,Retail,164.0
+2026-06-15,Cabbage,Pettah,Wholesale,100.0
+2026-06-15,Carrot,Dambulla,Retail,316.0
+2026-06-15,Carrot,Dambulla,Wholesale,286.0
+2026-06-15,Carrot,Pettah,Retail,370.0
+2026-06-15,Carrot,Pettah,Wholesale,320.0
+2026-06-15,Onion,Dambulla,Retail,182.6
+2026-06-15,Onion,Dambulla,Wholesale,162.6
+2026-06-15,Onion,Pettah,Retail,201.2
+2026-06-15,Onion,Pettah,Wholesale,160.4
+2026-06-15,Potato,Dambulla,Retail,272.0
+2026-06-15,Potato,Dambulla,Wholesale,252.0
+2026-06-15,Potato,Pettah,Retail,348.0
+2026-06-15,Potato,Pettah,Wholesale,285.2
+2026-06-15,Pumpkin,Dambulla,Retail,112.6
+2026-06-15,Pumpkin,Dambulla,Wholesale,84.6
+2026-06-15,Pumpkin,Pettah,Retail,136.0
+2026-06-15,Pumpkin,Pettah,Wholesale,88.0
+2026-06-15,Snake Gourd,Dambulla,Retail,217.0
+2026-06-15,Snake Gourd,Dambulla,Wholesale,187.0
+2026-06-15,Snake Gourd,Pettah,Retail,320.0
+2026-06-15,Snake Gourd,Pettah,Wholesale,270.0
+2026-06-15,Tomato,Dambulla,Retail,635.0
+2026-06-15,Tomato,Dambulla,Wholesale,605.0
+2026-06-15,Tomato,Pettah,Retail,790.0
+2026-06-15,Tomato,Pettah,Wholesale,740.0
+2026-06-22,Beans,Dambulla,Retail,380.0
+2026-06-22,Beans,Dambulla,Wholesale,350.0
+2026-06-22,Beans,Pettah,Retail,500.0
+2026-06-22,Beans,Pettah,Wholesale,450.0
+2026-06-22,Brinjal,Dambulla,Retail,181.0
+2026-06-22,Brinjal,Dambulla,Wholesale,151.0
+2026-06-22,Brinjal,Pettah,Retail,250.0
+2026-06-22,Brinjal,Pettah,Wholesale,200.0
+2026-06-22,Cabbage,Dambulla,Retail,124.0
+2026-06-22,Cabbage,Dambulla,Wholesale,94.0
+2026-06-22,Cabbage,Pettah,Retail,150.0
+2026-06-22,Cabbage,Pettah,Wholesale,100.0
+2026-06-22,Carrot,Dambulla,Retail,300.0
+2026-06-22,Carrot,Dambulla,Wholesale,270.0
+2026-06-22,Carrot,Pettah,Retail,300.0
+2026-06-22,Carrot,Pettah,Wholesale,250.0
+2026-06-22,Onion,Dambulla,Retail,189.2
+2026-06-22,Onion,Dambulla,Wholesale,169.2
+2026-06-22,Onion,Pettah,Retail,199.8
+2026-06-22,Onion,Pettah,Wholesale,158.2
+2026-06-22,Potato,Dambulla,Retail,277.0
+2026-06-22,Potato,Dambulla,Wholesale,257.0
+2026-06-22,Potato,Pettah,Retail,343.6
+2026-06-22,Potato,Pettah,Wholesale,286.8
+2026-06-22,Pumpkin,Dambulla,Retail,132.6
+2026-06-22,Pumpkin,Dambulla,Wholesale,102.6
+2026-06-22,Pumpkin,Pettah,Retail,170.0
+2026-06-22,Pumpkin,Pettah,Wholesale,120.0
+2026-06-22,Snake Gourd,Dambulla,Retail,207.0
+2026-06-22,Snake Gourd,Dambulla,Wholesale,183.0
+2026-06-22,Snake Gourd,Pettah,Retail,370.0
+2026-06-22,Snake Gourd,Pettah,Wholesale,320.0
+2026-06-22,Tomato,Dambulla,Retail,520.0
+2026-06-22,Tomato,Dambulla,Wholesale,490.0
+2026-06-22,Tomato,Pettah,Retail,680.0
+2026-06-22,Tomato,Pettah,Wholesale,620.0
+2026-06-29,Beans,Dambulla,Retail,271.67
+2026-06-29,Beans,Dambulla,Wholesale,241.67
+2026-06-29,Beans,Pettah,Retail,350.0
+2026-06-29,Beans,Pettah,Wholesale,287.5
+2026-06-29,Brinjal,Dambulla,Retail,206.67
+2026-06-29,Brinjal,Dambulla,Wholesale,176.67
+2026-06-29,Brinjal,Pettah,Retail,337.5
+2026-06-29,Brinjal,Pettah,Wholesale,287.5
+2026-06-29,Cabbage,Dambulla,Retail,121.67
+2026-06-29,Cabbage,Dambulla,Wholesale,91.67
+2026-06-29,Cabbage,Pettah,Retail,157.5
+2026-06-29,Cabbage,Pettah,Wholesale,107.5
+2026-06-29,Carrot,Dambulla,Retail,300.0
+2026-06-29,Carrot,Dambulla,Wholesale,270.0
+2026-06-29,Carrot,Pettah,Retail,300.0
+2026-06-29,Carrot,Pettah,Wholesale,250.0
+2026-06-29,Onion,Dambulla,Retail,201.0
+2026-06-29,Onion,Dambulla,Wholesale,181.0
+2026-06-29,Onion,Pettah,Retail,198.75
+2026-06-29,Onion,Pettah,Wholesale,165.25
+2026-06-29,Potato,Dambulla,Retail,278.33
+2026-06-29,Potato,Dambulla,Wholesale,260.0
+2026-06-29,Potato,Pettah,Retail,347.0
+2026-06-29,Potato,Pettah,Wholesale,296.0
+2026-06-29,Pumpkin,Dambulla,Retail,150.0
+2026-06-29,Pumpkin,Dambulla,Wholesale,120.0
+2026-06-29,Pumpkin,Pettah,Retail,170.0
+2026-06-29,Pumpkin,Pettah,Wholesale,120.0
+2026-06-29,Snake Gourd,Dambulla,Retail,171.67
+2026-06-29,Snake Gourd,Dambulla,Wholesale,141.67
+2026-06-29,Snake Gourd,Pettah,Retail,362.5
+2026-06-29,Snake Gourd,Pettah,Wholesale,312.5
+2026-06-29,Tomato,Dambulla,Retail,256.67
+2026-06-29,Tomato,Dambulla,Wholesale,226.67
+2026-06-29,Tomato,Pettah,Retail,512.5
+2026-06-29,Tomato,Pettah,Wholesale,437.5
+2026-07-06,Beans,Dambulla,Retail,280.0
+2026-07-06,Beans,Dambulla,Wholesale,250.0
+2026-07-06,Beans,Pettah,Retail,450.0
+2026-07-06,Beans,Pettah,Wholesale,400.0
+2026-07-06,Brinjal,Dambulla,Retail,313.0
+2026-07-06,Brinjal,Dambulla,Wholesale,283.0
+2026-07-06,Brinjal,Pettah,Retail,350.0
+2026-07-06,Brinjal,Pettah,Wholesale,300.0
+2026-07-06,Cabbage,Dambulla,Retail,124.0
+2026-07-06,Cabbage,Dambulla,Wholesale,94.0
+2026-07-06,Cabbage,Pettah,Retail,150.0
+2026-07-06,Cabbage,Pettah,Wholesale,100.0
+2026-07-06,Carrot,Dambulla,Retail,239.0
+2026-07-06,Carrot,Dambulla,Wholesale,209.0
+2026-07-06,Carrot,Pettah,Retail,340.0
+2026-07-06,Carrot,Pettah,Wholesale,290.0
+2026-07-06,Onion,Dambulla,Retail,189.2
+2026-07-06,Onion,Dambulla,Wholesale,169.2
+2026-07-06,Onion,Pettah,Retail,197.6
+2026-07-06,Onion,Pettah,Wholesale,170.6
+2026-07-06,Potato,Dambulla,Retail,297.0
+2026-07-06,Potato,Dambulla,Wholesale,277.0
+2026-07-06,Potato,Pettah,Retail,356.0
+2026-07-06,Potato,Pettah,Wholesale,308.2
+2026-07-06,Pumpkin,Dambulla,Retail,170.0
+2026-07-06,Pumpkin,Dambulla,Wholesale,140.0
+2026-07-06,Pumpkin,Pettah,Retail,170.0
+2026-07-06,Pumpkin,Pettah,Wholesale,120.0
+2026-07-06,Snake Gourd,Dambulla,Retail,188.0
+2026-07-06,Snake Gourd,Dambulla,Wholesale,158.0
+2026-07-06,Snake Gourd,Pettah,Retail,350.0
+2026-07-06,Snake Gourd,Pettah,Wholesale,300.0
+2026-07-06,Tomato,Dambulla,Retail,272.0
+2026-07-06,Tomato,Dambulla,Wholesale,242.0
+2026-07-06,Tomato,Pettah,Retail,460.0
+2026-07-06,Tomato,Pettah,Wholesale,380.0
+2026-07-13,Beans,Dambulla,Retail,265.0
+2026-07-13,Beans,Dambulla,Wholesale,235.0
+2026-07-13,Beans,Pettah,Retail,300.0
+2026-07-13,Beans,Pettah,Wholesale,250.0
+2026-07-13,Brinjal,Dambulla,Retail,297.0
+2026-07-13,Brinjal,Dambulla,Wholesale,267.0
+2026-07-13,Brinjal,Pettah,Retail,490.0
+2026-07-13,Brinjal,Pettah,Wholesale,440.0
+2026-07-13,Cabbage,Dambulla,Retail,126.0
+2026-07-13,Cabbage,Dambulla,Wholesale,96.0
+2026-07-13,Cabbage,Pettah,Retail,142.0
+2026-07-13,Cabbage,Pettah,Wholesale,92.0
+2026-07-13,Carrot,Dambulla,Retail,262.0
+2026-07-13,Carrot,Dambulla,Wholesale,232.0
+2026-07-13,Carrot,Pettah,Retail,300.0
+2026-07-13,Carrot,Pettah,Wholesale,250.0
+2026-07-13,Onion,Dambulla,Retail,182.2
+2026-07-13,Onion,Dambulla,Wholesale,159.2
+2026-07-13,Onion,Pettah,Retail,196.6
+2026-07-13,Onion,Pettah,Wholesale,165.6
+2026-07-13,Potato,Dambulla,Retail,302.0
+2026-07-13,Potato,Dambulla,Wholesale,282.0
+2026-07-13,Potato,Pettah,Retail,374.0
+2026-07-13,Potato,Pettah,Wholesale,323.4
+2026-07-13,Pumpkin,Dambulla,Retail,177.0
+2026-07-13,Pumpkin,Dambulla,Wholesale,147.0
+2026-07-13,Pumpkin,Pettah,Retail,170.0
+2026-07-13,Pumpkin,Pettah,Wholesale,120.0
+2026-07-13,Snake Gourd,Dambulla,Retail,160.0
+2026-07-13,Snake Gourd,Dambulla,Wholesale,130.0
+2026-07-13,Snake Gourd,Pettah,Retail,362.0
+2026-07-13,Snake Gourd,Pettah,Wholesale,312.0
+2026-07-13,Tomato,Dambulla,Retail,320.0
+2026-07-13,Tomato,Dambulla,Wholesale,290.0
+2026-07-13,Tomato,Pettah,Retail,400.0
+2026-07-13,Tomato,Pettah,Wholesale,350.0
+2026-07-20,Beans,Dambulla,Retail,282.0
+2026-07-20,Beans,Dambulla,Wholesale,252.0
+2026-07-20,Beans,Pettah,Retail,280.0
+2026-07-20,Beans,Pettah,Wholesale,230.0
+2026-07-20,Brinjal,Dambulla,Retail,297.0
+2026-07-20,Brinjal,Dambulla,Wholesale,268.0
+2026-07-20,Brinjal,Pettah,Retail,430.0
+2026-07-20,Brinjal,Pettah,Wholesale,380.0
+2026-07-20,Cabbage,Dambulla,Retail,151.0
+2026-07-20,Cabbage,Dambulla,Wholesale,121.0
+2026-07-20,Cabbage,Pettah,Retail,188.0
+2026-07-20,Cabbage,Pettah,Wholesale,138.0
+2026-07-20,Carrot,Dambulla,Retail,260.0
+2026-07-20,Carrot,Dambulla,Wholesale,230.0
+2026-07-20,Carrot,Pettah,Retail,270.0
+2026-07-20,Carrot,Pettah,Wholesale,220.0
+2026-07-20,Onion,Dambulla,Retail,196.4
+2026-07-20,Onion,Dambulla,Wholesale,176.4
+2026-07-20,Onion,Pettah,Retail,203.8
+2026-07-20,Onion,Pettah,Wholesale,177.2
+2026-07-20,Potato,Dambulla,Retail,294.0
+2026-07-20,Potato,Dambulla,Wholesale,274.0
+2026-07-20,Potato,Pettah,Retail,388.0
+2026-07-20,Potato,Pettah,Wholesale,328.2
+2026-07-20,Pumpkin,Dambulla,Retail,175.0
+2026-07-20,Pumpkin,Dambulla,Wholesale,145.0
+2026-07-20,Pumpkin,Pettah,Retail,196.0
+2026-07-20,Pumpkin,Pettah,Wholesale,152.0
+2026-07-20,Snake Gourd,Dambulla,Retail,181.0
+2026-07-20,Snake Gourd,Dambulla,Wholesale,151.0
+2026-07-20,Snake Gourd,Pettah,Retail,324.0
+2026-07-20,Snake Gourd,Pettah,Wholesale,274.0
+2026-07-20,Tomato,Dambulla,Retail,345.0
+2026-07-20,Tomato,Dambulla,Wholesale,315.0
+2026-07-20,Tomato,Pettah,Retail,430.0
+2026-07-20,Tomato,Pettah,Wholesale,380.0
+2026-07-27,Beans,Dambulla,Retail,343.75
+2026-07-27,Beans,Dambulla,Wholesale,313.75
+2026-07-27,Beans,Pettah,Retail,325.0
+2026-07-27,Beans,Pettah,Wholesale,275.0
+2026-07-27,Brinjal,Dambulla,Retail,287.5
+2026-07-27,Brinjal,Dambulla,Wholesale,257.5
+2026-07-27,Brinjal,Pettah,Retail,437.5
+2026-07-27,Brinjal,Pettah,Wholesale,387.5
+2026-07-27,Cabbage,Dambulla,Retail,155.0
+2026-07-27,Cabbage,Dambulla,Wholesale,125.0
+2026-07-27,Cabbage,Pettah,Retail,155.0
+2026-07-27,Cabbage,Pettah,Wholesale,105.0
+2026-07-27,Carrot,Dambulla,Retail,268.75
+2026-07-27,Carrot,Dambulla,Wholesale,238.75
+2026-07-27,Carrot,Pettah,Retail,312.5
+2026-07-27,Carrot,Pettah,Wholesale,262.5
+2026-07-27,Onion,Dambulla,Retail,200.0
+2026-07-27,Onion,Dambulla,Wholesale,180.0
+2026-07-27,Onion,Pettah,Retail,248.25
+2026-07-27,Onion,Pettah,Wholesale,206.75
+2026-07-27,Potato,Dambulla,Retail,292.5
+2026-07-27,Potato,Dambulla,Wholesale,272.5
+2026-07-27,Potato,Pettah,Retail,401.25
+2026-07-27,Potato,Pettah,Wholesale,333.25
+2026-07-27,Pumpkin,Dambulla,Retail,137.5
+2026-07-27,Pumpkin,Dambulla,Wholesale,108.75
+2026-07-27,Pumpkin,Pettah,Retail,200.0
+2026-07-27,Pumpkin,Pettah,Wholesale,155.0
+2026-07-27,Snake Gourd,Dambulla,Retail,181.25
+2026-07-27,Snake Gourd,Dambulla,Wholesale,151.25
+2026-07-27,Snake Gourd,Pettah,Retail,275.0
+2026-07-27,Snake Gourd,Pettah,Wholesale,225.0
+2026-07-27,Tomato,Dambulla,Retail,283.75
+2026-07-27,Tomato,Dambulla,Wholesale,253.75
+2026-07-27,Tomato,Pettah,Retail,387.5
+2026-07-27,Tomato,Pettah,Wholesale,337.5
+2026-08-03,Beans,Dambulla,Retail,383.0
+2026-08-03,Beans,Dambulla,Wholesale,353.0
+2026-08-03,Beans,Pettah,Retail,390.0
+2026-08-03,Beans,Pettah,Wholesale,340.0
+2026-08-03,Brinjal,Dambulla,Retail,277.0
+2026-08-03,Brinjal,Dambulla,Wholesale,247.0
+2026-08-03,Brinjal,Pettah,Retail,310.0
+2026-08-03,Brinjal,Pettah,Wholesale,260.0
+2026-08-03,Cabbage,Dambulla,Retail,143.0
+2026-08-03,Cabbage,Dambulla,Wholesale,113.0
+2026-08-03,Cabbage,Pettah,Retail,212.0
+2026-08-03,Cabbage,Pettah,Wholesale,162.0
+2026-08-03,Carrot,Dambulla,Retail,283.0
+2026-08-03,Carrot,Dambulla,Wholesale,253.0
+2026-08-03,Carrot,Pettah,Retail,290.0
+2026-08-03,Carrot,Pettah,Wholesale,240.0
+2026-08-03,Onion,Dambulla,Retail,193.2
+2026-08-03,Onion,Dambulla,Wholesale,173.2
+2026-08-03,Onion,Pettah,Retail,211.6
+2026-08-03,Onion,Pettah,Wholesale,184.6
+2026-08-03,Potato,Dambulla,Retail,286.6
+2026-08-03,Potato,Dambulla,Wholesale,266.6
+2026-08-03,Potato,Pettah,Retail,407.0
+2026-08-03,Potato,Pettah,Wholesale,339.2
+2026-08-03,Pumpkin,Dambulla,Retail,156.6
+2026-08-03,Pumpkin,Dambulla,Wholesale,126.6
+2026-08-03,Pumpkin,Pettah,Retail,194.0
+2026-08-03,Pumpkin,Pettah,Wholesale,144.0
+2026-08-03,Snake Gourd,Dambulla,Retail,160.0
+2026-08-03,Snake Gourd,Dambulla,Wholesale,130.0
+2026-08-03,Snake Gourd,Pettah,Retail,250.0
+2026-08-03,Snake Gourd,Pettah,Wholesale,200.0
+2026-08-03,Tomato,Dambulla,Retail,218.0
+2026-08-03,Tomato,Dambulla,Wholesale,188.0
+2026-08-03,Tomato,Pettah,Retail,310.0
+2026-08-03,Tomato,Pettah,Wholesale,260.0
+2026-08-10,Beans,Dambulla,Retail,502.0
+2026-08-10,Beans,Dambulla,Wholesale,472.0
+2026-08-10,Beans,Pettah,Retail,500.0
+2026-08-10,Beans,Pettah,Wholesale,450.0
+2026-08-10,Brinjal,Dambulla,Retail,270.0
+2026-08-10,Brinjal,Dambulla,Wholesale,241.0
+2026-08-10,Brinjal,Pettah,Retail,350.0
+2026-08-10,Brinjal,Pettah,Wholesale,300.0
+2026-08-10,Cabbage,Dambulla,Retail,142.0
+2026-08-10,Cabbage,Dambulla,Wholesale,112.0
+2026-08-10,Cabbage,Pettah,Retail,178.0
+2026-08-10,Cabbage,Pettah,Wholesale,128.0
+2026-08-10,Carrot,Dambulla,Retail,244.0
+2026-08-10,Carrot,Dambulla,Wholesale,214.0
+2026-08-10,Carrot,Pettah,Retail,260.0
+2026-08-10,Carrot,Pettah,Wholesale,210.0
+2026-08-10,Onion,Dambulla,Retail,209.0
+2026-08-10,Onion,Dambulla,Wholesale,189.0
+2026-08-10,Onion,Pettah,Retail,238.0
+2026-08-10,Onion,Pettah,Wholesale,209.4
+2026-08-10,Potato,Dambulla,Retail,303.0
+2026-08-10,Potato,Dambulla,Wholesale,283.0
+2026-08-10,Potato,Pettah,Retail,380.0
+2026-08-10,Potato,Pettah,Wholesale,324.0
+2026-08-10,Pumpkin,Dambulla,Retail,165.0
+2026-08-10,Pumpkin,Dambulla,Wholesale,135.0
+2026-08-10,Pumpkin,Pettah,Retail,204.0
+2026-08-10,Pumpkin,Pettah,Wholesale,154.0
+2026-08-10,Snake Gourd,Dambulla,Retail,188.0
+2026-08-10,Snake Gourd,Dambulla,Wholesale,158.0
+2026-08-10,Snake Gourd,Pettah,Retail,310.0
+2026-08-10,Snake Gourd,Pettah,Wholesale,260.0
+2026-08-10,Tomato,Dambulla,Retail,342.0
+2026-08-10,Tomato,Dambulla,Wholesale,312.0
+2026-08-10,Tomato,Pettah,Retail,410.0
+2026-08-10,Tomato,Pettah,Wholesale,360.0
+2026-08-17,Beans,Dambulla,Retail,427.0
+2026-08-17,Beans,Dambulla,Wholesale,397.0
+2026-08-17,Beans,Pettah,Retail,470.0
+2026-08-17,Beans,Pettah,Wholesale,420.0
+2026-08-17,Brinjal,Dambulla,Retail,309.0
+2026-08-17,Brinjal,Dambulla,Wholesale,279.0
+2026-08-17,Brinjal,Pettah,Retail,350.0
+2026-08-17,Brinjal,Pettah,Wholesale,300.0
+2026-08-17,Cabbage,Dambulla,Retail,153.0
+2026-08-17,Cabbage,Dambulla,Wholesale,123.0
+2026-08-17,Cabbage,Pettah,Retail,166.0
+2026-08-17,Cabbage,Pettah,Wholesale,116.0
+2026-08-17,Carrot,Dambulla,Retail,200.0
+2026-08-17,Carrot,Dambulla,Wholesale,170.0
+2026-08-17,Carrot,Pettah,Retail,200.0
+2026-08-17,Carrot,Pettah,Wholesale,150.0
+2026-08-17,Onion,Dambulla,Retail,262.0
+2026-08-17,Onion,Dambulla,Wholesale,242.0
+2026-08-17,Onion,Pettah,Retail,250.8
+2026-08-17,Onion,Pettah,Wholesale,231.0
+2026-08-17,Potato,Dambulla,Retail,307.0
+2026-08-17,Potato,Dambulla,Wholesale,287.0
+2026-08-17,Potato,Pettah,Retail,380.0
+2026-08-17,Potato,Pettah,Wholesale,316.4
+2026-08-17,Pumpkin,Dambulla,Retail,143.0
+2026-08-17,Pumpkin,Dambulla,Wholesale,114.0
+2026-08-17,Pumpkin,Pettah,Retail,220.0
+2026-08-17,Pumpkin,Pettah,Wholesale,170.0
+2026-08-17,Snake Gourd,Dambulla,Retail,205.0
+2026-08-17,Snake Gourd,Dambulla,Wholesale,175.0
+2026-08-17,Snake Gourd,Pettah,Retail,340.0
+2026-08-17,Snake Gourd,Pettah,Wholesale,290.0
+2026-08-17,Tomato,Dambulla,Retail,267.0
+2026-08-17,Tomato,Dambulla,Wholesale,237.0
+2026-08-17,Tomato,Pettah,Retail,380.0
+2026-08-17,Tomato,Pettah,Wholesale,330.0
+2026-08-24,Beans,Dambulla,Retail,358.33
+2026-08-24,Beans,Dambulla,Wholesale,328.33
+2026-08-24,Beans,Pettah,Retail,433.33
+2026-08-24,Beans,Pettah,Wholesale,383.33
+2026-08-24,Brinjal,Dambulla,Retail,275.0
+2026-08-24,Brinjal,Dambulla,Wholesale,245.0
+2026-08-24,Brinjal,Pettah,Retail,450.0
+2026-08-24,Brinjal,Pettah,Wholesale,400.0
+2026-08-24,Cabbage,Dambulla,Retail,223.33
+2026-08-24,Cabbage,Dambulla,Wholesale,193.33
+2026-08-24,Cabbage,Pettah,Retail,260.0
+2026-08-24,Cabbage,Pettah,Wholesale,210.0
+2026-08-24,Carrot,Dambulla,Retail,218.33
+2026-08-24,Carrot,Dambulla,Wholesale,188.33
+2026-08-24,Carrot,Pettah,Retail,233.33
+2026-08-24,Carrot,Pettah,Wholesale,183.33
+2026-08-24,Onion,Dambulla,Retail,289.67
+2026-08-24,Onion,Dambulla,Wholesale,269.67
+2026-08-24,Onion,Pettah,Retail,297.33
+2026-08-24,Onion,Pettah,Wholesale,270.33
+2026-08-24,Potato,Dambulla,Retail,296.0
+2026-08-24,Potato,Dambulla,Wholesale,276.0
+2026-08-24,Potato,Pettah,Retail,380.0
+2026-08-24,Potato,Pettah,Wholesale,325.33
+2026-08-24,Pumpkin,Dambulla,Retail,145.0
+2026-08-24,Pumpkin,Dambulla,Wholesale,115.0
+2026-08-24,Pumpkin,Pettah,Retail,213.33
+2026-08-24,Pumpkin,Pettah,Wholesale,163.33
+2026-08-24,Snake Gourd,Dambulla,Retail,165.0
+2026-08-24,Snake Gourd,Dambulla,Wholesale,135.0
+2026-08-24,Snake Gourd,Pettah,Retail,316.67
+2026-08-24,Snake Gourd,Pettah,Wholesale,266.67
+2026-08-24,Tomato,Dambulla,Retail,260.0
+2026-08-24,Tomato,Dambulla,Wholesale,230.0
+2026-08-24,Tomato,Pettah,Retail,350.0
+2026-08-24,Tomato,Pettah,Wholesale,300.0
+2026-08-31,Beans,Dambulla,Retail,370.0
+2026-08-31,Beans,Dambulla,Wholesale,340.0
+2026-08-31,Beans,Pettah,Retail,480.0
+2026-08-31,Beans,Pettah,Wholesale,430.0
+2026-08-31,Brinjal,Dambulla,Retail,277.0
+2026-08-31,Brinjal,Dambulla,Wholesale,247.0
+2026-08-31,Brinjal,Pettah,Retail,420.0
+2026-08-31,Brinjal,Pettah,Wholesale,370.0
+2026-08-31,Cabbage,Dambulla,Retail,182.0
+2026-08-31,Cabbage,Dambulla,Wholesale,152.0
+2026-08-31,Cabbage,Pettah,Retail,270.0
+2026-08-31,Cabbage,Pettah,Wholesale,220.0
+2026-08-31,Carrot,Dambulla,Retail,196.0
+2026-08-31,Carrot,Dambulla,Wholesale,166.0
+2026-08-31,Carrot,Pettah,Retail,246.0
+2026-08-31,Carrot,Pettah,Wholesale,196.0
+2026-08-31,Onion,Dambulla,Retail,281.0
+2026-08-31,Onion,Dambulla,Wholesale,262.0
+2026-08-31,Onion,Pettah,Retail,293.4
+2026-08-31,Onion,Pettah,Wholesale,264.4
+2026-08-31,Potato,Dambulla,Retail,317.0
+2026-08-31,Potato,Dambulla,Wholesale,297.0
+2026-08-31,Potato,Pettah,Retail,380.0
+2026-08-31,Potato,Pettah,Wholesale,341.8
+2026-08-31,Pumpkin,Dambulla,Retail,155.0
+2026-08-31,Pumpkin,Dambulla,Wholesale,125.0
+2026-08-31,Pumpkin,Pettah,Retail,200.0
+2026-08-31,Pumpkin,Pettah,Wholesale,150.0
+2026-08-31,Snake Gourd,Dambulla,Retail,190.0
+2026-08-31,Snake Gourd,Dambulla,Wholesale,160.0
+2026-08-31,Snake Gourd,Pettah,Retail,240.0
+2026-08-31,Snake Gourd,Pettah,Wholesale,190.0
+2026-08-31,Tomato,Dambulla,Retail,260.0
+2026-08-31,Tomato,Dambulla,Wholesale,230.0
+2026-08-31,Tomato,Pettah,Retail,350.0
+2026-08-31,Tomato,Pettah,Wholesale,300.0
+2026-09-07,Beans,Dambulla,Retail,394.0
+2026-09-07,Beans,Dambulla,Wholesale,364.0
+2026-09-07,Beans,Pettah,Retail,450.0
+2026-09-07,Beans,Pettah,Wholesale,400.0
+2026-09-07,Brinjal,Dambulla,Retail,342.0
+2026-09-07,Brinjal,Dambulla,Wholesale,312.0
+2026-09-07,Brinjal,Pettah,Retail,410.0
+2026-09-07,Brinjal,Pettah,Wholesale,360.0
+2026-09-07,Cabbage,Dambulla,Retail,237.0
+2026-09-07,Cabbage,Dambulla,Wholesale,207.0
+2026-09-07,Cabbage,Pettah,Retail,250.0
+2026-09-07,Cabbage,Pettah,Wholesale,200.0
+2026-09-07,Carrot,Dambulla,Retail,207.0
+2026-09-07,Carrot,Dambulla,Wholesale,177.0
+2026-09-07,Carrot,Pettah,Retail,234.0
+2026-09-07,Carrot,Pettah,Wholesale,184.0
+2026-09-07,Onion,Dambulla,Retail,291.2
+2026-09-07,Onion,Dambulla,Wholesale,271.2
+2026-09-07,Onion,Pettah,Retail,301.0
+2026-09-07,Onion,Pettah,Wholesale,267.8
+2026-09-07,Potato,Dambulla,Retail,329.0
+2026-09-07,Potato,Dambulla,Wholesale,309.0
+2026-09-07,Potato,Pettah,Retail,396.0
+2026-09-07,Potato,Pettah,Wholesale,354.8
+2026-09-07,Pumpkin,Dambulla,Retail,152.0
+2026-09-07,Pumpkin,Dambulla,Wholesale,122.0
+2026-09-07,Pumpkin,Pettah,Retail,200.0
+2026-09-07,Pumpkin,Pettah,Wholesale,150.0
+2026-09-07,Snake Gourd,Dambulla,Retail,180.0
+2026-09-07,Snake Gourd,Dambulla,Wholesale,150.0
+2026-09-07,Snake Gourd,Pettah,Retail,230.0
+2026-09-07,Snake Gourd,Pettah,Wholesale,180.0
+2026-09-07,Tomato,Dambulla,Retail,353.0
+2026-09-07,Tomato,Dambulla,Wholesale,323.0
+2026-09-07,Tomato,Pettah,Retail,420.0
+2026-09-07,Tomato,Pettah,Wholesale,370.0
+2026-09-14,Beans,Dambulla,Retail,367.0
+2026-09-14,Beans,Dambulla,Wholesale,337.0
+2026-09-14,Beans,Pettah,Retail,470.0
+2026-09-14,Beans,Pettah,Wholesale,410.0
+2026-09-14,Brinjal,Dambulla,Retail,320.0
+2026-09-14,Brinjal,Dambulla,Wholesale,290.0
+2026-09-14,Brinjal,Pettah,Retail,380.0
+2026-09-14,Brinjal,Pettah,Wholesale,330.0
+2026-09-14,Cabbage,Dambulla,Retail,252.0
+2026-09-14,Cabbage,Dambulla,Wholesale,222.0
+2026-09-14,Cabbage,Pettah,Retail,260.0
+2026-09-14,Cabbage,Pettah,Wholesale,210.0
+2026-09-14,Carrot,Dambulla,Retail,204.0
+2026-09-14,Carrot,Dambulla,Wholesale,176.0
+2026-09-14,Carrot,Pettah,Retail,232.0
+2026-09-14,Carrot,Pettah,Wholesale,182.0
+2026-09-14,Onion,Dambulla,Retail,280.25
+2026-09-14,Onion,Dambulla,Wholesale,260.25
+2026-09-14,Onion,Pettah,Retail,282.8
+2026-09-14,Onion,Pettah,Wholesale,261.0
+2026-09-14,Potato,Dambulla,Retail,318.0
+2026-09-14,Potato,Dambulla,Wholesale,298.0
+2026-09-14,Potato,Pettah,Retail,398.6
+2026-09-14,Potato,Pettah,Wholesale,364.4
+2026-09-14,Pumpkin,Dambulla,Retail,183.0
+2026-09-14,Pumpkin,Dambulla,Wholesale,153.0
+2026-09-14,Pumpkin,Pettah,Retail,210.0
+2026-09-14,Pumpkin,Pettah,Wholesale,162.0
+2026-09-14,Snake Gourd,Dambulla,Retail,209.0
+2026-09-14,Snake Gourd,Dambulla,Wholesale,179.0
+2026-09-14,Snake Gourd,Pettah,Retail,250.0
+2026-09-14,Snake Gourd,Pettah,Wholesale,200.0
+2026-09-14,Tomato,Dambulla,Retail,340.0
+2026-09-14,Tomato,Dambulla,Wholesale,311.0
+2026-09-14,Tomato,Pettah,Retail,410.0
+2026-09-14,Tomato,Pettah,Wholesale,360.0
+2026-09-21,Beans,Dambulla,Retail,472.0
+2026-09-21,Beans,Dambulla,Wholesale,442.0
+2026-09-21,Beans,Pettah,Retail,550.0
+2026-09-21,Beans,Pettah,Wholesale,500.0
+2026-09-21,Brinjal,Dambulla,Retail,316.0
+2026-09-21,Brinjal,Dambulla,Wholesale,286.0
+2026-09-21,Brinjal,Pettah,Retail,360.0
+2026-09-21,Brinjal,Pettah,Wholesale,310.0
+2026-09-21,Cabbage,Dambulla,Retail,237.0
+2026-09-21,Cabbage,Dambulla,Wholesale,207.0
+2026-09-21,Cabbage,Pettah,Retail,286.0
+2026-09-21,Cabbage,Pettah,Wholesale,234.0
+2026-09-21,Carrot,Dambulla,Retail,213.0
+2026-09-21,Carrot,Dambulla,Wholesale,183.0
+2026-09-21,Carrot,Pettah,Retail,230.0
+2026-09-21,Carrot,Pettah,Wholesale,180.0
+2026-09-21,Onion,Dambulla,Retail,294.0
+2026-09-21,Onion,Dambulla,Wholesale,274.0
+2026-09-21,Onion,Pettah,Retail,291.8
+2026-09-21,Onion,Pettah,Wholesale,270.8
+2026-09-21,Potato,Dambulla,Retail,290.0
+2026-09-21,Potato,Dambulla,Wholesale,270.0
+2026-09-21,Potato,Pettah,Retail,383.6
+2026-09-21,Potato,Pettah,Wholesale,336.6
+2026-09-21,Pumpkin,Dambulla,Retail,200.0
+2026-09-21,Pumpkin,Dambulla,Wholesale,170.0
+2026-09-21,Pumpkin,Pettah,Retail,242.0
+2026-09-21,Pumpkin,Pettah,Wholesale,192.0
+2026-09-21,Snake Gourd,Dambulla,Retail,207.0
+2026-09-21,Snake Gourd,Dambulla,Wholesale,177.0
+2026-09-21,Snake Gourd,Pettah,Retail,300.0
+2026-09-21,Snake Gourd,Pettah,Wholesale,250.0
+2026-09-21,Tomato,Dambulla,Retail,326.0
+2026-09-21,Tomato,Dambulla,Wholesale,296.0
+2026-09-21,Tomato,Pettah,Retail,400.0
+2026-09-21,Tomato,Pettah,Wholesale,350.0
+2026-09-28,Beans,Dambulla,Retail,523.0
+2026-09-28,Beans,Dambulla,Wholesale,493.0
+2026-09-28,Beans,Pettah,Retail,610.0
+2026-09-28,Beans,Pettah,Wholesale,560.0
+2026-09-28,Brinjal,Dambulla,Retail,297.0
+2026-09-28,Brinjal,Dambulla,Wholesale,267.0
+2026-09-28,Brinjal,Pettah,Retail,350.0
+2026-09-28,Brinjal,Pettah,Wholesale,300.0
+2026-09-28,Cabbage,Dambulla,Retail,239.0
+2026-09-28,Cabbage,Dambulla,Wholesale,209.0
+2026-09-28,Cabbage,Pettah,Retail,350.0
+2026-09-28,Cabbage,Pettah,Wholesale,290.0
+2026-09-28,Carrot,Dambulla,Retail,197.0
+2026-09-28,Carrot,Dambulla,Wholesale,167.0
+2026-09-28,Carrot,Pettah,Retail,260.0
+2026-09-28,Carrot,Pettah,Wholesale,210.0
+2026-09-28,Onion,Dambulla,Retail,299.4
+2026-09-28,Onion,Dambulla,Wholesale,279.4
+2026-09-28,Onion,Pettah,Retail,297.6
+2026-09-28,Onion,Pettah,Wholesale,269.8
+2026-09-28,Potato,Dambulla,Retail,243.0
+2026-09-28,Potato,Dambulla,Wholesale,223.0
+2026-09-28,Potato,Pettah,Retail,379.2
+2026-09-28,Potato,Pettah,Wholesale,311.0
+2026-09-28,Pumpkin,Dambulla,Retail,210.0
+2026-09-28,Pumpkin,Dambulla,Wholesale,182.0
+2026-09-28,Pumpkin,Pettah,Retail,290.0
+2026-09-28,Pumpkin,Pettah,Wholesale,232.0
+2026-09-28,Snake Gourd,Dambulla,Retail,215.0
+2026-09-28,Snake Gourd,Dambulla,Wholesale,185.0
+2026-09-28,Snake Gourd,Pettah,Retail,340.0
+2026-09-28,Snake Gourd,Pettah,Wholesale,290.0
+2026-09-28,Tomato,Dambulla,Retail,468.0
+2026-09-28,Tomato,Dambulla,Wholesale,438.0
+2026-09-28,Tomato,Pettah,Retail,550.0
+2026-09-28,Tomato,Pettah,Wholesale,500.0
+2026-10-05,Beans,Dambulla,Retail,450.0
+2026-10-05,Beans,Dambulla,Wholesale,420.0
+2026-10-05,Beans,Pettah,Retail,580.0
+2026-10-05,Beans,Pettah,Wholesale,530.0
+2026-10-05,Brinjal,Dambulla,Retail,296.0
+2026-10-05,Brinjal,Dambulla,Wholesale,266.0
+2026-10-05,Brinjal,Pettah,Retail,380.0
+2026-10-05,Brinjal,Pettah,Wholesale,330.0
+2026-10-05,Cabbage,Dambulla,Retail,296.0
+2026-10-05,Cabbage,Dambulla,Wholesale,266.0
+2026-10-05,Cabbage,Pettah,Retail,420.0
+2026-10-05,Cabbage,Pettah,Wholesale,370.0
+2026-10-05,Carrot,Dambulla,Retail,205.0
+2026-10-05,Carrot,Dambulla,Wholesale,175.0
+2026-10-05,Carrot,Pettah,Retail,246.0
+2026-10-05,Carrot,Pettah,Wholesale,196.0
+2026-10-05,Onion,Dambulla,Retail,273.0
+2026-10-05,Onion,Dambulla,Wholesale,253.0
+2026-10-05,Onion,Pettah,Retail,292.6
+2026-10-05,Onion,Pettah,Wholesale,258.0
+2026-10-05,Potato,Dambulla,Retail,209.6
+2026-10-05,Potato,Dambulla,Wholesale,189.6
+2026-10-05,Potato,Pettah,Retail,367.0
+2026-10-05,Potato,Pettah,Wholesale,307.2
+2026-10-05,Pumpkin,Dambulla,Retail,201.0
+2026-10-05,Pumpkin,Dambulla,Wholesale,171.0
+2026-10-05,Pumpkin,Pettah,Retail,300.0
+2026-10-05,Pumpkin,Pettah,Wholesale,230.0
+2026-10-05,Snake Gourd,Dambulla,Retail,241.0
+2026-10-05,Snake Gourd,Dambulla,Wholesale,222.0
+2026-10-05,Snake Gourd,Pettah,Retail,450.0
+2026-10-05,Snake Gourd,Pettah,Wholesale,400.0
+2026-10-05,Tomato,Dambulla,Retail,473.0
+2026-10-05,Tomato,Dambulla,Wholesale,443.0
+2026-10-05,Tomato,Pettah,Retail,620.0
+2026-10-05,Tomato,Pettah,Wholesale,570.0
+2026-10-12,Beans,Dambulla,Retail,405.0
+2026-10-12,Beans,Dambulla,Wholesale,375.0
+2026-10-12,Beans,Pettah,Retail,570.0
+2026-10-12,Beans,Pettah,Wholesale,520.0
+2026-10-12,Brinjal,Dambulla,Retail,317.0
+2026-10-12,Brinjal,Dambulla,Wholesale,287.0
+2026-10-12,Brinjal,Pettah,Retail,460.0
+2026-10-12,Brinjal,Pettah,Wholesale,410.0
+2026-10-12,Cabbage,Dambulla,Retail,338.0
+2026-10-12,Cabbage,Dambulla,Wholesale,308.0
+2026-10-12,Cabbage,Pettah,Retail,470.0
+2026-10-12,Cabbage,Pettah,Wholesale,420.0
+2026-10-12,Carrot,Dambulla,Retail,255.0
+2026-10-12,Carrot,Dambulla,Wholesale,225.0
+2026-10-12,Carrot,Pettah,Retail,268.0
+2026-10-12,Carrot,Pettah,Wholesale,218.0
+2026-10-12,Onion,Dambulla,Retail,283.2
+2026-10-12,Onion,Dambulla,Wholesale,263.2
+2026-10-12,Onion,Pettah,Retail,287.6
+2026-10-12,Onion,Pettah,Wholesale,263.4
+2026-10-12,Potato,Dambulla,Retail,219.0
+2026-10-12,Potato,Dambulla,Wholesale,199.0
+2026-10-12,Potato,Pettah,Retail,350.8
+2026-10-12,Potato,Pettah,Wholesale,264.4
+2026-10-12,Pumpkin,Dambulla,Retail,219.0
+2026-10-12,Pumpkin,Dambulla,Wholesale,189.0
+2026-10-12,Pumpkin,Pettah,Retail,300.0
+2026-10-12,Pumpkin,Pettah,Wholesale,242.0
+2026-10-12,Snake Gourd,Dambulla,Retail,261.0
+2026-10-12,Snake Gourd,Dambulla,Wholesale,231.0
+2026-10-12,Snake Gourd,Pettah,Retail,450.0
+2026-10-12,Snake Gourd,Pettah,Wholesale,400.0
+2026-10-12,Tomato,Dambulla,Retail,465.0
+2026-10-12,Tomato,Dambulla,Wholesale,435.0
+2026-10-12,Tomato,Pettah,Retail,660.0
+2026-10-12,Tomato,Pettah,Wholesale,610.0
+2026-10-19,Beans,Dambulla,Retail,422.0
+2026-10-19,Beans,Dambulla,Wholesale,392.0
+2026-10-19,Beans,Pettah,Retail,510.0
+2026-10-19,Beans,Pettah,Wholesale,460.0
+2026-10-19,Brinjal,Dambulla,Retail,318.0
+2026-10-19,Brinjal,Dambulla,Wholesale,288.0
+2026-10-19,Brinjal,Pettah,Retail,420.0
+2026-10-19,Brinjal,Pettah,Wholesale,370.0
+2026-10-19,Cabbage,Dambulla,Retail,379.0
+2026-10-19,Cabbage,Dambulla,Wholesale,349.0
+2026-10-19,Cabbage,Pettah,Retail,460.0
+2026-10-19,Cabbage,Pettah,Wholesale,410.0
+2026-10-19,Carrot,Dambulla,Retail,268.0
+2026-10-19,Carrot,Dambulla,Wholesale,238.0
+2026-10-19,Carrot,Pettah,Retail,256.0
+2026-10-19,Carrot,Pettah,Wholesale,206.0
+2026-10-19,Onion,Dambulla,Retail,275.0
+2026-10-19,Onion,Dambulla,Wholesale,255.0
+2026-10-19,Onion,Pettah,Retail,285.4
+2026-10-19,Onion,Pettah,Wholesale,263.2
+2026-10-19,Potato,Dambulla,Retail,231.0
+2026-10-19,Potato,Dambulla,Wholesale,211.0
+2026-10-19,Potato,Pettah,Retail,313.8
+2026-10-19,Potato,Pettah,Wholesale,252.4
+2026-10-19,Pumpkin,Dambulla,Retail,250.0
+2026-10-19,Pumpkin,Dambulla,Wholesale,220.0
+2026-10-19,Pumpkin,Pettah,Retail,340.0
+2026-10-19,Pumpkin,Pettah,Wholesale,284.0
+2026-10-19,Snake Gourd,Dambulla,Retail,282.0
+2026-10-19,Snake Gourd,Dambulla,Wholesale,252.0
+2026-10-19,Snake Gourd,Pettah,Retail,450.0
+2026-10-19,Snake Gourd,Pettah,Wholesale,400.0
+2026-10-19,Tomato,Dambulla,Retail,499.0
+2026-10-19,Tomato,Dambulla,Wholesale,469.0
+2026-10-19,Tomato,Pettah,Retail,670.0
+2026-10-19,Tomato,Pettah,Wholesale,620.0
+2026-10-26,Beans,Dambulla,Retail,489.0
+2026-10-26,Beans,Dambulla,Wholesale,459.0
+2026-10-26,Beans,Pettah,Retail,650.0
+2026-10-26,Beans,Pettah,Wholesale,600.0
+2026-10-26,Brinjal,Dambulla,Retail,352.5
+2026-10-26,Brinjal,Dambulla,Wholesale,322.5
+2026-10-26,Brinjal,Pettah,Retail,412.5
+2026-10-26,Brinjal,Pettah,Wholesale,362.5
+2026-10-26,Cabbage,Dambulla,Retail,500.0
+2026-10-26,Cabbage,Dambulla,Wholesale,470.0
+2026-10-26,Cabbage,Pettah,Retail,540.0
+2026-10-26,Cabbage,Pettah,Wholesale,490.0
+2026-10-26,Carrot,Dambulla,Retail,410.0
+2026-10-26,Carrot,Dambulla,Wholesale,380.0
+2026-10-26,Carrot,Pettah,Retail,390.0
+2026-10-26,Carrot,Pettah,Wholesale,340.0
+2026-10-26,Onion,Dambulla,Retail,320.6
+2026-10-26,Onion,Dambulla,Wholesale,300.6
+2026-10-26,Onion,Pettah,Retail,305.4
+2026-10-26,Onion,Pettah,Wholesale,276.6
+2026-10-26,Potato,Dambulla,Retail,245.0
+2026-10-26,Potato,Dambulla,Wholesale,225.0
+2026-10-26,Potato,Pettah,Retail,351.6
+2026-10-26,Potato,Pettah,Wholesale,282.6
+2026-10-26,Pumpkin,Dambulla,Retail,251.0
+2026-10-26,Pumpkin,Dambulla,Wholesale,221.0
+2026-10-26,Pumpkin,Pettah,Retail,326.0
+2026-10-26,Pumpkin,Pettah,Wholesale,268.0
+2026-10-26,Snake Gourd,Dambulla,Retail,309.0
+2026-10-26,Snake Gourd,Dambulla,Wholesale,279.0
+2026-10-26,Snake Gourd,Pettah,Retail,530.0
+2026-10-26,Snake Gourd,Pettah,Wholesale,480.0
+2026-10-26,Tomato,Dambulla,Retail,530.0
+2026-10-26,Tomato,Dambulla,Wholesale,500.0
+2026-10-26,Tomato,Pettah,Retail,670.0
+2026-10-26,Tomato,Pettah,Wholesale,620.0
+2026-11-02,Beans,Dambulla,Retail,552.0
+2026-11-02,Beans,Dambulla,Wholesale,498.0
+2026-11-02,Beans,Pettah,Retail,660.0
+2026-11-02,Beans,Pettah,Wholesale,580.0
+2026-11-02,Brinjal,Dambulla,Retail,438.0
+2026-11-02,Brinjal,Dambulla,Wholesale,408.0
+2026-11-02,Brinjal,Pettah,Retail,540.0
+2026-11-02,Brinjal,Pettah,Wholesale,470.0
+2026-11-02,Cabbage,Dambulla,Retail,544.0
+2026-11-02,Cabbage,Dambulla,Wholesale,514.0
+2026-11-02,Cabbage,Pettah,Retail,670.0
+2026-11-02,Cabbage,Pettah,Wholesale,600.0
+2026-11-02,Carrot,Dambulla,Retail,437.0
+2026-11-02,Carrot,Dambulla,Wholesale,389.0
+2026-11-02,Carrot,Pettah,Retail,510.0
+2026-11-02,Carrot,Pettah,Wholesale,440.0
+2026-11-02,Onion,Dambulla,Retail,302.8
+2026-11-02,Onion,Dambulla,Wholesale,282.8
+2026-11-02,Onion,Pettah,Retail,309.2
+2026-11-02,Onion,Pettah,Wholesale,277.8
+2026-11-02,Potato,Dambulla,Retail,256.0
+2026-11-02,Potato,Dambulla,Wholesale,236.0
+2026-11-02,Potato,Pettah,Retail,355.2
+2026-11-02,Potato,Pettah,Wholesale,291.2
+2026-11-02,Pumpkin,Dambulla,Retail,240.0
+2026-11-02,Pumpkin,Dambulla,Wholesale,210.0
+2026-11-02,Pumpkin,Pettah,Retail,300.0
+2026-11-02,Pumpkin,Pettah,Wholesale,250.0
+2026-11-02,Snake Gourd,Dambulla,Retail,341.0
+2026-11-02,Snake Gourd,Dambulla,Wholesale,311.0
+2026-11-02,Snake Gourd,Pettah,Retail,540.0
+2026-11-02,Snake Gourd,Pettah,Wholesale,490.0
+2026-11-02,Tomato,Dambulla,Retail,510.0
+2026-11-02,Tomato,Dambulla,Wholesale,480.0
+2026-11-02,Tomato,Pettah,Retail,650.0
+2026-11-02,Tomato,Pettah,Wholesale,600.0
+2026-11-09,Beans,Dambulla,Retail,439.0
+2026-11-09,Beans,Dambulla,Wholesale,409.0
+2026-11-09,Beans,Pettah,Retail,580.0
+2026-11-09,Beans,Pettah,Wholesale,500.0
+2026-11-09,Brinjal,Dambulla,Retail,455.0
+2026-11-09,Brinjal,Dambulla,Wholesale,425.0
+2026-11-09,Brinjal,Pettah,Retail,600.0
+2026-11-09,Brinjal,Pettah,Wholesale,500.0
+2026-11-09,Cabbage,Dambulla,Retail,611.0
+2026-11-09,Cabbage,Dambulla,Wholesale,581.0
+2026-11-09,Cabbage,Pettah,Retail,720.0
+2026-11-09,Cabbage,Pettah,Wholesale,620.0
+2026-11-09,Carrot,Dambulla,Retail,591.0
+2026-11-09,Carrot,Dambulla,Wholesale,561.0
+2026-11-09,Carrot,Pettah,Retail,620.0
+2026-11-09,Carrot,Pettah,Wholesale,540.0
+2026-11-09,Onion,Dambulla,Retail,291.6
+2026-11-09,Onion,Dambulla,Wholesale,271.6
+2026-11-09,Onion,Pettah,Retail,307.2
+2026-11-09,Onion,Pettah,Wholesale,264.6
+2026-11-09,Potato,Dambulla,Retail,265.0
+2026-11-09,Potato,Dambulla,Wholesale,245.0
+2026-11-09,Potato,Pettah,Retail,344.8
+2026-11-09,Potato,Pettah,Wholesale,289.4
+2026-11-09,Pumpkin,Dambulla,Retail,255.0
+2026-11-09,Pumpkin,Dambulla,Wholesale,225.0
+2026-11-09,Pumpkin,Pettah,Retail,310.0
+2026-11-09,Pumpkin,Pettah,Wholesale,260.0
+2026-11-09,Snake Gourd,Dambulla,Retail,294.0
+2026-11-09,Snake Gourd,Dambulla,Wholesale,264.0
+2026-11-09,Snake Gourd,Pettah,Retail,510.0
+2026-11-09,Snake Gourd,Pettah,Wholesale,460.0
+2026-11-09,Tomato,Dambulla,Retail,530.0
+2026-11-09,Tomato,Dambulla,Wholesale,500.0
+2026-11-09,Tomato,Pettah,Retail,680.0
+2026-11-09,Tomato,Pettah,Wholesale,630.0
+2026-11-16,Beans,Dambulla,Retail,516.25
+2026-11-16,Beans,Dambulla,Wholesale,486.25
+2026-11-16,Beans,Pettah,Retail,550.0
+2026-11-16,Beans,Pettah,Wholesale,500.0
+2026-11-16,Brinjal,Dambulla,Retail,430.0
+2026-11-16,Brinjal,Dambulla,Wholesale,400.0
+2026-11-16,Brinjal,Pettah,Retail,562.5
+2026-11-16,Brinjal,Pettah,Wholesale,462.5
+2026-11-16,Cabbage,Dambulla,Retail,583.75
+2026-11-16,Cabbage,Dambulla,Wholesale,553.75
+2026-11-16,Cabbage,Pettah,Retail,700.0
+2026-11-16,Cabbage,Pettah,Wholesale,600.0
+2026-11-16,Carrot,Dambulla,Retail,562.5
+2026-11-16,Carrot,Dambulla,Wholesale,532.5
+2026-11-16,Carrot,Pettah,Retail,662.5
+2026-11-16,Carrot,Pettah,Wholesale,587.5
+2026-11-16,Onion,Dambulla,Retail,282.0
+2026-11-16,Onion,Dambulla,Wholesale,262.0
+2026-11-16,Onion,Pettah,Retail,290.5
+2026-11-16,Onion,Pettah,Wholesale,257.5
+2026-11-16,Potato,Dambulla,Retail,290.75
+2026-11-16,Potato,Dambulla,Wholesale,270.75
+2026-11-16,Potato,Pettah,Retail,341.75
+2026-11-16,Potato,Pettah,Wholesale,304.0
+2026-11-16,Pumpkin,Dambulla,Retail,270.0
+2026-11-16,Pumpkin,Dambulla,Wholesale,240.0
+2026-11-16,Pumpkin,Pettah,Retail,387.5
+2026-11-16,Pumpkin,Pettah,Wholesale,337.5
+2026-11-16,Snake Gourd,Dambulla,Retail,321.25
+2026-11-16,Snake Gourd,Dambulla,Wholesale,291.25
+2026-11-16,Snake Gourd,Pettah,Retail,487.5
+2026-11-16,Snake Gourd,Pettah,Wholesale,437.5
+2026-11-16,Tomato,Dambulla,Retail,505.0
+2026-11-16,Tomato,Dambulla,Wholesale,475.0
+2026-11-16,Tomato,Pettah,Retail,625.0
+2026-11-16,Tomato,Pettah,Wholesale,550.0
+2026-11-23,Beans,Dambulla,Retail,455.0
+2026-11-23,Beans,Dambulla,Wholesale,425.0
+2026-11-23,Beans,Pettah,Retail,562.5
+2026-11-23,Beans,Pettah,Wholesale,475.0
+2026-11-23,Brinjal,Dambulla,Retail,307.5
+2026-11-23,Brinjal,Dambulla,Wholesale,277.5
+2026-11-23,Brinjal,Pettah,Retail,450.0
+2026-11-23,Brinjal,Pettah,Wholesale,350.0
+2026-11-23,Cabbage,Dambulla,Retail,467.5
+2026-11-23,Cabbage,Dambulla,Wholesale,437.5
+2026-11-23,Cabbage,Pettah,Retail,700.0
+2026-11-23,Cabbage,Pettah,Wholesale,600.0
+2026-11-23,Carrot,Dambulla,Retail,571.25
+2026-11-23,Carrot,Dambulla,Wholesale,541.25
+2026-11-23,Carrot,Pettah,Retail,587.5
+2026-11-23,Carrot,Pettah,Wholesale,500.0
+2026-11-23,Onion,Dambulla,Retail,290.0
+2026-11-23,Onion,Dambulla,Wholesale,270.0
+2026-11-23,Onion,Pettah,Retail,289.5
+2026-11-23,Onion,Pettah,Wholesale,255.5
+2026-11-23,Potato,Dambulla,Retail,326.25
+2026-11-23,Potato,Dambulla,Wholesale,305.0
+2026-11-23,Potato,Pettah,Retail,347.0
+2026-11-23,Potato,Pettah,Wholesale,325.0
+2026-11-23,Pumpkin,Dambulla,Retail,228.75
+2026-11-23,Pumpkin,Dambulla,Wholesale,198.75
+2026-11-23,Pumpkin,Pettah,Retail,392.5
+2026-11-23,Pumpkin,Pettah,Wholesale,342.5
+2026-11-23,Snake Gourd,Dambulla,Retail,265.0
+2026-11-23,Snake Gourd,Dambulla,Wholesale,235.0
+2026-11-23,Snake Gourd,Pettah,Retail,450.0
+2026-11-23,Snake Gourd,Pettah,Wholesale,387.5
+2026-11-23,Tomato,Dambulla,Retail,475.0
+2026-11-23,Tomato,Dambulla,Wholesale,445.0
+2026-11-23,Tomato,Pettah,Retail,662.5
+2026-11-23,Tomato,Pettah,Wholesale,600.0
+2026-11-30,Beans,Dambulla,Retail,356.0
+2026-11-30,Beans,Dambulla,Wholesale,326.0
+2026-11-30,Beans,Pettah,Retail,500.0
+2026-11-30,Beans,Pettah,Wholesale,420.0
+2026-11-30,Brinjal,Dambulla,Retail,311.0
+2026-11-30,Brinjal,Dambulla,Wholesale,281.0
+2026-11-30,Brinjal,Pettah,Retail,320.0
+2026-11-30,Brinjal,Pettah,Wholesale,270.0
+2026-11-30,Cabbage,Dambulla,Retail,348.0
+2026-11-30,Cabbage,Dambulla,Wholesale,318.0
+2026-11-30,Cabbage,Pettah,Retail,440.0
+2026-11-30,Cabbage,Pettah,Wholesale,350.0
+2026-11-30,Carrot,Dambulla,Retail,606.0
+2026-11-30,Carrot,Dambulla,Wholesale,576.0
+2026-11-30,Carrot,Pettah,Retail,690.0
+2026-11-30,Carrot,Pettah,Wholesale,610.0
+2026-11-30,Onion,Dambulla,Retail,305.0
+2026-11-30,Onion,Dambulla,Wholesale,285.0
+2026-11-30,Onion,Pettah,Retail,307.6
+2026-11-30,Onion,Pettah,Wholesale,263.2
+2026-11-30,Potato,Dambulla,Retail,349.0
+2026-11-30,Potato,Dambulla,Wholesale,327.0
+2026-11-30,Potato,Pettah,Retail,382.6
+2026-11-30,Potato,Pettah,Wholesale,370.4
+2026-11-30,Pumpkin,Dambulla,Retail,127.0
+2026-11-30,Pumpkin,Dambulla,Wholesale,97.0
+2026-11-30,Pumpkin,Pettah,Retail,180.0
+2026-11-30,Pumpkin,Pettah,Wholesale,130.0
+2026-11-30,Snake Gourd,Dambulla,Retail,283.0
+2026-11-30,Snake Gourd,Dambulla,Wholesale,253.0
+2026-11-30,Snake Gourd,Pettah,Retail,340.0
+2026-11-30,Snake Gourd,Pettah,Wholesale,290.0
+2026-11-30,Tomato,Dambulla,Retail,475.0
+2026-11-30,Tomato,Dambulla,Wholesale,445.0
+2026-11-30,Tomato,Pettah,Retail,540.0
+2026-11-30,Tomato,Pettah,Wholesale,450.0
+2026-12-07,Beans,Dambulla,Retail,391.67
+2026-12-07,Beans,Dambulla,Wholesale,361.67
+2026-12-07,Beans,Pettah,Retail,566.67
+2026-12-07,Beans,Pettah,Wholesale,483.33
+2026-12-07,Brinjal,Dambulla,Retail,296.67
+2026-12-07,Brinjal,Dambulla,Wholesale,266.67
+2026-12-07,Brinjal,Pettah,Retail,350.0
+2026-12-07,Brinjal,Pettah,Wholesale,300.0
+2026-12-07,Cabbage,Dambulla,Retail,438.33
+2026-12-07,Cabbage,Dambulla,Wholesale,408.33
+2026-12-07,Cabbage,Pettah,Retail,566.67
+2026-12-07,Cabbage,Pettah,Wholesale,466.67
+2026-12-07,Carrot,Dambulla,Retail,621.67
+2026-12-07,Carrot,Dambulla,Wholesale,591.67
+2026-12-07,Carrot,Pettah,Retail,666.67
+2026-12-07,Carrot,Pettah,Wholesale,566.67
+2026-12-07,Onion,Dambulla,Retail,223.33
+2026-12-07,Onion,Dambulla,Wholesale,203.33
+2026-12-07,Onion,Pettah,Retail,257.0
+2026-12-07,Onion,Pettah,Wholesale,204.67
+2026-12-07,Potato,Dambulla,Retail,380.0
+2026-12-07,Potato,Dambulla,Wholesale,360.0
+2026-12-07,Potato,Pettah,Retail,470.0
+2026-12-07,Potato,Pettah,Wholesale,420.0
+2026-12-07,Pumpkin,Dambulla,Retail,140.0
+2026-12-07,Pumpkin,Dambulla,Wholesale,110.0
+2026-12-07,Pumpkin,Pettah,Retail,180.0
+2026-12-07,Pumpkin,Pettah,Wholesale,130.0
+2026-12-07,Snake Gourd,Dambulla,Retail,198.33
+2026-12-07,Snake Gourd,Dambulla,Wholesale,168.33
+2026-12-07,Snake Gourd,Pettah,Retail,293.33
+2026-12-07,Snake Gourd,Pettah,Wholesale,240.0
+2026-12-07,Tomato,Dambulla,Retail,528.33
+2026-12-07,Tomato,Dambulla,Wholesale,498.33
+2026-12-07,Tomato,Pettah,Retail,500.0
+2026-12-07,Tomato,Pettah,Wholesale,400.0

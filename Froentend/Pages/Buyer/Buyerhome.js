@@ -7,10 +7,9 @@ import { useSession } from "../../context/AuthContext";
 import { useCart } from "../../context/CartContext";
 import { ErrorState } from "../../components/feedback";
 import { buyerApi } from "../../services/api";
-import {
-  View, Text, ScrollView, TouchableOpacity,
-  StatusBar, ActivityIndicator, TextInput, Image, StyleSheet,
-} from "react-native";
+import { View, ScrollView, TouchableOpacity, StatusBar, ActivityIndicator, Image, StyleSheet } from "react-native";
+import { Text, TextInput } from "../../i18n/autoTranslate"; // shows the text in Sinhala when Sinhala is selected
+import { useLanguage } from "../../i18n/LanguageContext";
 import {
   useFonts, Poppins_400Regular, Poppins_500Medium,
   Poppins_600SemiBold, Poppins_700Bold, Poppins_800ExtraBold,
@@ -20,6 +19,9 @@ import { BASE_URL, FARMER_URL } from "../../config";
 import { AppImage } from "../../components/ui";
 import { remote } from "../../constants/images";
 import { buyerColors as THEME } from "../../theme/buyer";
+import { LinearGradient } from "expo-linear-gradient";
+
+const BUYER_HERO = require("../../assets/Images/BuyerSignin.jpg"); // local photo: works offline
 
 const buyerStyles = StyleSheet.create({
   statCard: {
@@ -227,6 +229,7 @@ function DistrictScroll() {
 export default function BuyerHome({navigation,route}) {
   const session   = useSession(route);
   const cart      = useCart();
+  const { language, toggleLanguage } = useLanguage();
   const firstName = route?.params?.firstName||session.user?.first_name||"Buyer";
   const lastName  = route?.params?.lastName||session.user?.last_name||"";
   const buyerId   = session.buyerId;
@@ -288,9 +291,16 @@ export default function BuyerHome({navigation,route}) {
 
       {/* Header */}
       <View style={{
-        backgroundColor:THEME.primaryDark,
-        paddingHorizontal:20,paddingTop:52,paddingBottom:22,
+        backgroundColor:"#1E1B18",
+        paddingHorizontal:20,paddingTop:52,paddingBottom:26,overflow:"hidden",
       }}>
+        {/* Vegetable market photo behind the name, with a neutral dark fade so the text stays readable */}
+        <Image source={BUYER_HERO} resizeMode="cover" style={{position:"absolute",top:0,left:0,width:"100%",height:"100%"}}/>
+        <LinearGradient
+          colors={["rgba(0,0,0,0.62)","rgba(0,0,0,0.25)","rgba(0,0,0,0.72)"]}
+          locations={[0,0.45,1]}
+          style={StyleSheet.absoluteFill}
+        />
         <View style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between"}}>
           <View style={{flexDirection:"row",alignItems:"center",gap:8}}>
             <View style={{
@@ -305,6 +315,15 @@ export default function BuyerHome({navigation,route}) {
           </View>
 
           <View style={{flexDirection:"row",gap:10}}>
+            {/* language switch: English ⇄ Sinhala (whole app) */}
+            <TouchableOpacity
+              onPress={toggleLanguage}
+              accessibilityLabel="Change language"
+              testID="buyer-language"
+              style={{width:38,height:38,borderRadius:11,backgroundColor:"rgba(255,255,255,0.14)",borderWidth:1,borderColor:"rgba(255,255,255,0.2)",alignItems:"center",justifyContent:"center"}}>
+              <Text style={{fontSize:12,fontFamily:"Poppins_700Bold",color:"#fff"}}>{language === "en" ? "සිං" : "EN"}</Text>
+            </TouchableOpacity>
+
             <TouchableOpacity
               onPress={()=>navigation.navigate("Notifications",navParams)}
               style={{width:38,height:38,borderRadius:11,backgroundColor:"rgba(255,255,255,0.14)",borderWidth:1,borderColor:"rgba(255,255,255,0.2)",alignItems:"center",justifyContent:"center",position:"relative"}}>
@@ -336,7 +355,7 @@ export default function BuyerHome({navigation,route}) {
           <Text style={{fontSize:12,fontFamily:"Poppins_500Medium",color:"rgba(255,255,255,0.68)"}}>
             Welcome back
           </Text>
-          <Text style={{fontSize:25,fontFamily:"Poppins_800ExtraBold",color:"#fff",lineHeight:31,marginTop:2}}>
+          <Text style={{fontSize:25,fontFamily:"Poppins_800ExtraBold",color:"#fff",lineHeight:31,marginTop:2,textShadowColor:"rgba(0,0,0,0.5)",textShadowOffset:{width:0,height:1},textShadowRadius:6}}>
             {firstName} {lastName}
           </Text>
           <Text style={{fontSize:12,fontFamily:"Poppins_400Regular",color:"rgba(255,255,255,0.72)",marginTop:4}}>
@@ -377,17 +396,17 @@ export default function BuyerHome({navigation,route}) {
         <View style={{ paddingHorizontal: 20, marginBottom: 16 }}>
           <View style={{ height: 140, borderRadius: 18, overflow: "hidden" }}>
             <AppImage source={remote.harvest} radius={0} style={{ height: 140 }} />
-            <View style={{
-              position: "absolute", left: 0, right: 0, bottom: 0,
-              padding: 14, backgroundColor: "rgba(67,20,7,0.52)",
-            }}>
+            <LinearGradient
+              colors={["transparent", "rgba(0,0,0,0.72)"]}
+              style={{ position: "absolute", left: 0, right: 0, bottom: 0, padding: 14, paddingTop: 34 }}
+            >
               <Text style={{ fontFamily: "Poppins_700Bold", fontSize: 15, color: "#fff" }}>
                 Farm-fresh, every day
               </Text>
               <Text style={{ fontFamily: "Poppins_400Regular", fontSize: 11, color: "rgba(255,255,255,0.85)", marginTop: 2 }}>
                 Support local farmers • Delivered to your door
               </Text>
-            </View>
+            </LinearGradient>
           </View>
         </View>
 

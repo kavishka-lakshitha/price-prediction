@@ -15,7 +15,7 @@
     "id": "ML-03",
     "test": "Forecast 1, 2 and 4 weeks ahead with price range",
     "result": "Pass",
-    "actual": "1w Rs 256.57 (204.2-346.89); 2w Rs 265.65 (195.86-406.32); 4w Rs 288.47 (183.22-549.68)"
+    "actual": "1w Rs 255.29 (205.19-333.84); 2w Rs 262.93 (191.95-406.36); 4w Rs 278.6 (184.12-539.67)"
   },
   {
     "id": "ML-04",
@@ -57,7 +57,7 @@
     "id": "ML-10",
     "test": "Forecast from a supplied weekly history (marketplace prices)",
     "result": "Pass",
-    "actual": "HTTP 200, week 2026-11-23: Rs 370.56 (last Rs 370.0)"
+    "actual": "HTTP 200, week 2026-11-23: Rs 373.4 (last Rs 370.0)"
   },
   {
     "id": "ML-11",
@@ -81,18 +81,18 @@
     "id": "ML-14",
     "test": "Back-test: forecast as of a past week",
     "result": "Pass",
-    "actual": "forecast for 2025-06-09 Rs 562.93 (425.5-723.84), actual Rs 550.0"
+    "actual": "forecast for 2025-06-09 Rs 567.82 (434.22-736.5), actual Rs 550.0"
   },
   {
     "id": "ML-15",
     "test": "Response time",
     "result": "Pass",
-    "actual": "average 61 ms per forecast"
+    "actual": "average 179 ms per forecast"
   },
   {
     "id": "ML-16",
     "test": "Model beats naive forecast at every horizon; ~80% range coverage",
     "result": "Pass",
-    "actual": "1w MAE 41.78 vs naive 44.44, coverage 77%; 2w MAE 58.86 vs naive 65.21, coverage 78%; 4w MAE 76.22 vs naive 91.44, coverage 80%"
+    "actual": "1w MAE 40.09 vs naive 42.28, coverage 78%; 2w MAE 56.81 vs naive 62.02, coverage 79%; 4w MAE 74.38 vs naive 86.63, coverage 82%"
   }
 ]

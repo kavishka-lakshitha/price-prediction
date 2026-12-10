@@ -1,9 +1,7 @@
 // Pages/Buyer/EditProfile.js
 import React, { useState, useEffect } from "react";
-import {
-  View, Text, ScrollView, TouchableOpacity, TextInput,
-  StatusBar, ActivityIndicator, Alert, StyleSheet,
-} from "react-native";
+import { View, ScrollView, TouchableOpacity, StatusBar, ActivityIndicator, StyleSheet } from "react-native";
+import { Text, TextInput, Alert } from "../../i18n/autoTranslate"; // shows the text in Sinhala when Sinhala is selected
 import {
   useFonts, Poppins_400Regular, Poppins_500Medium,
   Poppins_600SemiBold, Poppins_700Bold, Poppins_800ExtraBold,

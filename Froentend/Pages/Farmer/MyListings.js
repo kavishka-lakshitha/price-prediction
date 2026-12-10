@@ -2,7 +2,8 @@
 // Removing a listing that has open orders is blocked by the server; one with past
 // orders is hidden instead of deleted so order history is kept.
 import React, { useCallback, useState } from "react";
-import { View, Text, TouchableOpacity, FlatList, StyleSheet, StatusBar, Image, RefreshControl } from "react-native";
+import { View, TouchableOpacity, FlatList, StyleSheet, StatusBar, Image, RefreshControl } from "react-native";
+import { Text } from "../../i18n/autoTranslate"; // shows the text in Sinhala when Sinhala is selected
 import { useFocusEffect } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 import { colors, spacing, radius, fonts, shadow } from "../../theme";

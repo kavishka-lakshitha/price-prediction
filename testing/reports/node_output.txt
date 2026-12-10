@@ -1,0 +1,249 @@
+✔ HLT_007 GET /health (buyer-service) (311.6651ms)
+✔ LST_001 Browse listings with filters (58.6088ms)
+✔ LST_002 Browse listings with an invalid sort value (17.7578ms)
+✔ LST_003 Browse listings with an unknown district (7.1687ms)
+✔ LST_004 Search text longer than 60 characters / negative price filter (40.4322ms)
+✔ LST_005 Listing detail with invalid and unknown ids (36.1628ms)
+✔ MCH_001 Buyer matching returns farmer listings (21.3161ms)
+✔ MCH_002 Matching with a too-short vegetable name (17.9203ms)
+✔ MCH_003 Matching with a negative / non-numeric quantity (12.9655ms)
+✔ MCH_004 Matching with an unknown district (9.1778ms)
+✔ CHK_001 Checkout a cart with two items (172.5956ms)
+✔ CHK_002 Checkout more than the available stock (22.1495ms)
+✔ CHK_003 Checkout an empty cart (25.436ms)
+✔ CHK_004 Checkout with the same product twice (11.0585ms)
+✔ CHK_005 Checkout with missing address, bad mobile and unknown payment method (11.1299ms)
+✔ CHK_006 Checkout without a token / with a farmer token (36.1085ms)
+✔ CHK_007 Buyer reads another buyer's orders (IDOR) (9.3122ms)
+✔ CHK_008 Order with invalid id / invalid status filter / bad checkout reference (37.4052ms)
+✔ CHK_009 Order that does not belong to the buyer (9.7557ms)
+✔ CHK_010 Cancel an order that is already delivered (13.0016ms)
+✔ CHK_011 Buy-now order more than the stock (12.9416ms)
+✔ PAY_001 Start a PayHere payment (signed link, amount from the database) (19.1825ms)
+✔ PAY_002 Start payment for a cash-on-delivery order (22.9078ms)
+✔ PAY_003 Start payment with an invalid reference / when PayHere is not configured (24.6084ms)
+✔ PAY_004 Open the signed checkout page (PayHere form with server-side hash) (22.6819ms)
+✔ PAY_005 Open the checkout page with a tampered signature (7.1028ms)
+✔ PAY_006 PayHere notify with a valid signature marks the orders Paid (17.3242ms)
+PayHere notify rejected (bad signature) for FLTESTREF123
+✔ PAY_007 PayHere notify with a forged signature is rejected (12.259ms)
+PayHere amount mismatch for FLTESTREF123
+✔ PAY_008 PayHere notify with a changed amount is rejected (11.5725ms)
+PayHere notify rejected (bad signature) for 
+✔ PAY_009 PayHere notify with an empty body (7.8967ms)
+✔ PAY_010 Payment return and cancel pages (26.0125ms)
+✔ CRT_001 Save the cart with items that are not a list (18.4821ms)
+✔ CRT_002 Save the cart with a zero quantity / invalid id (25.3353ms)
+✔ SAV_001 Save a farm with an invalid / unknown farmer (30.7018ms)
+✔ BPR_001 Buyer opens another buyer's profile (14.4517ms)
+✔ MSG_003 Buyer sends a message longer than 1000 characters (24.7191ms)
+✔ NTF_002 Buyer notifications list with unread count (16.4574ms)
+✔ HLT_001 GET /health returns status ok (278.2883ms)
+✔ HLT_002 Unsupported method POST /health is refused with a JSON error (27.8605ms)
+Unhandled error: Expected double-quoted property name in JSON at position 31
+✔ HLT_003 Malformed JSON body is rejected (119.965ms)
+Unhandled error: Unexpected token 'n', "null" is not valid JSON
+✔ HLT_004 Null JSON body is rejected (9.4105ms)
+Unhandled error: request entity too large
+✔ HLT_005 Body larger than 100 kB is rejected (16.4035ms)
+✔ HLT_006 Unknown route returns a JSON 404 (17.849ms)
+✔ AUTH_001 Login with correct email and password (51.3433ms)
+✔ AUTH_002 Login with wrong password (12.7149ms)
+✔ AUTH_003 Login with an email that is not registered (10.0138ms)
+✔ AUTH_004 Login with empty fields (25.1776ms)
+✔ AUTH_005 Login with an invalid email format (8.2653ms)
+✔ AUTH_006 Login with password of the wrong type (number) (9.1096ms)
+✔ AUTH_007 Login before the email is verified (17.2426ms)
+✔ AUTH_008 Register a farmer with valid details (365.3093ms)
+✔ AUTH_009 Register with invalid / missing fields (8.9753ms)
+✔ AUTH_010 Register with an NIC that already exists (25.9267ms)
+✔ AUTH_011 Forgot password for an unknown email does not reveal accounts (14.7922ms)
+✔ VEG_001 GET /api/vegetables lists active listings (9.6115ms)
+✔ VEG_002 Add listing without a token (7.3049ms)
+✔ VEG_003 Add listing with a buyer token (wrong role) (26.6368ms)
+✔ VEG_004 Add listing with valid details (owner taken from the token) (15.7354ms)
+✔ VEG_005 Add listing with invalid price, district and harvest date (20.3382ms)
+✔ VEG_006 Upload a real PNG photo with the listing (49.5613ms)
+✔ VEG_007 Upload a text file renamed to .jpg (not a real image) (20.499ms)
+Unhandled error: Images only! (jpg, png, webp)
+✔ VEG_008 Upload a .txt file (30.8236ms)
+✔ VEG_009 GET a listing with a non-numeric id (19.1756ms)
+✔ VEG_010 GET a listing that does not exist (19.4256ms)
+✔ VEG_011 Update a listing with an empty body (13.7704ms)
+✔ VEG_012 Update another farmer's listing (14.895ms)
+✔ VEG_013 Delete a listing that has open orders (17.3779ms)
+✔ PRD_001 Price prediction for a supported vegetable and district (130.0163ms)
+✔ PRD_002 Prediction with a missing district (5.0509ms)
+Prediction error: Price forecast not available for 'Leeks' yet. Supported: Beans, Brinjal, Cabbage, Carrot, Onion, Potato, Pumpkin, Snake Gourd, Tomato
+✔ PRD_003 Prediction for an unsupported vegetable (6.0572ms)
+Prediction error: Unknown district 'Atlantis'. Supported: Colombo, Gampaha, Kalutara, Galle, Matara, Hambantota, Ratnapura, Kegalle, Puttalam, Matale, Kandy, Nuwara Eliya, Badulla, Monaragala, Anuradhapura, Polonnaruwa, Kurunegala, Trincomalee, Batticaloa, Ampara, Jaffna, Kilinochchi, Mannar, Mullaitivu, Vavuniya
+✔ PRD_004 Prediction for an unknown district (20.926ms)
+Prediction error: priceType must be one of: Retail, Wholesale
+✔ PRD_005 Prediction with an invalid priceType (22.5778ms)
+✔ PRD_006 Sinhala listing name is understood (wambatu → Brinjal) (11.5784ms)
+✔ PRD_007 All-vegetable forecast without a district (10.2412ms)
+✔ PRD_008 Outdated market data gives no advice (38.5887ms)
+✔ WCH_001 Watchlist without a token (11.9925ms)
+✔ WCH_002 Add to watchlist with a missing field (15.5838ms)
+✔ WCH_003 Add a supported vegetable to the watchlist (12.4201ms)
+✔ WCH_004 Add an unsupported vegetable to the watchlist (10.4342ms)
+✔ WCH_005 Remove a watchlist item with an invalid id (11.6265ms)
+AI Chat - User 1 - Tokens: 12in 6out
+✔ AI_001 FreshBot chat answers a farmer's question (29.5109ms)
+✔ AI_002 Chat without a messages array (9.4275ms)
+✔ AI_003 Chat with an invalid message role (11.5903ms)
+✔ AI_004 Chat message longer than 2000 characters (17.4743ms)
+✔ AI_005 Conversation that does not start with a user message (10.5029ms)
+✔ AI_006 Chat without a token (7.152ms)
+Anthropic API error: { error: { message: 'overloaded' } }
+✔ AI_007 Claude API returns an error (27.267ms)
+✔ AI_008 Selling verdicts for the farmer's listings (no LLM) (36.8541ms)
+✔ AI_009 Selling advice when the farmer has no listings (11.0604ms)
+✔ TRN_001 Find transport without a token (8.1794ms)
+✔ TRN_002 Find transport with an invalid pickup district (10.0265ms)
+✔ TRN_003 Find transport: nearest vehicle first, cost estimate and ride-app links (23.2488ms)
+✔ TRN_004 Book transport with missing details (28.2147ms)
+✔ TRN_005 Change a booking to an invalid status (18.3854ms)
+✔ DRV_001 Driver opens a badly formed trip link (11.7458ms)
+✔ DRV_002 Driver opens a well-formed but unknown trip link (10.5742ms)
+✔ DRV_003 Driver accepts with an invalid link (31.1409ms)
+✔ ORD_001 Farmer reads another farmer's orders (8.5642ms)
+✔ ORD_002 Farmer sets an invalid order status (10.084ms)
+✔ IMG_001 Photo with an invalid id (10.4588ms)
+✔ IMG_002 Photo that does not exist (5.6747ms)
+✔ WTH_001 Weather without a district (18.9101ms)
+✔ PRF_001 Farmer reads own profile (no password returned) (16.5761ms)
+✔ MSG_001 Send a message without receiver or text (23.9425ms)
+✔ MSG_002 Send a message to a buyer that does not exist (16.717ms)
+✔ NTF_001 Mark a notification read with an invalid id (9.7649ms)
+✔ AUTH_012 Too many wrong passwords are blocked (brute-force protection) (74.0983ms)
+✔ UT_027 Login/Register form validation (email, password, mobile, NIC, empty fields) (6.4086ms)
+✔ UT_028 Add-listing form: quantity (max 2 decimals), price, vegetable name, harvest date (31.8898ms)
+✔ UT_029 collect(): one error message per field, shown under the field (4.619ms)
+✔ UT_030 adviceLabel(), authHeaders() and formatRs() used by the screens (149.9486ms)
+✔ IT_008 FreshBot without an API key gives a clear 503 message (no crash, no call to Claude) (329.4701ms)
+✔ IT_010 Mobile app form rules and server rules give the same answer (22.789ms)
+✔ IT_009 Outdated market data → forecast from FreshLanka listing prices (marketplace) (31559.2951ms)
+✔ IT_011 Checkout → PayHere link → PayHere form → payment notify → order shows Paid (999.6465ms)
+PayHere notify rejected (bad signature) for FLMXHF3SDPC2708C
+PayHere amount mismatch for FLMXHF3SDPC2708C
+✔ IT_012 Forged payment notification during the flow leaves the order Unpaid (93.5305ms)
+✔ IT_001 Mobile app → farmer API → ML service: price prediction (29263.2483ms)
+✔ IT_002 Forecast for every vegetable in one request (2717.227ms)
+✔ IT_003 ML prediction → selling rule → verdict for the farmer's listing (611.6067ms)
+AI Selling Advice - Farmer 1 - Tokens: 50in 10out
+✔ IT_004 Verdicts → Claude explanation (AI Selling Assistant) (343.1106ms)
+🗺️  Road-distance service unavailable (fetch failed) — using the estimate for 5 min.
+✔ IT_005 Transport search when the road-distance service is unreachable (16.2677ms)
+✔ IT_006 Register → login → protected route (bcrypt + JWT chain) (528.452ms)
+Prediction error: Prediction service is unavailable right now.
+✔ IT_007 ML service stopped: prediction gives a clear error, verdicts still work (1522.3249ms)
+✔ UT_001 Login validation: a correct email is accepted (8.1277ms)
+✔ UT_002 Login validation: wrong email formats and empty values are rejected (1.0103ms)
+✔ UT_003 Login validation: password rule (8–72 chars, letters + numbers, string only) (1.0702ms)
+✔ UT_004 NIC validation: old (9 digits + V/X) and new (12 digits) formats (0.7876ms)
+✔ UT_005 Mobile number validation and normalisation to 07XXXXXXXX (0.918ms)
+✔ UT_006 Harvest date: real date, not in the future, within 60 days (3.4864ms)
+✔ UT_007 Price and quantity boundaries (0 < value ≤ 100,000) (0.6798ms)
+✔ UT_008 reject(): sends HTTP 400 with the first error and all field errors (0.9424ms)
+✔ UT_009 idParams(): non-numeric ids are stopped before reaching the database (3.1948ms)
+✔ UT_010 trendFromChange(): ±2% band is 'stable' (3.6326ms)
+✔ UT_011 computeVerdict(): stale listing with falling price or low demand → SELL_NOW (1.4481ms)
+✔ UT_012 computeVerdict(): FIND_BUYER and WAIT rules (0.8027ms)
+✔ UT_013 requireRole(): token missing / invalid / wrong role / correct role (79.012ms)
+✔ UT_014 roadKm(): district-to-district road distance estimate (1.2316ms)
+✔ UT_015 estimateTrip(): cost = loaded km × rate + empty km × half rate, min charge, rounded to Rs 50 (2.014ms)
+✔ UT_016 rideAppLinks(): PickMe Truck + prefilled Uber link (3.7656ms)
+✔ UT_017 roadDistances(): offline fallback to the straight-line estimate (1.5143ms)
+✔ UT_018 Photo check: only real JPG/PNG/WEBP bytes are accepted (file content, not the name) (65.9164ms)
+✔ UT_019 PayHere signature: matches the documented formula and changes when the amount is tampered (3.4519ms)
+✔ UT_020 normalizeVegetable(): Sinhala/English listing names map to model vegetables (11.356ms)
+✔ UT_021 Freshness agent: listings near/over shelf life are flagged, most urgent first (2.471ms)
+ℹ tests 144
+ℹ suites 0
+ℹ pass 144
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 43119.9851
+ℹ start of coverage report
+ℹ -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ℹ file                                                              | line % | branch % | funcs % | uncovered lines
+ℹ -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ℹ ..\Backend\buyer-service\controllers\buyerProfileController.js    |  17.33 |    66.67 |   50.00 | 10-22 25-73
+ℹ ..\Backend\buyer-service\controllers\cartController.js            |  31.07 |    50.00 |   14.29 | 13-21 23-41 43-51 64-80 84-100
+ℹ ..\Backend\buyer-service\controllers\listingController.js         |  75.00 |    77.27 |   75.00 | 46-48 52-65 82-86
+ℹ ..\Backend\buyer-service\controllers\matchController.js           |  95.77 |    75.00 |  100.00 | 66-68
+ℹ ..\Backend\buyer-service\controllers\messagesController.js        |  28.85 |    20.00 |   33.33 | 10-42 45-67 78-79 84-94 97-101
+ℹ ..\Backend\buyer-service\controllers\orderController.js           |  80.58 |    64.62 |   88.00 | 132-134 141-142 145-146 154-156 162-164 201-211 216-232 240-244 269-271 291-296 299-303
+ℹ ..\Backend\buyer-service\controllers\paymentController.js         |  92.53 |    73.85 |   95.83 | 71-73 92-93 116-118 165-166 169-171
+ℹ ..\Backend\buyer-service\controllers\savedFarmsController.js      |  28.13 |    60.00 |   33.33 | 5-30 40-48 52-62
+ℹ ..\Backend\buyer-service\middleware\buyerAuth.js                  | 100.00 |   100.00 |  100.00 | 
+ℹ ..\Backend\buyer-service\middleware\requireRole.js                |  83.33 |    81.82 |  100.00 | 7-9 20-21
+ℹ ..\Backend\buyer-service\routes\buyer.js                          | 100.00 |   100.00 |  100.00 | 
+ℹ ..\Backend\buyer-service\routes\cartRoutes.js                     | 100.00 |   100.00 |  100.00 | 
+ℹ ..\Backend\buyer-service\routes\listingRoutes.js                  | 100.00 |   100.00 |  100.00 | 
+ℹ ..\Backend\buyer-service\routes\matchRoutes.js                    | 100.00 |   100.00 |  100.00 | 
+ℹ ..\Backend\buyer-service\routes\messagesRoutes.js                 | 100.00 |   100.00 |  100.00 | 
+ℹ ..\Backend\buyer-service\routes\notificationsRoutes.js            |  94.44 |   100.00 |    0.00 | 15
+ℹ ..\Backend\buyer-service\routes\orderRoutes.js                    | 100.00 |   100.00 |  100.00 | 
+ℹ ..\Backend\buyer-service\routes\paymentRoutes.js                  | 100.00 |   100.00 |  100.00 | 
+ℹ ..\Backend\buyer-service\routes\savedFarmsRoutes.js               | 100.00 |   100.00 |  100.00 | 
+ℹ ..\Backend\buyer-service\server.js                                |  75.44 |   100.00 |   25.00 | 31 38-47 54-56
+ℹ ..\Backend\buyer-service\utils\db.js                              | 100.00 |   100.00 |  100.00 | 
+ℹ ..\Backend\farmer-service\controllers\driverLinkController.js     |  66.67 |    40.00 |   63.64 | 50-64 79-80 84-85 89-91 98-99 108-126
+ℹ ..\Backend\farmer-service\controllers\freshnessAgentController.js | 100.00 |    92.86 |  100.00 | 
+ℹ ..\Backend\farmer-service\controllers\messagesController.js       |  32.97 |    56.25 |   33.33 | 5-30 33-54 68-69 71-72 78-81 84-88
+ℹ ..\Backend\farmer-service\controllers\orderController.js          |  26.35 |    33.33 |   40.00 | 11 15-69 91-123 127-134 139-164
+ℹ ..\Backend\farmer-service\controllers\predictionController.js     |  93.73 |    87.88 |   94.44 | 60-62 134-136 200-202 258-264 298-300
+ℹ ..\Backend\farmer-service\controllers\sellingAgentController.js   |  89.89 |    92.31 |   60.00 | 78-86
+ℹ ..\Backend\farmer-service\controllers\transportController.js      |  61.49 |    35.48 |   50.00 | 67-68 72-74 116-118 126-127 153-176 179-184 197-220 223-226 229-243 247-259 267-268 274-289
+ℹ ..\Backend\farmer-service\controllers\vegetableController.js      |  81.02 |    64.81 |   84.62 | 43-44 47-50 54-56 68-72 99-101 129-131 165-169 188-189 197-202 204-206 209-213
+ℹ ..\Backend\farmer-service\controllers\watchlistController.js      |  41.59 |    75.00 |   25.00 | 13-24 48-50 55-66 72-110
+ℹ ..\Backend\farmer-service\controllers\weatherController.js        |  34.15 |    66.67 |   50.00 | 21-44 50-79
+ℹ ..\Backend\farmer-service\middleware\farmerAuth.js                | 100.00 |   100.00 |  100.00 | 
+ℹ ..\Backend\farmer-service\middleware\requireRole.js               |  90.00 |    91.67 |  100.00 | 7-9
+ℹ ..\Backend\farmer-service\middleware\upload.js                    | 100.00 |   100.00 |  100.00 | 
+ℹ ..\Backend\farmer-service\routes\aiChat.js                        |  83.33 |    72.97 |   75.00 | 77-78 86-87 164-166 207-209 218-249
+ℹ ..\Backend\farmer-service\routes\authRoutes.js                    |  43.88 |    62.96 |   39.29 | 77-78 88-109 112-120 126-131 135-144 190-192 197-236 275-277 300-322 330-335 340-385 391-423 428-445 465-478 480-485 489 494-509 514-585
+ℹ ..\Backend\farmer-service\routes\driverLinkRoutes.js              | 100.00 |    62.50 |  100.00 | 
+ℹ ..\Backend\farmer-service\routes\farmerProfileRoutes.js           |  37.50 |    50.00 |   50.00 | 19-21 25-61
+ℹ ..\Backend\farmer-service\routes\imageRoutes.js                   |  69.23 |    60.00 |  100.00 | 16-23
+ℹ ..\Backend\farmer-service\routes\messagesRoutes.js                | 100.00 |   100.00 |  100.00 | 
+ℹ ..\Backend\farmer-service\routes\notificationRoutes.js            | 100.00 |   100.00 |  100.00 | 
+ℹ ..\Backend\farmer-service\routes\orderRoutes.js                   | 100.00 |   100.00 |  100.00 | 
+ℹ ..\Backend\farmer-service\routes\predictionRoutes.js              | 100.00 |   100.00 |  100.00 | 
+ℹ ..\Backend\farmer-service\routes\transportRoutes.js               | 100.00 |   100.00 |  100.00 | 
+ℹ ..\Backend\farmer-service\routes\vegetableRoutes.js               | 100.00 |   100.00 |  100.00 | 
+ℹ ..\Backend\farmer-service\routes\watchlistRoutes.js               | 100.00 |   100.00 |  100.00 | 
+ℹ ..\Backend\farmer-service\routes\weatherRoutes.js                 | 100.00 |   100.00 |  100.00 | 
+ℹ ..\Backend\farmer-service\server.js                               |  98.48 |    58.33 |   66.67 | 19
+ℹ ..\Backend\farmer-service\utils\db.js                             |  86.96 |    66.67 |  100.00 | 17-19
+ℹ ..\Backend\farmer-service\utils\districtGeo.js                    | 100.00 |    86.67 |  100.00 | 
+ℹ ..\Backend\farmer-service\utils\imageStore.js                     |  70.59 |    74.19 |   77.78 | 63-65 83-112 114-115
+ℹ ..\Backend\farmer-service\utils\mailer.js                         |  36.21 |   100.00 |    0.00 | 15-28 32-43 46-56
+ℹ ..\Backend\farmer-service\utils\rideApps.js                       | 100.00 |    81.82 |  100.00 | 
+ℹ ..\Backend\farmer-service\utils\roadDistance.js                   |  87.36 |    62.50 |   75.00 | 40-41 43-50 69
+ℹ ..\Backend\farmer-service\utils\sellingRules.js                   | 100.00 |   100.00 |  100.00 | 
+ℹ ..\Backend\farmer-service\utils\transportSetup.js                 |  77.97 |    80.00 |   66.67 | 33-42 51-53
+ℹ ..\Backend\shared\notificationsHandlers.js                        |  47.73 |    80.00 |   60.00 | 16-18 21-32 34-41
+ℹ ..\Backend\shared\notify.js                                       |  86.67 |    66.67 |  100.00 | 12-13
+ℹ ..\Backend\shared\validation.js                                   | 100.00 |   100.00 |   86.96 | 
+ℹ ..\Froentend\utils\advice.js                                      | 100.00 |    90.91 |  100.00 | 
+ℹ ..\Froentend\utils\validation.js                                  |  98.68 |    90.00 |   94.12 | 67
+ℹ api\api_buyer.test.js                                             | 100.00 |   100.00 |  100.00 | 
+ℹ api\api_farmer.test.js                                            | 100.00 |   100.00 |   98.86 | 
+ℹ frontend\ut_frontend.test.mjs                                     | 100.00 |   100.00 |  100.00 | 
+ℹ helpers\fakePg.js                                                 | 100.00 |    71.43 |   78.57 | 
+ℹ helpers\harness.js                                                |  98.95 |    78.79 |   96.97 | 62 155
+ℹ integration\it_ai_nokey.test.js                                   | 100.00 |   100.00 |   75.00 | 
+ℹ integration\it_frontend_backend.test.mjs                          | 100.00 |   100.00 |  100.00 | 
+ℹ integration\it_marketplace.test.js                                | 100.00 |   100.00 |  100.00 | 
+ℹ integration\it_payment_flow.test.js                               | 100.00 |   100.00 |  100.00 | 
+ℹ integration\it_services.test.js                                   | 100.00 |   100.00 |  100.00 | 
+ℹ unit\ut_backend.test.js                                           | 100.00 |   100.00 |   94.74 | 
+ℹ -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ℹ all files                                                         |  77.35 |    78.39 |   84.32 |
+ℹ -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ℹ end of coverage report

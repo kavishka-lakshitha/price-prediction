@@ -5,16 +5,8 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React from "react";
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  ActivityIndicator,
-  Image,
-  StatusBar as RNStatusBar,
-  Platform,
-  StyleSheet,
-} from "react-native";
+import { View, TouchableOpacity, ActivityIndicator, Image, StatusBar as RNStatusBar, Platform, StyleSheet } from "react-native";
+import { Text } from "../i18n/autoTranslate"; // shows the text in Sinhala when Sinhala is selected
 import { Ionicons } from "@expo/vector-icons";
 import { colors, spacing, radius, type, shadow } from "../theme";
 

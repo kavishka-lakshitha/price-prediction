@@ -1,13 +1,6 @@
 import React, { useState, useEffect, useCallback } from "react";
-import {
-  View,
-  Text,
-  ScrollView,
-  TouchableOpacity,
-  StatusBar,
-  ActivityIndicator,
-  TextInput,
-} from "react-native";
+import { View, ScrollView, TouchableOpacity, StatusBar, ActivityIndicator } from "react-native";
+import { Text, TextInput } from "../../i18n/autoTranslate"; // shows the text in Sinhala when Sinhala is selected
 import { MP } from "./Marketpricesstyles";
 import { MaterialCommunityIcons, MaterialIcons, Ionicons } from "@expo/vector-icons";
 import {
@@ -137,7 +130,7 @@ function VegetableCard({ item, onPress, isWatched, onToggleWatch, t }) {
         </View>
 
         <View style={[MP.priceBlock, MP.priceBlockRight]}>
-          <Text style={MP.priceLabel}>{t("nextWeek").toUpperCase()}</Text>
+          <Text style={MP.priceLabel}>{(item.isOutdated && item.forecastWeek ? `${t("forecast")} · ${fmtWeek(item.forecastWeek)}` : t("nextWeek")).toUpperCase()}</Text>
           <Text style={[
             MP.priceValue,
             { color: isUp ? "#15803d" : isDown ? "#dc2626" : "#b45309" }

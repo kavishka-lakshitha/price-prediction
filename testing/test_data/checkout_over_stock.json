@@ -1,0 +1,11 @@
+{
+  "items": [
+    {
+      "vegetable_id": 1,
+      "quantity": 150
+    }
+  ],
+  "delivery_address": "No 12, Main Street, Kurunegala",
+  "contact_mobile": "0771234567",
+  "payment_method": "COD"
+}

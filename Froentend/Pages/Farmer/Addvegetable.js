@@ -2,10 +2,10 @@
 // Every field is validated as you go (utils/validation.js, the same rules as the server).
 // Photos are optional (max 5, jpg/png/webp, ≤5 MB each — enforced by the server too).
 import React, { useEffect, useMemo, useState } from "react";
-import {
-  View, Text, TouchableOpacity, ScrollView, StyleSheet, Image, StatusBar, KeyboardAvoidingView, Platform, ActivityIndicator,
-} from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { View, TouchableOpacity, ScrollView, StyleSheet, Image, StatusBar, KeyboardAvoidingView, Platform, ActivityIndicator } from "react-native";
+import { Text } from "../../i18n/autoTranslate"; // shows the text in Sinhala when Sinhala is selected
+import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 import * as ImagePicker from "expo-image-picker";
 import { colors, spacing, radius, fonts, shadow } from "../../theme";
 import { useSession } from "../../context/AuthContext";
@@ -21,6 +21,20 @@ const COMMON = [
   ["Snake Gourd", "Gourds"], ["Leeks", "Bulb Vegetables"], ["Capsicum", "Fruit Vegetables"], ["Beetroot", "Root Vegetables"],
 ];
 const FORECAST_VEG = ["Beans", "Brinjal", "Cabbage", "Carrot", "Onion", "Potato", "Pumpkin", "Snake Gourd", "Tomato"];
+
+// A titled card. Defined outside the screen so typing never remounts the inputs inside it.
+function Section({ icon, title, note, children }) {
+  return (
+    <View style={s.card}>
+      <View style={s.cardHead}>
+        <View style={s.cardIcon}><Ionicons name={icon} size={17} color={G.green} /></View>
+        <Text style={s.cardTitle}>{title}</Text>
+        {note ? <Text style={s.cardNote}>{note}</Text> : null}
+      </View>
+      {children}
+    </View>
+  );
+}
 
 export default function AddVegetable({ navigation, route }) {
   const session = useSession(route);
@@ -88,7 +102,7 @@ export default function AddVegetable({ navigation, route }) {
         if (!/image\/(jpe?g|png|webp)/.test(mime)) { toast("Only JPG, PNG or WEBP photos are allowed.", "error"); continue; }
         if ((a.fileSize || a.file?.size || 0) > 5 * 1024 * 1024) { toast("Each photo must be 5 MB or smaller.", "error"); continue; }
         const ext = mime.split("/")[1].replace("jpeg", "jpg");
-        added.push({ uri: a.uri, file: a.file, type: mime, name: a.fileName || `photo-${Date.now()}-${added.length}.${ext}` });
+        added.push({ uri: a.uri, file: a.file, type: mime, name: `photo-${Date.now()}-${added.length}.${ext}` });
       }
       setPhotos((p) => [...p, ...added].slice(0, MAX_PHOTOS));
       setDirty(true);
@@ -142,103 +156,161 @@ export default function AddVegetable({ navigation, route }) {
   const fc = marketHint?.forecasts?.[0];
   const existingPhotos = useMemo(() => (Array.isArray(editing?.photos) ? editing.photos : []), [editing]);
 
+  const stockValue = form.price && is.price(form.price) && Number(form.quantity) > 0 ? Number(form.price) * Number(form.quantity) : null;
+  const ready = form.name.trim() && form.price && form.quantity && form.district;
+
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.bg }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <StatusBar barStyle="dark-content" />
-      <View style={s.header}>
-        <TouchableOpacity onPress={goBack} style={s.iconBtn} accessibilityLabel="Back"><Ionicons name="arrow-back" size={20} color={colors.textStrong} /></TouchableOpacity>
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: G.bg }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      <StatusBar barStyle="light-content" backgroundColor={G.dark} />
+
+      {/* Header */}
+      <LinearGradient colors={[G.dark, G.green]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.header}>
+        <TouchableOpacity onPress={goBack} style={s.backBtn} accessibilityLabel="Back">
+          <Ionicons name="arrow-back" size={20} color="#fff" />
+        </TouchableOpacity>
         <View style={{ flex: 1 }}>
           <Text style={s.title}>{editing ? "Edit listing" : "List a vegetable"}</Text>
           <Text style={s.subtitle}>{editing ? "Update price, stock or details" : "Buyers see it as soon as you publish"}</Text>
         </View>
-      </View>
+        <View style={s.headerBadge}><MaterialCommunityIcons name="sprout" size={20} color="#fff" /></View>
+      </LinearGradient>
 
-      <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingBottom: 130 }} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 150 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+
         {/* Photos */}
         {!editing ? (
-          <View style={s.card}>
-            <Text style={s.cardTitle}>Photos <Text style={s.optional}>(optional, up to 5)</Text></Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
-              {photos.map((p, i) => (
-                <View key={p.uri} style={s.photo}>
-                  <Image source={{ uri: p.uri }} style={StyleSheet.absoluteFill} />
-                  {i === 0 ? <View style={s.cover}><Text style={s.coverText}>Cover</Text></View> : null}
-                  <TouchableOpacity style={s.photoX} onPress={() => setPhotos((ps) => ps.filter((_, j) => j !== i))} accessibilityLabel="Remove photo">
-                    <Ionicons name="close" size={14} color="#fff" />
-                  </TouchableOpacity>
-                </View>
-              ))}
-              {photos.length < MAX_PHOTOS ? (
-                <>
-                  <TouchableOpacity style={s.addPhoto} onPress={() => pick(false)} testID="add-photo">
-                    <Ionicons name="images-outline" size={24} color={colors.green600} />
-                    <Text style={s.addPhotoText}>Gallery</Text>
+          <Section icon="images-outline" title="Photos" note={`${photos.length}/${MAX_PHOTOS} · optional`}>
+            {photos.length === 0 ? (
+              <View style={s.dropZone}>
+                <View style={s.dropIcon}><Ionicons name="camera-outline" size={26} color={G.green} /></View>
+                <Text style={s.dropTitle}>Add photos of your harvest</Text>
+                <Text style={s.dropText}>Listings with photos get more buyers</Text>
+                <View style={{ flexDirection: "row", gap: 10, marginTop: 12 }}>
+                  <TouchableOpacity style={s.dropBtn} onPress={() => pick(false)} testID="add-photo">
+                    <Ionicons name="images-outline" size={16} color="#fff" />
+                    <Text style={s.dropBtnText}>Gallery</Text>
                   </TouchableOpacity>
                   {Platform.OS !== "web" ? (
-                    <TouchableOpacity style={s.addPhoto} onPress={() => pick(true)}>
-                      <Ionicons name="camera-outline" size={24} color={colors.green600} />
-                      <Text style={s.addPhotoText}>Camera</Text>
+                    <TouchableOpacity style={[s.dropBtn, s.dropBtnGhost]} onPress={() => pick(true)}>
+                      <Ionicons name="camera-outline" size={16} color={G.green} />
+                      <Text style={[s.dropBtnText, { color: G.green }]}>Camera</Text>
                     </TouchableOpacity>
                   ) : null}
-                </>
-              ) : null}
-            </ScrollView>
-            <Text style={s.small}>Tip: natural light and the full batch in view help buyers decide faster.</Text>
-          </View>
+                </View>
+              </View>
+            ) : (
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
+                {photos.map((p, i) => (
+                  <View key={p.uri} style={[s.photo, i === 0 && s.photoCover]}>
+                    <Image source={{ uri: p.uri }} style={StyleSheet.absoluteFill} />
+                    {i === 0 ? <View style={s.cover}><Text style={s.coverText}>Cover</Text></View> : null}
+                    <TouchableOpacity style={s.photoX} onPress={() => setPhotos((ps) => ps.filter((_, j) => j !== i))} accessibilityLabel="Remove photo">
+                      <Ionicons name="close" size={14} color="#fff" />
+                    </TouchableOpacity>
+                  </View>
+                ))}
+                {photos.length < MAX_PHOTOS ? (
+                  <>
+                    <TouchableOpacity style={s.addPhoto} onPress={() => pick(false)} testID="add-photo">
+                      <Ionicons name="add" size={24} color={G.green} />
+                      <Text style={s.addPhotoText}>Gallery</Text>
+                    </TouchableOpacity>
+                    {Platform.OS !== "web" ? (
+                      <TouchableOpacity style={s.addPhoto} onPress={() => pick(true)}>
+                        <Ionicons name="camera-outline" size={22} color={G.green} />
+                        <Text style={s.addPhotoText}>Camera</Text>
+                      </TouchableOpacity>
+                    ) : null}
+                  </>
+                ) : null}
+              </ScrollView>
+            )}
+          </Section>
         ) : existingPhotos.length ? (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, marginBottom: spacing.md }}>
-            {existingPhotos.map((p) => <Image key={p.url} source={{ uri: imageUrl(FARMER_URL, p.url) }} style={[s.photo, { width: 72, height: 72 }]} />)}
-          </ScrollView>
+          <Section icon="images-outline" title="Photos">
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
+              {existingPhotos.map((p) => <Image key={p.url} source={{ uri: imageUrl(FARMER_URL, p.url) }} style={s.photo} />)}
+            </ScrollView>
+          </Section>
         ) : null}
 
-        {/* Details */}
-        <View style={s.card}>
-          <Text style={s.cardTitle}>Details</Text>
-          <FormField label="Vegetable name" required value={form.name} onChangeText={set("name")} placeholder="e.g. Carrot" maxLength={60} error={errors.name} testID="veg-name" />
+        {/* What */}
+        <Section icon="leaf-outline" title="What are you selling?">
           {!editing ? (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: spacing.md, marginTop: -6 }}>
-              {COMMON.map(([n, c]) => (
-                <TouchableOpacity key={n} onPress={() => { set("name")(n); setForm((f) => ({ ...f, name: n, category: f.category || c })); }}
-                  style={[s.chip, form.name === n && s.chipOn]}>
-                  <Text style={[s.chipText, form.name === n && { color: "#fff" }]}>{n}</Text>
-                </TouchableOpacity>
-              ))}
-            </ScrollView>
+            <View style={s.chipWrap}>
+              {COMMON.map(([n, c]) => {
+                const on = form.name === n;
+                return (
+                  <TouchableOpacity key={n} activeOpacity={0.8}
+                    onPress={() => { set("name")(n); setForm((f) => ({ ...f, name: n, category: f.category || c })); }}
+                    style={[s.chip, on && s.chipOn]}>
+                    {on ? <Ionicons name="checkmark" size={13} color="#fff" /> : null}
+                    <Text style={[s.chipText, on && { color: "#fff" }]}>{n}</Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
           ) : null}
-          <SelectField label="Category" value={form.category} options={CATEGORIES} onChange={set("category")} placeholder="Select category" error={errors.category} testID="veg-category" />
-          <View style={{ flexDirection: "row", gap: spacing.sm }}>
+          <FormField label="Vegetable name" required value={form.name} onChangeText={set("name")} placeholder="e.g. Carrot" maxLength={60} error={errors.name} testID="veg-name" />
+          <SelectField label="Category" value={form.category} options={CATEGORIES} onChange={set("category")} placeholder="Select category" error={errors.category} testID="veg-category" style={{ marginBottom: 0 }} />
+        </Section>
+
+        {/* Price & quantity */}
+        <Section icon="pricetag-outline" title="Price & quantity">
+          <View style={{ flexDirection: "row", gap: 10 }}>
             <FormField style={{ flex: 1 }} label="Price (Rs / kg)" required value={form.price} keyboardType="decimal-pad" maxLength={9}
               onChangeText={(v) => set("price")(v.replace(/[^\d.]/g, ""))} placeholder="250" error={errors.price} testID="veg-price" />
             <FormField style={{ flex: 1 }} label={editing ? "Stock left (kg)" : "Quantity (kg)"} required value={form.quantity} keyboardType="decimal-pad" maxLength={9}
               onChangeText={(v) => set("quantity")(v.replace(/[^\d.]/g, ""))} placeholder="100" error={errors.quantity} testID="veg-qty" />
           </View>
           {fc ? (
-            <InfoBanner icon="analytics-outline" tone={marketHint.isOutdated ? "warn" : "success"} style={{ marginTop: -4, marginBottom: spacing.md }}>
+            <InfoBanner icon="analytics-outline" tone={marketHint.isOutdated ? "warn" : "success"} style={{ marginBottom: 12 }}>
               {marketHint.isOutdated
                 ? `Last ${marketHint.market} ${marketHint.priceType.toLowerCase()} market price: ${formatRs(marketHint.currentPrice)}/kg (week of ${marketHint.dataAsOf}; market data is old).`
                 : `${marketHint.market} ${marketHint.priceType.toLowerCase()} forecast next week: ${formatRs(fc.price)}/kg (likely ${formatRs(fc.low)}–${formatRs(fc.high)}).`}
             </InfoBanner>
           ) : null}
-          {form.price && is.price(form.price) && form.quantity && Number(form.quantity) > 0 ? (
-            <Text style={[s.small, { marginTop: -6, marginBottom: spacing.md }]}>Stock value: {formatRs(Number(form.price) * Number(form.quantity))}</Text>
-          ) : null}
+          <View style={s.valueBox}>
+            <View>
+              <Text style={s.valueLabel}>Total stock value</Text>
+              <Text style={s.valueHint}>{stockValue ? `${Number(form.quantity).toLocaleString()} kg × ${formatRs(Number(form.price))}` : "Enter price and quantity"}</Text>
+            </View>
+            <Text style={s.valueAmount}>{stockValue ? formatRs(stockValue) : "—"}</Text>
+          </View>
+        </Section>
+
+        {/* Harvest & location */}
+        <Section icon="calendar-outline" title="Harvest & location">
+          <View style={s.dateChips}>
+            {[["Today", 0], ["Yesterday", -1], ["2 days ago", -2]].map(([l, d]) => {
+              const on = form.harvestDate === todayISO(d);
+              return (
+                <TouchableOpacity key={l} style={[s.dateChip, on && s.dateChipOn]} onPress={() => set("harvestDate")(todayISO(d))} activeOpacity={0.8}>
+                  <Text style={[s.dateChipText, on && { color: "#fff" }]}>{l}</Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
           <FormField label="Harvest date" value={form.harvestDate} onChangeText={set("harvestDate")} placeholder="YYYY-MM-DD" maxLength={10} error={errors.harvestDate}
             hint="Within the last 60 days" testID="veg-date" />
-          <View style={{ flexDirection: "row", gap: 8, marginTop: -6, marginBottom: spacing.md }}>
-            {[["Today", 0], ["Yesterday", -1], ["2 days ago", -2]].map(([l, d]) => (
-              <TouchableOpacity key={l} style={[s.chip, form.harvestDate === todayISO(d) && s.chipOn]} onPress={() => set("harvestDate")(todayISO(d))}>
-                <Text style={[s.chipText, form.harvestDate === todayISO(d) && { color: "#fff" }]}>{l}</Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-          <SelectField label="District" required value={form.district} options={DISTRICTS} onChange={set("district")} placeholder="Select district" searchable error={errors.district} testID="veg-district" />
-          <FormField label="Description (optional)" value={form.description} onChangeText={set("description")} multiline maxLength={500}
+          <SelectField label="District" required value={form.district} options={DISTRICTS} onChange={set("district")} placeholder="Select district" searchable error={errors.district} testID="veg-district" style={{ marginBottom: 0 }} />
+        </Section>
+
+        {/* Description */}
+        <Section icon="document-text-outline" title="Description" note="optional">
+          <FormField value={form.description} onChangeText={set("description")} multiline maxLength={500}
             placeholder="e.g. Freshly harvested, grown without pesticides" error={errors.description} hint={`${form.description.length}/500`} style={{ marginBottom: 0 }} />
-        </View>
+        </Section>
       </ScrollView>
 
+      {/* Footer */}
       <View style={s.footer}>
-        <TouchableOpacity style={[s.primary, saving && { opacity: 0.6 }]} onPress={submit} disabled={saving} testID="publish-listing">
+        {ready ? (
+          <Text style={s.footerSummary} numberOfLines={1}>
+            {form.name.trim()} · {Number(form.quantity || 0).toLocaleString()} kg · {formatRs(Number(form.price || 0))}/kg
+          </Text>
+        ) : null}
+        <TouchableOpacity style={[s.primary, saving && { opacity: 0.6 }]} onPress={submit} disabled={saving} testID="publish-listing" activeOpacity={0.88}>
           {saving ? <ActivityIndicator color="#fff" /> : (
             <>
               <Ionicons name={editing ? "save-outline" : "cloud-upload-outline"} size={19} color="#fff" />
@@ -251,25 +323,54 @@ export default function AddVegetable({ navigation, route }) {
   );
 }
 
+const G = { bg: "#F3F7F4", card: "#FFFFFF", line: "#E3ECE6", soft: "#F2F8F4", text: "#13261C", sub: "#5F7468", muted: "#8A9C91", green: "#1F6A45", dark: "#0F3322" };
+
 const s = StyleSheet.create({
-  header: { flexDirection: "row", alignItems: "center", gap: spacing.sm, paddingHorizontal: spacing.lg, paddingTop: 52, paddingBottom: spacing.sm },
-  iconBtn: { width: 40, height: 40, borderRadius: radius.md, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center", ...shadow.soft },
-  title: { fontFamily: fonts.bold, fontSize: 20, color: colors.textDark },
-  subtitle: { fontFamily: fonts.regular, fontSize: 12.5, color: colors.textSub },
-  card: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.md, marginBottom: spacing.md, ...shadow.soft },
-  cardTitle: { fontFamily: fonts.bold, fontSize: 15, color: colors.textDark, marginBottom: spacing.sm },
-  optional: { fontFamily: fonts.regular, fontSize: 12, color: colors.textMuted },
-  photo: { width: 92, height: 92, borderRadius: radius.md, overflow: "hidden", backgroundColor: colors.green50 },
-  cover: { position: "absolute", left: 6, bottom: 6, backgroundColor: "rgba(0,0,0,0.55)", borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
+  header: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingTop: Platform.OS === "ios" ? 56 : 44, paddingBottom: 20, borderBottomLeftRadius: 24, borderBottomRightRadius: 24 },
+  backBtn: { width: 40, height: 40, borderRadius: 13, backgroundColor: "rgba(255,255,255,0.15)", alignItems: "center", justifyContent: "center" },
+  title: { fontFamily: fonts.bold, fontSize: 19, color: "#fff" },
+  subtitle: { fontFamily: fonts.regular, fontSize: 12, color: "rgba(230,246,236,0.85)", marginTop: 1 },
+  headerBadge: { width: 40, height: 40, borderRadius: 20, backgroundColor: "rgba(255,255,255,0.15)", alignItems: "center", justifyContent: "center" },
+
+  card: { backgroundColor: G.card, borderRadius: 18, padding: 16, marginBottom: 14, borderWidth: 1, borderColor: G.line, ...shadow.soft },
+  cardHead: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 14 },
+  cardIcon: { width: 32, height: 32, borderRadius: 10, backgroundColor: "#E3F4EA", alignItems: "center", justifyContent: "center" },
+  cardTitle: { flex: 1, fontFamily: fonts.bold, fontSize: 15, color: G.text },
+  cardNote: { fontFamily: fonts.medium, fontSize: 11.5, color: G.muted },
+
+  dropZone: { alignItems: "center", paddingVertical: 22, borderRadius: 14, borderWidth: 1.5, borderStyle: "dashed", borderColor: "#B9D9C6", backgroundColor: G.soft },
+  dropIcon: { width: 54, height: 54, borderRadius: 27, backgroundColor: "#fff", alignItems: "center", justifyContent: "center", marginBottom: 8 },
+  dropTitle: { fontFamily: fonts.bold, fontSize: 14, color: G.text },
+  dropText: { fontFamily: fonts.regular, fontSize: 12, color: G.sub, marginTop: 2 },
+  dropBtn: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: G.green, paddingHorizontal: 16, paddingVertical: 9, borderRadius: 999 },
+  dropBtnGhost: { backgroundColor: "#fff", borderWidth: 1, borderColor: "#B9D9C6" },
+  dropBtnText: { fontFamily: fonts.semibold, fontSize: 13, color: "#fff" },
+
+  photo: { width: 96, height: 96, borderRadius: 14, overflow: "hidden", backgroundColor: G.soft },
+  photoCover: { borderWidth: 2, borderColor: G.green },
+  cover: { position: "absolute", left: 6, bottom: 6, backgroundColor: G.green, borderRadius: 6, paddingHorizontal: 7, paddingVertical: 2 },
   coverText: { color: "#fff", fontSize: 10, fontFamily: fonts.semibold },
-  photoX: { position: "absolute", top: 5, right: 5, width: 22, height: 22, borderRadius: 11, backgroundColor: "rgba(0,0,0,0.6)", alignItems: "center", justifyContent: "center" },
-  addPhoto: { width: 92, height: 92, borderRadius: radius.md, borderWidth: 1.5, borderStyle: "dashed", borderColor: colors.green300, alignItems: "center", justifyContent: "center", backgroundColor: colors.green50 },
-  addPhotoText: { fontFamily: fonts.semibold, fontSize: 12, color: colors.green700, marginTop: 4 },
-  small: { fontFamily: fonts.regular, fontSize: 11.5, color: colors.textMuted, marginTop: spacing.xs },
-  chip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: radius.pill, backgroundColor: colors.green50, borderWidth: 1, borderColor: colors.green200 },
-  chipOn: { backgroundColor: colors.green600, borderColor: colors.green600 },
-  chipText: { fontFamily: fonts.semibold, fontSize: 12, color: colors.green700 },
-  footer: { position: "absolute", left: 0, right: 0, bottom: 0, padding: spacing.lg, paddingBottom: 28, backgroundColor: colors.surface, ...shadow.card },
-  primary: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, backgroundColor: colors.green600, borderRadius: radius.md, paddingVertical: 16 },
+  photoX: { position: "absolute", top: 6, right: 6, width: 22, height: 22, borderRadius: 11, backgroundColor: "rgba(0,0,0,0.6)", alignItems: "center", justifyContent: "center" },
+  addPhoto: { width: 96, height: 96, borderRadius: 14, borderWidth: 1.5, borderStyle: "dashed", borderColor: "#B9D9C6", alignItems: "center", justifyContent: "center", backgroundColor: G.soft },
+  addPhotoText: { fontFamily: fonts.semibold, fontSize: 12, color: G.green, marginTop: 2 },
+
+  chipWrap: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 14 },
+  chip: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, backgroundColor: G.soft, borderWidth: 1, borderColor: G.line },
+  chipOn: { backgroundColor: G.green, borderColor: G.green },
+  chipText: { fontFamily: fonts.semibold, fontSize: 12.5, color: G.sub },
+
+  valueBox: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: G.soft, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12, borderWidth: 1, borderColor: G.line },
+  valueLabel: { fontFamily: fonts.semibold, fontSize: 12.5, color: G.sub },
+  valueHint: { fontFamily: fonts.regular, fontSize: 11.5, color: G.muted, marginTop: 1 },
+  valueAmount: { fontFamily: fonts.extrabold, fontSize: 18, color: G.green },
+
+  dateChips: { flexDirection: "row", gap: 8, marginBottom: 12 },
+  dateChip: { flex: 1, alignItems: "center", paddingVertical: 9, borderRadius: 12, backgroundColor: G.soft, borderWidth: 1, borderColor: G.line },
+  dateChipOn: { backgroundColor: G.green, borderColor: G.green },
+  dateChipText: { fontFamily: fonts.semibold, fontSize: 12.5, color: G.sub },
+
+  footer: { position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 26, backgroundColor: "#fff", borderTopWidth: 1, borderTopColor: G.line, ...shadow.card },
+  footerSummary: { fontFamily: fonts.medium, fontSize: 12, color: G.sub, textAlign: "center", marginBottom: 8 },
+  primary: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, backgroundColor: G.green, borderRadius: 14, paddingVertical: 15 },
   primaryText: { color: "#fff", fontFamily: fonts.bold, fontSize: 15.5 },
 });

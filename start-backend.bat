@@ -8,6 +8,9 @@ REM  PostgreSQL must already be running.
 REM ============================================================
 cd /d "%~dp0"
 
+REM --- make sure Backend\farmer-service\.env has the database settings (copies missing ones from buyer-service\.env) ---
+node "Backend\farmer-service\scripts\repair-env.js"
+
 REM --- ML service (uses ML Services\.venv if it exists) ---
 if exist "ML Services\.venv\Scripts\python.exe" (
   set "PY=.venv\Scripts\python.exe"

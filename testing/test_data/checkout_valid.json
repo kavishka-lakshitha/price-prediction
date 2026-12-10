@@ -1,0 +1,16 @@
+{
+  "items": [
+    {
+      "vegetable_id": 1,
+      "quantity": 40
+    },
+    {
+      "vegetable_id": 2,
+      "quantity": 10
+    }
+  ],
+  "delivery_address": "No 12, Main Street, Kurunegala",
+  "contact_mobile": "0771234567",
+  "payment_method": "PayHere",
+  "note": "Morning delivery"
+}

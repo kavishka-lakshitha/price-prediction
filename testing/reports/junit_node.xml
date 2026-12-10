@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites>
+	<testcase name="HLT_007 GET /health (buyer-service)" time="0.311665" classname="test"/>
+	<testcase name="LST_001 Browse listings with filters" time="0.058609" classname="test"/>
+	<testcase name="LST_002 Browse listings with an invalid sort value" time="0.017758" classname="test"/>
+	<testcase name="LST_003 Browse listings with an unknown district" time="0.007169" classname="test"/>
+	<testcase name="LST_004 Search text longer than 60 characters / negative price filter" time="0.040432" classname="test"/>
+	<testcase name="LST_005 Listing detail with invalid and unknown ids" time="0.036163" classname="test"/>
+	<testcase name="MCH_001 Buyer matching returns farmer listings" time="0.021316" classname="test"/>
+	<testcase name="MCH_002 Matching with a too-short vegetable name" time="0.017920" classname="test"/>
+	<testcase name="MCH_003 Matching with a negative / non-numeric quantity" time="0.012966" classname="test"/>
+	<testcase name="MCH_004 Matching with an unknown district" time="0.009178" classname="test"/>
+	<testcase name="CHK_001 Checkout a cart with two items" time="0.172596" classname="test"/>
+	<testcase name="CHK_002 Checkout more than the available stock" time="0.022149" classname="test"/>
+	<testcase name="CHK_003 Checkout an empty cart" time="0.025436" classname="test"/>
+	<testcase name="CHK_004 Checkout with the same product twice" time="0.011059" classname="test"/>
+	<testcase name="CHK_005 Checkout with missing address, bad mobile and unknown payment method" time="0.011130" classname="test"/>
+	<testcase name="CHK_006 Checkout without a token / with a farmer token" time="0.036109" classname="test"/>
+	<testcase name="CHK_007 Buyer reads another buyer's orders (IDOR)" time="0.009312" classname="test"/>
+	<testcase name="CHK_008 Order with invalid id / invalid status filter / bad checkout reference" time="0.037405" classname="test"/>
+	<testcase name="CHK_009 Order that does not belong to the buyer" time="0.009756" classname="test"/>
+	<testcase name="CHK_010 Cancel an order that is already delivered" time="0.013002" classname="test"/>
+	<testcase name="CHK_011 Buy-now order more than the stock" time="0.012942" classname="test"/>
+	<testcase name="PAY_001 Start a PayHere payment (signed link, amount from the database)" time="0.019183" classname="test"/>
+	<testcase name="PAY_002 Start payment for a cash-on-delivery order" time="0.022908" classname="test"/>
+	<testcase name="PAY_003 Start payment with an invalid reference / when PayHere is not configured" time="0.024608" classname="test"/>
+	<testcase name="PAY_004 Open the signed checkout page (PayHere form with server-side hash)" time="0.022682" classname="test"/>
+	<testcase name="PAY_005 Open the checkout page with a tampered signature" time="0.007103" classname="test"/>
+	<testcase name="PAY_006 PayHere notify with a valid signature marks the orders Paid" time="0.017324" classname="test"/>
+	<testcase name="PAY_007 PayHere notify with a forged signature is rejected" time="0.012259" classname="test"/>
+	<testcase name="PAY_008 PayHere notify with a changed amount is rejected" time="0.011572" classname="test"/>
+	<testcase name="PAY_009 PayHere notify with an empty body" time="0.007897" classname="test"/>
+	<testcase name="PAY_010 Payment return and cancel pages" time="0.026013" classname="test"/>
+	<testcase name="CRT_001 Save the cart with items that are not a list" time="0.018482" classname="test"/>
+	<testcase name="CRT_002 Save the cart with a zero quantity / invalid id" time="0.025335" classname="test"/>
+	<testcase name="SAV_001 Save a farm with an invalid / unknown farmer" time="0.030702" classname="test"/>
+	<testcase name="BPR_001 Buyer opens another buyer's profile" time="0.014452" classname="test"/>
+	<testcase name="MSG_003 Buyer sends a message longer than 1000 characters" time="0.024719" classname="test"/>
+	<testcase name="NTF_002 Buyer notifications list with unread count" time="0.016457" classname="test"/>
+	<testcase name="HLT_001 GET /health returns status ok" time="0.278288" classname="test"/>
+	<testcase name="HLT_002 Unsupported method POST /health is refused with a JSON error" time="0.027860" classname="test"/>
+	<testcase name="HLT_003 Malformed JSON body is rejected" time="0.119965" classname="test"/>
+	<testcase name="HLT_004 Null JSON body is rejected" time="0.009411" classname="test"/>
+	<testcase name="HLT_005 Body larger than 100 kB is rejected" time="0.016404" classname="test"/>
+	<testcase name="HLT_006 Unknown route returns a JSON 404" time="0.017849" classname="test"/>
+	<testcase name="AUTH_001 Login with correct email and password" time="0.051343" classname="test"/>
+	<testcase name="AUTH_002 Login with wrong password" time="0.012715" classname="test"/>
+	<testcase name="AUTH_003 Login with an email that is not registered" time="0.010014" classname="test"/>
+	<testcase name="AUTH_004 Login with empty fields" time="0.025178" classname="test"/>
+	<testcase name="AUTH_005 Login with an invalid email format" time="0.008265" classname="test"/>
+	<testcase name="AUTH_006 Login with password of the wrong type (number)" time="0.009110" classname="test"/>
+	<testcase name="AUTH_007 Login before the email is verified" time="0.017243" classname="test"/>
+	<testcase name="AUTH_008 Register a farmer with valid details" time="0.365309" classname="test"/>
+	<testcase name="AUTH_009 Register with invalid / missing fields" time="0.008975" classname="test"/>
+	<testcase name="AUTH_010 Register with an NIC that already exists" time="0.025927" classname="test"/>
+	<testcase name="AUTH_011 Forgot password for an unknown email does not reveal accounts" time="0.014792" classname="test"/>
+	<testcase name="VEG_001 GET /api/vegetables lists active listings" time="0.009612" classname="test"/>
+	<testcase name="VEG_002 Add listing without a token" time="0.007305" classname="test"/>
+	<testcase name="VEG_003 Add listing with a buyer token (wrong role)" time="0.026637" classname="test"/>
+	<testcase name="VEG_004 Add listing with valid details (owner taken from the token)" time="0.015735" classname="test"/>
+	<testcase name="VEG_005 Add listing with invalid price, district and harvest date" time="0.020338" classname="test"/>
+	<testcase name="VEG_006 Upload a real PNG photo with the listing" time="0.049561" classname="test"/>
+	<testcase name="VEG_007 Upload a text file renamed to .jpg (not a real image)" time="0.020499" classname="test"/>
+	<testcase name="VEG_008 Upload a .txt file" time="0.030824" classname="test"/>
+	<testcase name="VEG_009 GET a listing with a non-numeric id" time="0.019176" classname="test"/>
+	<testcase name="VEG_010 GET a listing that does not exist" time="0.019426" classname="test"/>
+	<testcase name="VEG_011 Update a listing with an empty body" time="0.013770" classname="test"/>
+	<testcase name="VEG_012 Update another farmer's listing" time="0.014895" classname="test"/>
+	<testcase name="VEG_013 Delete a listing that has open orders" time="0.017378" classname="test"/>
+	<testcase name="PRD_001 Price prediction for a supported vegetable and district" time="0.130016" classname="test"/>
+	<testcase name="PRD_002 Prediction with a missing district" time="0.005051" classname="test"/>
+	<testcase name="PRD_003 Prediction for an unsupported vegetable" time="0.006057" classname="test"/>
+	<testcase name="PRD_004 Prediction for an unknown district" time="0.020926" classname="test"/>
+	<testcase name="PRD_005 Prediction with an invalid priceType" time="0.022578" classname="test"/>
+	<testcase name="PRD_006 Sinhala listing name is understood (wambatu → Brinjal)" time="0.011578" classname="test"/>
+	<testcase name="PRD_007 All-vegetable forecast without a district" time="0.010241" classname="test"/>
+	<testcase name="PRD_008 Outdated market data gives no advice" time="0.038589" classname="test"/>
+	<testcase name="WCH_001 Watchlist without a token" time="0.011992" classname="test"/>
+	<testcase name="WCH_002 Add to watchlist with a missing field" time="0.015584" classname="test"/>
+	<testcase name="WCH_003 Add a supported vegetable to the watchlist" time="0.012420" classname="test"/>
+	<testcase name="WCH_004 Add an unsupported vegetable to the watchlist" time="0.010434" classname="test"/>
+	<testcase name="WCH_005 Remove a watchlist item with an invalid id" time="0.011626" classname="test"/>
+	<testcase name="AI_001 FreshBot chat answers a farmer's question" time="0.029511" classname="test"/>
+	<testcase name="AI_002 Chat without a messages array" time="0.009428" classname="test"/>
+	<testcase name="AI_003 Chat with an invalid message role" time="0.011590" classname="test"/>
+	<testcase name="AI_004 Chat message longer than 2000 characters" time="0.017474" classname="test"/>
+	<testcase name="AI_005 Conversation that does not start with a user message" time="0.010503" classname="test"/>
+	<testcase name="AI_006 Chat without a token" time="0.007152" classname="test"/>
+	<testcase name="AI_007 Claude API returns an error" time="0.027267" classname="test"/>
+	<testcase name="AI_008 Selling verdicts for the farmer's listings (no LLM)" time="0.036854" classname="test"/>
+	<testcase name="AI_009 Selling advice when the farmer has no listings" time="0.011060" classname="test"/>
+	<testcase name="TRN_001 Find transport without a token" time="0.008179" classname="test"/>
+	<testcase name="TRN_002 Find transport with an invalid pickup district" time="0.010027" classname="test"/>
+	<testcase name="TRN_003 Find transport: nearest vehicle first, cost estimate and ride-app links" time="0.023249" classname="test"/>
+	<testcase name="TRN_004 Book transport with missing details" time="0.028215" classname="test"/>
+	<testcase name="TRN_005 Change a booking to an invalid status" time="0.018385" classname="test"/>
+	<testcase name="DRV_001 Driver opens a badly formed trip link" time="0.011746" classname="test"/>
+	<testcase name="DRV_002 Driver opens a well-formed but unknown trip link" time="0.010574" classname="test"/>
+	<testcase name="DRV_003 Driver accepts with an invalid link" time="0.031141" classname="test"/>
+	<testcase name="ORD_001 Farmer reads another farmer's orders" time="0.008564" classname="test"/>
+	<testcase name="ORD_002 Farmer sets an invalid order status" time="0.010084" classname="test"/>
+	<testcase name="IMG_001 Photo with an invalid id" time="0.010459" classname="test"/>
+	<testcase name="IMG_002 Photo that does not exist" time="0.005675" classname="test"/>
+	<testcase name="WTH_001 Weather without a district" time="0.018910" classname="test"/>
+	<testcase name="PRF_001 Farmer reads own profile (no password returned)" time="0.016576" classname="test"/>
+	<testcase name="MSG_001 Send a message without receiver or text" time="0.023942" classname="test"/>
+	<testcase name="MSG_002 Send a message to a buyer that does not exist" time="0.016717" classname="test"/>
+	<testcase name="NTF_001 Mark a notification read with an invalid id" time="0.009765" classname="test"/>
+	<testcase name="AUTH_012 Too many wrong passwords are blocked (brute-force protection)" time="0.074098" classname="test"/>
+	<testcase name="UT_027 Login/Register form validation (email, password, mobile, NIC, empty fields)" time="0.006409" classname="test"/>
+	<testcase name="UT_028 Add-listing form: quantity (max 2 decimals), price, vegetable name, harvest date" time="0.031890" classname="test"/>
+	<testcase name="UT_029 collect(): one error message per field, shown under the field" time="0.004619" classname="test"/>
+	<testcase name="UT_030 adviceLabel(), authHeaders() and formatRs() used by the screens" time="0.149949" classname="test"/>
+	<testcase name="IT_008 FreshBot without an API key gives a clear 503 message (no crash, no call to Claude)" time="0.329470" classname="test"/>
+	<testcase name="IT_010 Mobile app form rules and server rules give the same answer" time="0.022789" classname="test"/>
+	<testcase name="IT_009 Outdated market data → forecast from FreshLanka listing prices (marketplace)" time="31.559295" classname="test"/>
+	<testcase name="IT_011 Checkout → PayHere link → PayHere form → payment notify → order shows Paid" time="0.999646" classname="test"/>
+	<testcase name="IT_012 Forged payment notification during the flow leaves the order Unpaid" time="0.093531" classname="test"/>
+	<testcase name="IT_001 Mobile app → farmer API → ML service: price prediction" time="29.263248" classname="test"/>
+	<testcase name="IT_002 Forecast for every vegetable in one request" time="2.717227" classname="test"/>
+	<testcase name="IT_003 ML prediction → selling rule → verdict for the farmer's listing" time="0.611607" classname="test"/>
+	<testcase name="IT_004 Verdicts → Claude explanation (AI Selling Assistant)" time="0.343111" classname="test"/>
+	<testcase name="IT_005 Transport search when the road-distance service is unreachable" time="0.016268" classname="test"/>
+	<testcase name="IT_006 Register → login → protected route (bcrypt + JWT chain)" time="0.528452" classname="test"/>
+	<testcase name="IT_007 ML service stopped: prediction gives a clear error, verdicts still work" time="1.522325" classname="test"/>
+	<testcase name="UT_001 Login validation: a correct email is accepted" time="0.008128" classname="test"/>
+	<testcase name="UT_002 Login validation: wrong email formats and empty values are rejected" time="0.001010" classname="test"/>
+	<testcase name="UT_003 Login validation: password rule (8–72 chars, letters + numbers, string only)" time="0.001070" classname="test"/>
+	<testcase name="UT_004 NIC validation: old (9 digits + V/X) and new (12 digits) formats" time="0.000788" classname="test"/>
+	<testcase name="UT_005 Mobile number validation and normalisation to 07XXXXXXXX" time="0.000918" classname="test"/>
+	<testcase name="UT_006 Harvest date: real date, not in the future, within 60 days" time="0.003486" classname="test"/>
+	<testcase name="UT_007 Price and quantity boundaries (0 &lt; value ≤ 100,000)" time="0.000680" classname="test"/>
+	<testcase name="UT_008 reject(): sends HTTP 400 with the first error and all field errors" time="0.000942" classname="test"/>
+	<testcase name="UT_009 idParams(): non-numeric ids are stopped before reaching the database" time="0.003195" classname="test"/>
+	<testcase name="UT_010 trendFromChange(): ±2% band is 'stable'" time="0.003633" classname="test"/>
+	<testcase name="UT_011 computeVerdict(): stale listing with falling price or low demand → SELL_NOW" time="0.001448" classname="test"/>
+	<testcase name="UT_012 computeVerdict(): FIND_BUYER and WAIT rules" time="0.000803" classname="test"/>
+	<testcase name="UT_013 requireRole(): token missing / invalid / wrong role / correct role" time="0.079012" classname="test"/>
+	<testcase name="UT_014 roadKm(): district-to-district road distance estimate" time="0.001232" classname="test"/>
+	<testcase name="UT_015 estimateTrip(): cost = loaded km × rate + empty km × half rate, min charge, rounded to Rs 50" time="0.002014" classname="test"/>
+	<testcase name="UT_016 rideAppLinks(): PickMe Truck + prefilled Uber link" time="0.003766" classname="test"/>
+	<testcase name="UT_017 roadDistances(): offline fallback to the straight-line estimate" time="0.001514" classname="test"/>
+	<testcase name="UT_018 Photo check: only real JPG/PNG/WEBP bytes are accepted (file content, not the name)" time="0.065916" classname="test"/>
+	<testcase name="UT_019 PayHere signature: matches the documented formula and changes when the amount is tampered" time="0.003452" classname="test"/>
+	<testcase name="UT_020 normalizeVegetable(): Sinhala/English listing names map to model vegetables" time="0.011356" classname="test"/>
+	<testcase name="UT_021 Freshness agent: listings near/over shelf life are flagged, most urgent first" time="0.002471" classname="test"/>
+	<!-- tests 144 -->
+	<!-- suites 0 -->
+	<!-- pass 144 -->
+	<!-- fail 0 -->
+	<!-- cancelled 0 -->
+	<!-- skipped 0 -->
+	<!-- todo 0 -->
+	<!-- duration_ms 43119.9851 -->
+</testsuites>

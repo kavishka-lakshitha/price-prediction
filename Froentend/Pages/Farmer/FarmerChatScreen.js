@@ -1,6 +1,7 @@
 // Pages/Farmer/FarmerChatScreen.js
 import React, { useState, useEffect, useRef } from "react";
-import { View, Text, FlatList, TouchableOpacity, TextInput, StatusBar, ActivityIndicator, KeyboardAvoidingView, Platform, Alert } from "react-native";
+import { View, FlatList, TouchableOpacity, StatusBar, ActivityIndicator, KeyboardAvoidingView, Platform } from "react-native";
+import { Text, TextInput, Alert } from "../../i18n/autoTranslate"; // shows the text in Sinhala when Sinhala is selected
 import { useFonts, Poppins_400Regular, Poppins_500Medium, Poppins_600SemiBold, Poppins_700Bold, Poppins_800ExtraBold } from "@expo-google-fonts/poppins";
 import { Ionicons } from "@expo/vector-icons";
 import { FARMER_URL } from "../../config";

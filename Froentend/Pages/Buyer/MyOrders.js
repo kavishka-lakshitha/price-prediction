@@ -3,10 +3,8 @@ import { useFocusEffect } from "@react-navigation/native";
 import { useSession } from "../../context/AuthContext";
 import { buyerApi } from "../../services/api";
 import { ErrorState } from "../../components/feedback";
-import {
-  View, Text, FlatList, TouchableOpacity,
-  StatusBar, ActivityIndicator,
-} from "react-native";
+import { View, FlatList, TouchableOpacity, StatusBar, ActivityIndicator } from "react-native";
+import { Text } from "../../i18n/autoTranslate"; // shows the text in Sinhala when Sinhala is selected
 import {
   useFonts, Poppins_400Regular, Poppins_500Medium,
   Poppins_600SemiBold, Poppins_700Bold, Poppins_800ExtraBold,

@@ -1,7 +1,8 @@
 // Pages/Buyer/BuyerProfile.js
 import React, { useState, useEffect, useCallback } from "react";
 import { useFocusEffect } from "@react-navigation/native";
-import { View, Text, ScrollView, TouchableOpacity, StatusBar, ActivityIndicator } from "react-native";
+import { View, ScrollView, TouchableOpacity, StatusBar, ActivityIndicator } from "react-native";
+import { Text } from "../../i18n/autoTranslate"; // shows the text in Sinhala when Sinhala is selected
 import { useFonts, Poppins_400Regular, Poppins_500Medium, Poppins_600SemiBold, Poppins_700Bold, Poppins_800ExtraBold } from "@expo-google-fonts/poppins";
 import { useSession, useAuth } from "../../context/AuthContext";
 import { useFeedback } from "../../components/feedback";

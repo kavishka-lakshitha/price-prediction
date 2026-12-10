@@ -6,7 +6,7 @@ const farmerAuth = require("../middleware/farmerAuth");
 const { pool } = require("../utils/db");
 const { rules, check, reject, normalizeMobile, str } = require("../../shared/validation");
 
-const FIELDS = "id, first_name, last_name, nic, mobile, email, district, farm_name, land_size, farming_practice, surplus_capacity, created_at";
+const FIELDS = "id, first_name, last_name, nic, mobile, email, district, farm_name, land_size, farming_practice, surplus_capacity";
 
 router.use(farmerAuth);
 

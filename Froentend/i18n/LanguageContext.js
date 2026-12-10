@@ -3,7 +3,11 @@ import React, { createContext, useContext, useState, useEffect, useCallback } fr
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { translations } from "./translations";
 
-const LanguageContext = createContext();
+export const LanguageContext = createContext();
+
+// The chosen language, readable outside React components (used for Alert texts).
+let currentLanguage = "en";
+export const getCurrentLanguage = () => currentLanguage;
 
 export function LanguageProvider({ children }) {
   const [language, setLanguageState] = useState("en"); // "en" | "si"
@@ -22,6 +26,8 @@ export function LanguageProvider({ children }) {
   const toggleLanguage = useCallback(() => {
     setLanguage(language === "en" ? "si" : "en");
   }, [language, setLanguage]);
+
+  currentLanguage = language;
 
   const t = useCallback((key) => {
     return translations[language]?.[key] ?? translations.en[key] ?? key;

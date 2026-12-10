@@ -2,25 +2,15 @@
 // Shared, role-aware sign-in screen for farmers and buyers.
 
 import React, { useState, useContext } from "react";
-import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  ImageBackground,
-  ScrollView,
-  Platform,
-  KeyboardAvoidingView,
-  ActivityIndicator,
-  Alert,
-  StatusBar,
-} from "react-native";
+import { View, TouchableOpacity, ImageBackground, ScrollView, Platform, KeyboardAvoidingView, ActivityIndicator, StatusBar } from "react-native";
+import { Text, TextInput, Alert } from "../i18n/autoTranslate"; // shows the text in Sinhala when Sinhala is selected
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ConfigContext } from "../ConfigContext";
 import { useAuth, homeParams } from "../context/AuthContext";
 import { is } from "../utils/validation";
+import GoogleSignInButton from "../components/GoogleSignInButton";
 
 const ROLE_CONFIG = {
   farmer: {
@@ -105,6 +95,11 @@ export default function SignInScreen({ navigation, role = "farmer" }) {
 
       const data = await response.json().catch(() => ({}));
 
+      if (data.code === "EMAIL_NOT_VERIFIED") {
+        // Account exists but the email was never confirmed → enter the code
+        navigation.navigate("VerifyEmail", { role, email: data.email || email.trim().toLowerCase(), devCode: data.devCode, message: data.error });
+        return;
+      }
       if (!response.ok || !data.success) {
         setFormError(data.error || "Incorrect email or password.");
         return;
@@ -424,6 +419,8 @@ export default function SignInScreen({ navigation, role = "farmer" }) {
               </Text>
             )}
           </TouchableOpacity>
+
+          <GoogleSignInButton navigation={navigation} role={role} />
 
           <TouchableOpacity
             style={{ alignItems: "center", paddingVertical: 20 }}

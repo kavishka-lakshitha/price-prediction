@@ -81,8 +81,8 @@
     "Vavuniya"
   ],
   "data": {
-    "source": "vegetablesSriLanka v1.1.0 (CRAN, 2026), weekly means of daily prices",
-    "observed_weekly_prices": 17320,
+    "source": "vegetablesSriLanka v1.1.0 (CRAN, 2026) + CBSL Daily Price Reports Mar-Dec 2026 (data/price_updates.csv), weekly means of daily prices",
+    "observed_weekly_prices": 18706,
     "series": 36,
     "vegetables": [
       "Beans",
@@ -104,151 +104,151 @@
       "Wholesale"
     ],
     "first_week": "2016-08-01",
-    "last_week": "2026-03-09",
-    "updates_rows": 0
+    "last_week": "2026-12-07",
+    "updates_rows": 1422
   },
-  "trained_at": "2026-11-21T05:42:58+00:00",
+  "trained_at": "2026-12-09T14:25:22+00:00",
   "evaluation_train_period": [
     "2016-09-26",
     "2023-12-25"
   ],
   "evaluation_test_period": [
     "2024-01-01",
-    "2026-03-09"
+    "2026-12-07"
   ],
   "test_mae": {
-    "1": 41.78,
-    "2": 58.86,
-    "4": 76.22
+    "1": 40.09,
+    "2": 56.81,
+    "4": 74.38
   },
   "test_mape": {
-    "1": 15.54,
-    "2": 22.89,
-    "4": 31.71
+    "1": 14.9,
+    "2": 21.84,
+    "4": 29.89
   },
   "naive_mae": {
-    "1": 44.44,
-    "2": 65.21,
-    "4": 91.44
+    "1": 42.28,
+    "2": 62.02,
+    "4": 86.63
   },
   "range_coverage": {
-    "1": 0.77,
-    "2": 0.778,
-    "4": 0.804
+    "1": 0.779,
+    "2": 0.789,
+    "4": 0.816
   },
   "typical_error_by_vegetable": {
     "1": {
       "Beans": {
-        "mae": 78.0,
-        "mape": 19.4
+        "mae": 73.91,
+        "mape": 18.7
       },
       "Brinjal": {
-        "mae": 50.08,
-        "mape": 19.6
+        "mae": 47.32,
+        "mape": 18.3
       },
       "Cabbage": {
-        "mae": 33.21,
-        "mape": 15.4
+        "mae": 34.28,
+        "mape": 15.7
       },
       "Carrot": {
-        "mae": 67.67,
-        "mape": 18.5
+        "mae": 60.09,
+        "mape": 16.9
       },
       "Onion": {
-        "mae": 21.06,
-        "mape": 9.9
+        "mae": 20.05,
+        "mape": 9.4
       },
       "Potato": {
-        "mae": 19.98,
-        "mape": 6.6
+        "mae": 18.75,
+        "mape": 6.3
       },
       "Pumpkin": {
-        "mae": 14.63,
-        "mape": 11.6
+        "mae": 16.06,
+        "mape": 12.1
       },
       "Snake Gourd": {
-        "mae": 30.22,
-        "mape": 14.3
+        "mae": 29.59,
+        "mape": 13.7
       },
       "Tomato": {
-        "mae": 60.68,
-        "mape": 24.1
+        "mae": 60.28,
+        "mape": 22.7
       }
     },
     "2": {
       "Beans": {
-        "mae": 105.43,
-        "mape": 27.5
+        "mae": 99.33,
+        "mape": 26.0
       },
       "Brinjal": {
-        "mae": 75.36,
-        "mape": 30.2
+        "mae": 72.82,
+        "mape": 28.8
       },
       "Cabbage": {
-        "mae": 48.02,
-        "mape": 23.8
+        "mae": 48.67,
+        "mape": 23.0
       },
       "Carrot": {
-        "mae": 91.37,
-        "mape": 25.5
+        "mae": 80.81,
+        "mape": 23.0
       },
       "Onion": {
-        "mae": 29.12,
-        "mape": 14.4
+        "mae": 26.89,
+        "mape": 13.1
       },
       "Potato": {
-        "mae": 26.87,
-        "mape": 9.0
+        "mae": 25.57,
+        "mape": 8.7
       },
       "Pumpkin": {
-        "mae": 22.67,
-        "mape": 18.4
+        "mae": 25.4,
+        "mape": 19.5
       },
       "Snake Gourd": {
-        "mae": 45.7,
-        "mape": 21.0
+        "mae": 45.5,
+        "mape": 20.3
       },
       "Tomato": {
-        "mae": 84.41,
-        "mape": 35.7
+        "mae": 85.63,
+        "mape": 33.9
       }
     },
     "4": {
       "Beans": {
-        "mae": 130.75,
-        "mape": 35.6
+        "mae": 121.32,
+        "mape": 32.8
       },
       "Brinjal": {
-        "mae": 86.45,
-        "mape": 35.2
+        "mae": 85.01,
+        "mape": 33.9
       },
       "Cabbage": {
-        "mae": 63.92,
-        "mape": 34.5
+        "mae": 68.08,
+        "mape": 33.6
       },
       "Carrot": {
-        "mae": 114.26,
-        "mape": 36.9
+        "mae": 105.55,
+        "mape": 33.5
       },
       "Onion": {
-        "mae": 44.22,
-        "mape": 21.6
+        "mae": 39.94,
+        "mape": 19.2
       },
       "Potato": {
-        "mae": 36.19,
-        "mape": 12.4
+        "mae": 34.4,
+        "mape": 11.9
       },
       "Pumpkin": {
-        "mae": 34.28,
+        "mae": 36.95,
         "mape": 29.0
       },
       "Snake Gourd": {
-        "mae": 58.94,
-        "mape": 27.7
+        "mae": 59.95,
+        "mape": 26.9
       },
       "Tomato": {
-        "mae": 115.89,
-        "mape": 51.8
+        "mae": 117.27,
+        "mape": 47.6
       }
     }
   },

@@ -12,3 +12,5 @@ venv/
 *.log
 !.env.example
 expo_token.txt
+
+db-backups/

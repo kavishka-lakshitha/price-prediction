@@ -3,7 +3,8 @@
 //   • Orders & payments — stored in the notifications table (new order, cancelled, paid)
 //   • Price alerts      — worked out live from the farmer's watchlist + price forecast
 import React, { useCallback, useState } from "react";
-import { View, Text, ScrollView, TouchableOpacity, StatusBar, StyleSheet, RefreshControl } from "react-native";
+import { View, ScrollView, TouchableOpacity, StatusBar, StyleSheet, RefreshControl } from "react-native";
+import { Text } from "../../i18n/autoTranslate"; // shows the text in Sinhala when Sinhala is selected
 import { useFocusEffect } from "@react-navigation/native";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { colors, spacing, radius, fonts, shadow } from "../../theme";

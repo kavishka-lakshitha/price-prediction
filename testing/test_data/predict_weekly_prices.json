@@ -1,0 +1,20 @@
+{
+  "vegetable": "Carrot",
+  "market": "Dambulla",
+  "price_type": "Wholesale",
+  "week": "2026-11-23",
+  "weekly_prices": [
+    300,
+    310,
+    295,
+    320,
+    330,
+    315,
+    340,
+    350,
+    345,
+    360,
+    355,
+    370
+  ]
+}

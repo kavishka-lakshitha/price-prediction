@@ -1,0 +1,23 @@
+{
+ "UT-001": "All 3 valid emails returned true",
+ "UT-002": "All 7 invalid values returned false (incl. empty, null, >100 chars)",
+ "UT-003": "Farmer123 → true; no number / no letter / short / 74 chars / number type / empty → false",
+ "UT-004": "901234567V and 199012345678 valid; 90123456V and letters rejected",
+ "UT-005": "+94771234567 → 0771234567, 771234567 → 0771234567, landline 0112345678 rejected",
+ "UT-006": "today and 60 days ago valid; 61 days ago, +3 days, 2026-02-30, 10/12/2026 rejected",
+ "UT-007": "0,100001,-5,'abc' rejected; 1, 100000, '250' accepted; null quantity rejected",
+ "UT-008": "400 {error:'Enter a valid email address.', fields:{email, district}}; no errors → returns false",
+ "UT-009": "'abc' and '0' → 400 'Invalid id.'; '12' → next()",
+ "UT-010": "3→up, -3→down, 2/-2/1.5→stable, null/undefined→null",
+ "UT-011": "3 days + down → SELL_NOW; 5 days + Low demand → SELL_NOW",
+ "UT-012": "4 days stable → FIND_BUYER; fresh+up → WAIT 2 days; fresh+up+Low demand → WAIT 3; empty input → WAIT 3",
+ "UT-013": "no token 401, bad/forged token 401, buyer token 403, farmer token → next() with req.user.id=7",
+ "UT-014": "same district 15 km; Kandy→Colombo 127.4 km (both directions equal); unknown district → null",
+ "UT-015": "Kandy→Matale→Colombo = Rs 17,100; short trip uses min charge Rs 2,500; unknown drop → null",
+ "UT-016": "Kandy→Colombo gives PickMe (not prefilled) + Uber link with Kandy coordinates; unknown district or RIDE_APPS=off → []",
+ "UT-017": "source='estimate', Kandy→Colombo 127.4 km, same district 15, unknown null",
+ "UT-018": "PNG and JPEG bytes detected; text renamed .jpg, empty and null → null; checkFiles throws 400",
+ "UT-019": "Signature equals MD5 formula; amount 8800→1.00 gives a different signature",
+ "UT-020": "wambatu→Brinjal, 'Big Onion'→Onion, ' Tomatoes '→Tomato, gova→Cabbage; Leeks/empty/null → null",
+ "UT-021": "Carrot (2/14 days) not flagged; Tomato warning; Beans and Gotukola (no harvest date, default 7) critical, sorted by urgency"
+}

@@ -5,9 +5,8 @@
 // price trend, real demand) — this screen only renders them.
 
 import React, { useState, useEffect, useCallback } from "react";
-import {
-  View, Text, ScrollView, TouchableOpacity, StatusBar, ActivityIndicator,
-} from "react-native";
+import { View, ScrollView, TouchableOpacity, StatusBar, ActivityIndicator } from "react-native";
+import { Text } from "../../i18n/autoTranslate"; // shows the text in Sinhala when Sinhala is selected
 import {
   useFonts, Poppins_400Regular, Poppins_500Medium,
   Poppins_600SemiBold, Poppins_700Bold, Poppins_800ExtraBold,

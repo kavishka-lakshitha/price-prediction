@@ -1,0 +1,20 @@
+
+FreshLanka test summary
+==============================================================
+Category                Total  Passed  Failed  Not run
+Unit                       30      30       0        0
+Backend API               123     123       0        0
+Integration                16      14       0        2
+TOTAL                     169     167       0        2
+
+Line coverage, Python (ML service): 95.8%
+Line coverage, Node.js (backend + app logic): 77.3%
+
+Findings:
+ - No functional bug found: every automated test passed against the current code.
+ - Express returns 404 (not 405) for a wrong HTTP method (HLT-002). The FastAPI ML service returns 405 (MLA-007). Behaviour is safe; only the status code differs.
+ - aiChat.js: the 429 rate-limit reply, 'Conversation must start with a user message' and freshness-advice errors have no success:false field, unlike other errors (cosmetic).
+ - buyer-service/utils/payhere.js is not used anywhere and reads PAYHERE_SECRET, while the real code (paymentController.js) uses PAYHERE_MERCHANT_SECRET. Dead code: safe to delete.
+ - farmer-service/middleware/authMiddleware.js is an unused stub that sets farmer id 1 without checking a token. It is not imported anywhere (farmerAuth.js is used), but should be deleted so it is never used by mistake.
+
+Excel: C:\Users\Asus\Downloads\FreshLanka New\FreshLanka New\testing\reports\Test_Cases.xlsx

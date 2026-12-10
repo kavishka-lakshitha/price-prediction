@@ -1,0 +1,91 @@
+{
+ "what": "Forward test: the model trained on data up to 9 Mar 2026 forecast Mar-Dec 2026 (CBSL daily price reports), data it had never seen.",
+ "source": "CBSL Daily Price Reports in data/cbsl_reports (199 PDFs read by parse_cbsl_reports.py)",
+ "generated_by": "evaluate_new_data.py",
+ "generated_at": "2026-12-09T19:58:07",
+ "results_by_horizon_weeks": {
+  "1": {
+   "rows": 1314,
+   "model_MAE": 34.7,
+   "naive_MAE": 35.5,
+   "better_than_naive_pct": 2.2,
+   "model_MAPE": 12.9,
+   "naive_MAPE": 13.1,
+   "R2": 0.86,
+   "naive_R2": 0.85,
+   "direction_right_pct": 57.5,
+   "range_coverage_pct": 85.1,
+   "within_10pct_of_real_pct": 56.0,
+   "within_20pct_of_real_pct": 79.1,
+   "first_target_week": "2026-03-16",
+   "last_target_week": "2026-12-07"
+  },
+  "2": {
+   "rows": 1314,
+   "model_MAE": 50.9,
+   "naive_MAE": 52.1,
+   "better_than_naive_pct": 2.1,
+   "model_MAPE": 18.5,
+   "naive_MAPE": 18.9,
+   "R2": 0.71,
+   "naive_R2": 0.68,
+   "direction_right_pct": 60.1,
+   "range_coverage_pct": 85.2,
+   "within_10pct_of_real_pct": 42.4,
+   "within_20pct_of_real_pct": 65.2,
+   "first_target_week": "2026-03-16",
+   "last_target_week": "2026-12-07"
+  },
+  "4": {
+   "rows": 1314,
+   "model_MAE": 68.3,
+   "naive_MAE": 71.9,
+   "better_than_naive_pct": 5.0,
+   "model_MAPE": 24.0,
+   "naive_MAPE": 25.2,
+   "R2": 0.48,
+   "naive_R2": 0.41,
+   "direction_right_pct": 60.4,
+   "range_coverage_pct": 85.5,
+   "within_10pct_of_real_pct": 29.9,
+   "within_20pct_of_real_pct": 51.8,
+   "first_target_week": "2026-03-16",
+   "last_target_week": "2026-12-07"
+  }
+ },
+ "bootstrap_after_retraining": {
+  "test_period": "2024-01-01 to 2026-12-07",
+  "method": "moving-block bootstrap over test weeks (block 4, 2000 resamples)",
+  "gain_vs_naive_rs_per_kg": {
+   "1": [
+    2.2,
+    1.4,
+    3.3
+   ],
+   "2": [
+    5.2,
+    3.2,
+    8.1
+   ],
+   "4": [
+    12.3,
+    7.4,
+    19.6
+   ]
+  },
+  "note": "[mean, 95% CI low, 95% CI high]; all CIs above 0 = significant"
+ },
+ "parser_check": "108/108 weekly series (weeks of 2026-02-16, 2026-02-23, 2026-03-02) equal the published dataset within Rs 0.50",
+ "parser_check_detail": {
+  "weeks_compared": [
+   "2026-02-16",
+   "2026-02-23",
+   "2026-03-02"
+  ],
+  "series_weeks_compared": 108,
+  "within_rs_0_50": 108,
+  "within_rs_5": 108,
+  "max_difference_rs": 0.5,
+  "mean_difference_rs": 0.122
+ }
+}

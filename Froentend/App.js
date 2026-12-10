@@ -18,6 +18,7 @@ import SignInFarmer   from "./Pages/SignInFarmerUpdated";
 import SignInBuyer    from "./Pages/SignInBuyer";
 import Home           from "./Pages/Home";
 import ForgotPassword from "./Pages/ForgotPassword";
+import VerifyEmail    from "./Pages/VerifyEmail";
 
 // Farmer
 import FarmerHome   from "./Pages/FarmerHome";
@@ -30,6 +31,8 @@ import PricePrediction from "./Pages/Farmer/PricePrediction";
 import FarmerAIChat   from "./Pages/Farmer/FarmerAIChat";
 import FarmerNotifications from "./Pages/Farmer/FarmerNotifications";
 import SellDecisions from "./Pages/Farmer/SellDecisions";
+import FindTransport from "./Pages/Farmer/FindTransport";
+import TransportRequests from "./Pages/Farmer/TransportRequests";
 import FarmerChatList from "./Pages/Farmer/FarmerChatList";
 import FarmerChatScreen from "./Pages/Farmer/FarmerChatScreen";
 
@@ -104,6 +107,7 @@ function AppNavigator() {
         <Stack.Screen name="SignInBuyer"    component={SignInBuyer}    />
         <Stack.Screen name="Home"           component={Home}           />
         <Stack.Screen name="ForgotPassword" component={ForgotPassword} />
+        <Stack.Screen name="VerifyEmail"    component={VerifyEmail}    />
 
         {/* ── Farmer ────────────────────────────────────────────────── */}
         <Stack.Screen name="FarmerHome"   component={FarmerHome} initialParams={session?.role === "farmer" ? initialParams : undefined} />
@@ -116,6 +120,8 @@ function AppNavigator() {
         <Stack.Screen name="FarmerAIChat"   component={FarmerAIChat}   />
         <Stack.Screen name="FarmerNotifications" component={FarmerNotifications} />
         <Stack.Screen name="SellDecisions" component={SellDecisions} />
+        <Stack.Screen name="FindTransport" component={FindTransport} />
+        <Stack.Screen name="TransportRequests" component={TransportRequests} />
         <Stack.Screen name="FarmerChatList" component={FarmerChatList} />
         <Stack.Screen name="FarmerChatScreen" component={FarmerChatScreen} />
 

@@ -1,0 +1,6 @@
+{
+ "UT-027": "valid email/password/mobile/NIC accepted; empty, 'nimal@gmail', 'password', '12345' rejected; +94 77 123 4567 → 0771234567",
+ "UT-028": "10.5 kg ok, 10.555 and empty rejected; empty price rejected; 'C' and 'Carrot123' rejected; future harvest date rejected",
+ "UT-029": "errors = {email: 'Enter a valid email, e.g. name@example.com.', district: 'Select your district.'}; valid form → {}",
+ "UT-030": "SELL_NOW→'Sell now', WAIT 2→'Wait ~2 days', null→'—'; Bearer header only with token; formatRs(8800)='Rs. 8,800', null→'Rs. 0'"
+}

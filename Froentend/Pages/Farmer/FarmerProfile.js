@@ -1,6 +1,7 @@
 // Pages/Farmer/FarmerProfile.js — view/edit the farmer's account, change password, sign out.
 import React, { useEffect, useState } from "react";
-import { View, Text, TouchableOpacity, ScrollView, StyleSheet, StatusBar, KeyboardAvoidingView, Platform, ActivityIndicator } from "react-native";
+import { View, TouchableOpacity, ScrollView, StyleSheet, StatusBar, KeyboardAvoidingView, Platform, ActivityIndicator } from "react-native";
+import { Text } from "../../i18n/autoTranslate"; // shows the text in Sinhala when Sinhala is selected
 import { Ionicons } from "@expo/vector-icons";
 import { colors, spacing, radius, fonts, shadow } from "../../theme";
 import { useAuth, useSession } from "../../context/AuthContext";
@@ -78,14 +79,22 @@ export default function FarmerProfile({ navigation, route }) {
         <TouchableOpacity onPress={() => navigation.goBack()} style={s.iconBtn} accessibilityLabel="Back"><Ionicons name="arrow-back" size={20} color={colors.textStrong} /></TouchableOpacity>
         <Text style={s.title}>My Profile</Text>
       </View>
-      {error ? <ErrorState message={error} onRetry={load} /> : !form ? <Loader label="Loading profile…" /> : (
+      {error ? (
+        // Profile could not load — still let the farmer sign out
+        <View style={{ flex: 1, padding: spacing.lg }}>
+          <ErrorState message={error} onRetry={load} />
+          <TouchableOpacity style={s.logout} onPress={logout} testID="farmer-logout-error">
+            <Ionicons name="log-out-outline" size={18} color={colors.danger} /><Text style={s.logoutText}>Sign out</Text>
+          </TouchableOpacity>
+        </View>
+      ) : !form ? <Loader label="Loading profile…" /> : (
         <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingBottom: 60 }} keyboardShouldPersistTaps="handled">
           <View style={s.hero}>
             <View style={s.avatar}><Text style={s.avatarText}>{(account.first_name?.[0] || "F") + (account.last_name?.[0] || "")}</Text></View>
             <View style={{ flex: 1 }}>
               <Text style={s.heroName}>{account.first_name} {account.last_name}</Text>
               <Text style={s.heroMeta}>{account.email}</Text>
-              <Text style={s.heroMeta}>NIC {account.nic} · member since {new Date(account.created_at).getFullYear()}</Text>
+              <Text style={s.heroMeta}>NIC {account.nic}{account.created_at ? ` · member since ${new Date(account.created_at).getFullYear()}` : ""}</Text>
             </View>
           </View>
 

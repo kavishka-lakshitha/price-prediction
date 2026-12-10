@@ -15,7 +15,7 @@ What is trained
 
 How it is evaluated (no leakage)
   Time-ordered split: models are trained only on target weeks before 1 Jan 2024 and
-  tested on Jan 2024 - Mar 2026. Baselines: mean price per series, 4-week moving average,
+  tested on Jan 2024 - the last week of data (Dec 2026 after the CBSL update). Baselines: mean price per series, 4-week moving average,
   naive (last week's price), and the previous FreshLanka Random Forest.
   After evaluation the same configuration is refitted on all data for the live service.
 
@@ -113,7 +113,7 @@ def main():
     prices = pf.load_prices()
     d = pf.usable(pf.build_features(pf.make_panel(prices)))
     feature_cols = list(pf.feature_matrix(d).columns)
-    desc = {"source": "vegetablesSriLanka v1.1.0 (CRAN, 2026), weekly means of daily prices",
+    desc = {"source": "vegetablesSriLanka v1.1.0 (CRAN, 2026) + CBSL Daily Price Reports Mar-Dec 2026 (data/price_updates.csv), weekly means of daily prices",
             "observed_weekly_prices": int(len(prices)), "series": int(prices["sid"].nunique()),
             "vegetables": sorted(prices["veg"].unique().tolist()), "markets": sorted(prices["market"].unique().tolist()),
             "price_types": sorted(prices["type"].unique().tolist()),
@@ -283,7 +283,7 @@ def make_figures(evaluation, by_year, importance, test_frames, prices):
                    f"{v:.2f}" if m == "R2" else f"{v:.1f}", ha="center", fontsize=8)
         a.tick_params(axis="x", labelsize=8)
         if m == "R2": a.set_ylim(-0.45, 1.0)
-    fig.suptitle("Next-week forecasts on observed prices, Jan 2024 - Mar 2026", fontsize=11)
+    fig.suptitle(f"Next-week forecasts on observed prices, Jan 2024 - {prices['week'].max():%b %Y}", fontsize=11)
     fig.tight_layout(); fig.savefig(os.path.join(OUT, "fig_model_comparison.png"), dpi=200); plt.close(fig)
 
     # 2. accuracy by horizon
@@ -295,7 +295,7 @@ def make_figures(evaluation, by_year, importance, test_frames, prices):
         bars = ax.bar(x + (i - 1) * w, v, w, color=c, label=lab)
         for b in bars: ax.text(b.get_x() + b.get_width() / 2, b.get_height() + 1.5, f"{b.get_height():.0f}", ha="center", fontsize=7)
     ax.set_xticks(x); ax.set_xticklabels([f"{h} week{'s' if h > 1 else ''} ahead" for h in hs]); ax.set_ylabel("MAE (Rs/kg)")
-    ax.legend(frameon=False, fontsize=8); ax.set_title("Forecast error by horizon (test Jan 2024 - Mar 2026)", fontsize=10)
+    ax.legend(frameon=False, fontsize=8); ax.set_title(f"Forecast error by horizon (test Jan 2024 - {prices['week'].max():%b %Y})", fontsize=10)
     fig.tight_layout(); fig.savefig(os.path.join(OUT, "fig_accuracy_by_horizon.png"), dpi=200); plt.close(fig)
 
     # 3. actual vs predicted (one week)

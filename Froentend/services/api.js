@@ -3,6 +3,7 @@
 //  • times out after 15 s instead of hanging forever
 //  • turns every failure into an ApiError with a message a user can understand
 //  • tells the AuthContext when the session has expired (HTTP 401)
+import { Platform } from "react-native";
 import { BASE_URL, FARMER_URL } from "../config";
 
 export class ApiError extends Error {
@@ -19,6 +20,28 @@ export const setUnauthorizedHandler = (fn) => { onUnauthorized = fn; };
 
 const TIMEOUT_MS = 15000;
 
+// Sends a request with XMLHttpRequest and returns a small fetch-like response.
+function xhrSend(url, method, headers, body, signal) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open(method, url);
+    Object.entries(headers).forEach(([k, v]) => xhr.setRequestHeader(k, v));
+    xhr.onload = () => {
+      const text = xhr.responseText || "";
+      resolve({ status: xhr.status, ok: xhr.status >= 200 && xhr.status < 300, json: async () => JSON.parse(text) });
+    };
+    xhr.onerror = () => reject(new TypeError("Network request failed"));
+    xhr.ontimeout = xhr.onerror;
+    signal.addEventListener("abort", () => {
+      xhr.abort();
+      const e = new Error("Aborted");
+      e.name = "AbortError";
+      reject(e);
+    });
+    xhr.send(body);
+  });
+}
+
 async function request(base, path, { method = "GET", body, token, form, timeout = TIMEOUT_MS } = {}) {
   const headers = { Accept: "application/json", "ngrok-skip-browser-warning": "true" };
   if (token) headers.Authorization = `Bearer ${token}`;
@@ -30,7 +53,11 @@ async function request(base, path, { method = "GET", body, token, form, timeout 
   const timer = setTimeout(() => controller.abort(), timeout);
   let res;
   try {
-    res = await fetch(`${base}${path}`, { method, headers, body: payload, signal: controller.signal });
+    // Photo uploads on Android/iOS: Expo's fetch cannot send { uri, name, type } files,
+    // so they go through React Native's XMLHttpRequest, which can.
+    res = form && Platform.OS !== "web"
+      ? await xhrSend(`${base}${path}`, method, headers, payload, controller.signal)
+      : await fetch(`${base}${path}`, { method, headers, body: payload, signal: controller.signal });
   } catch (e) {
     throw new ApiError(
       e.name === "AbortError"

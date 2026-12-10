@@ -6,9 +6,8 @@
 //   • <SelectField> pick one option from a list (with search for long lists)
 //   • <QuantityStepper>, <ErrorState>, <InfoBanner>
 import React, { createContext, useCallback, useContext, useRef, useState } from "react";
-import {
-  View, Text, TextInput, TouchableOpacity, Modal, FlatList, Animated, StyleSheet, Platform, Pressable,
-} from "react-native";
+import { View, TouchableOpacity, Modal, FlatList, Animated, StyleSheet, Platform, Pressable } from "react-native";
+import { Text, TextInput } from "../i18n/autoTranslate"; // shows the text in Sinhala when Sinhala is selected
 import { Ionicons } from "@expo/vector-icons";
 import { colors, spacing, radius, fonts, shadow } from "../theme";
 import { AppButton } from "./ui";
@@ -83,6 +82,17 @@ export function FeedbackProvider({ children }) {
 // ── Form field with inline error ─────────────────────────────────────────────
 export function FormField({ label, error, hint, required, left, right, style, inputStyle, multiline, testID, ...inputProps }) {
   const [focused, setFocused] = useState(false);
+  const [show, setShow] = useState(false);
+  // Password fields get a show / hide eye button (unless the screen gives its own `right`)
+  const eye = inputProps.secureTextEntry && !right ? (
+    <TouchableOpacity
+      onPress={() => setShow((v) => !v)}
+      accessibilityLabel={show ? "Hide password" : "Show password"}
+      hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+    >
+      <Ionicons name={show ? "eye-off-outline" : "eye-outline"} size={19} color={colors.textMuted} />
+    </TouchableOpacity>
+  ) : null;
   return (
     <View style={[{ marginBottom: spacing.md }, style]}>
       {label ? (
@@ -95,6 +105,7 @@ export function FormField({ label, error, hint, required, left, right, style, in
         <TextInput
           placeholderTextColor={colors.textLight}
           {...inputProps}
+          secureTextEntry={inputProps.secureTextEntry && !show}
           multiline={multiline}
           testID={testID}
           accessibilityLabel={label}
@@ -102,7 +113,7 @@ export function FormField({ label, error, hint, required, left, right, style, in
           onBlur={(e) => { setFocused(false); inputProps.onBlur?.(e); }}
           style={[s.input, multiline && { minHeight: 84, textAlignVertical: "top", paddingTop: 12 }, inputStyle]}
         />
-        {right}
+        {right || eye}
       </View>
       {error ? (
         <View style={s.errRow}>

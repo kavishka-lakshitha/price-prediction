@@ -7,8 +7,10 @@ const { pool } = require('../utils/db');
 const fs   = require('fs');
 const path = require('path');
 const { rules, check, reject, str } = require('../../shared/validation');
+const { checkFiles, saveListingImages, ensureImageTables } = require('../utils/imageStore');
 
-const removeUploaded = (req) => (req.files || []).forEach((f) => fs.unlink(f.path, () => {}));
+// Photos are kept in memory by multer and saved in PostgreSQL — nothing to clean up on disk.
+const removeUploaded = () => {};
 
 // Validate the listing fields. `partial` = true for edits (only sent fields are checked).
 function validateListing(body, partial) {
@@ -82,18 +84,28 @@ const addVegetable = async (req, res) => {
   }
   const { name, category, price, quantity, harvest_date, district, description } = req.body;
 
-  const photosArray = (req.files || []).map((file, index) => ({
-    filename: file.filename,
-    url: '/uploads/' + file.filename,
-    is_cover: index === 0,
-  }));
-
   try {
-    const result = await pool.query(
+    checkFiles(req.files); // real JPG/PNG/WEBP only
+  } catch (err) {
+    return res.status(400).json({ success: false, error: err.message, fields: { photos: err.message } });
+  }
+
+  // One transaction: the listing and its photos are saved together, or not at all.
+  let client;
+  try {
+    await ensureImageTables();
+    client = await pool.connect();
+  } catch (err) {
+    console.error('Error adding vegetable (database):', err.message);
+    return res.status(500).json({ success: false, error: 'Could not save the listing. Please try again.' });
+  }
+  try {
+    await client.query('BEGIN');
+    const created = await client.query(
       `INSERT INTO vegetables
          (farmer_id, name, category, price, quantity, harvest_date, district, description, photos)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-       RETURNING *`,
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, '[]'::jsonb)
+       RETURNING id`,
       [
         farmer_id,
         str(name),
@@ -103,14 +115,22 @@ const addVegetable = async (req, res) => {
         str(harvest_date) || null,
         str(district),
         str(description) || null,
-        JSON.stringify(photosArray), // JSONB column needs a JSON string
       ]
     );
+    const vegetableId = created.rows[0].id;
+    const photosArray = await saveListingImages(client, vegetableId, req.files || []);
+    const result = await client.query(
+      'UPDATE vegetables SET photos = $1 WHERE id = $2 RETURNING *',
+      [JSON.stringify(photosArray), vegetableId] // JSONB column needs a JSON string
+    );
+    await client.query('COMMIT');
     return res.status(201).json({ success: true, message: 'Vegetable listed successfully.', data: result.rows[0] });
   } catch (err) {
-    removeUploaded(req);
+    await client.query('ROLLBACK').catch(() => {});
     console.error('Error adding vegetable:', err);
     return res.status(500).json({ success: false, error: 'Could not save the listing. Please try again.' });
+  } finally {
+    client.release();
   }
 };
 
@@ -178,8 +198,12 @@ const deleteVegetable = async (req, res) => {
       await pool.query('UPDATE vegetables SET is_active = FALSE, quantity = 0, updated_at = NOW() WHERE id = $1', [id]);
       return res.json({ success: true, message: 'Listing removed. Its order history is kept.' });
     }
+    // Photos in listing_images are removed with the listing (ON DELETE CASCADE).
+    // Only very old photos still saved as files in uploads/ need removing by hand.
     (row.photos || []).forEach((photo) => {
-      if (photo?.filename) fs.unlink(path.join(__dirname, '../uploads', path.basename(photo.filename)), () => {});
+      if (photo?.filename && String(photo.url || '').startsWith('/uploads/')) {
+        fs.unlink(path.join(__dirname, '../uploads', path.basename(photo.filename)), () => {});
+      }
     });
     await pool.query('DELETE FROM vegetables WHERE id = $1 AND farmer_id = $2', [id, req.user.id]);
     res.json({ success: true, message: 'Listing deleted.' });

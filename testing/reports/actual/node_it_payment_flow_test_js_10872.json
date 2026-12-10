@@ -1,0 +1,4 @@
+{
+ "IT-011": "checkout 201 (stock 100→60 kg) → start 200 (Rs 8,800) → PayHere form 200 → notify 200 → checkout status 'Paid'",
+ "IT-012": "forged signature → 400; correctly signed Rs 1.00 → 400 (amount check); order still 'Unpaid'"
+}

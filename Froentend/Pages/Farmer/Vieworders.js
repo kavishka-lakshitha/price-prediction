@@ -1,257 +1,161 @@
-import React, { useState, useEffect, useCallback } from "react";
-import {
-  View,
-  Text,
-  ScrollView,
-  TouchableOpacity,
-  Image,
-  StatusBar,
-  ActivityIndicator,
-  Alert,
-  LayoutAnimation,
-  Platform,
-  UIManager,
-  RefreshControl,
-  Linking,
-} from "react-native";
-import { OS } from "./Viewordersstyles";
+// Vieworders.js — the farmer's orders: filter by status, confirm, deliver, cancel,
+// call or chat with the buyer, and arrange transport.
+import React, { useState, useEffect, useCallback, useMemo } from "react";
+import { View, ScrollView, TouchableOpacity, Image, StatusBar, ActivityIndicator, LayoutAnimation, Platform, UIManager, RefreshControl, Linking, StyleSheet } from "react-native";
+import { Text, Alert } from "../../i18n/autoTranslate"; // shows the text in Sinhala when Sinhala is selected
+import { LinearGradient } from "expo-linear-gradient";
 import { MaterialIcons, MaterialCommunityIcons, Ionicons } from "@expo/vector-icons";
 import { FARMER_URL } from "../../config";
 import { useSession } from "../../context/AuthContext";
-import {
-  useFonts,
-  Poppins_400Regular,
-  Poppins_600SemiBold,
-  Poppins_700Bold,
-  Poppins_800ExtraBold,
-} from "@expo-google-fonts/poppins";
+import { useAppFonts } from "../../theme/fonts";
+import { fonts, shadow } from "../../theme";
+import { vegetableImage } from "../../constants/images";
 
-// Enable LayoutAnimation on Android
 if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
 }
 
-// ── Status config ──────────────────────────────────────────────────────────────
-const STATUS_CONFIG = {
-  Pending:   { color: "#92400e", bg: "#fef3c7", border: "#fcd34d", icon: "schedule",       dot: "#f59e0b" },
-  Confirmed: { color: "#065f46", bg: "#d1fae5", border: "#6ee7b7", icon: "check-circle",   dot: "#10b981" },
-  Delivered: { color: "#1e3a8a", bg: "#dbeafe", border: "#93c5fd", icon: "local-shipping", dot: "#3b82f6" },
-  Cancelled: { color: "#7f1d1d", bg: "#fee2e2", border: "#fca5a5", icon: "cancel",         dot: "#ef4444" },
+const C = {
+  bg: "#F3F7F4", card: "#FFFFFF", line: "#E3ECE6", soft: "#F6FAF7",
+  text: "#13261C", sub: "#5F7468", muted: "#8A9C91",
+  green: "#1F6A45", greenDark: "#0F3322", red: "#C62828",
 };
 
-// ── Order Card ─────────────────────────────────────────────────────────────────
-function OrderCard({ order, onConfirm, onCancel, onDeliver, onMessage }) {
-  const [expanded, setExpanded] = useState(false);
-  const sc = STATUS_CONFIG[order.status] || STATUS_CONFIG.Pending;
+const STATUS = {
+  Pending:   { color: "#9A5B00", bg: "#FFF4DE", icon: "schedule" },
+  Confirmed: { color: "#1F6A45", bg: "#E3F4EA", icon: "check-circle" },
+  Delivered: { color: "#1E4F9A", bg: "#E5EEFB", icon: "local-shipping" },
+  Cancelled: { color: "#B3261E", bg: "#FDE8E6", icon: "cancel" },
+};
+const FILTERS = ["All", "Pending", "Confirmed", "Delivered", "Cancelled"];
+const money = (n) => `Rs ${Number(n || 0).toLocaleString()}`;
+
+function StatusPill({ status }) {
+  const sc = STATUS[status] || STATUS.Pending;
+  return (
+    <View style={[s.pill, { backgroundColor: sc.bg }]}>
+      <MaterialIcons name={sc.icon} size={12} color={sc.color} />
+      <Text style={[s.pillText, { color: sc.color }]}>{status}</Text>
+    </View>
+  );
+}
+
+function OrderCard({ order, onConfirm, onCancel, onDeliver, onMessage, onTransport }) {
+  const [open, setOpen] = useState(false);
   const total = order.quantity * order.pricePerKg;
   const isPending = order.status === "Pending";
   const isConfirmed = order.status === "Confirmed";
   const phone = order.buyer.phone && order.buyer.phone !== "—" ? order.buyer.phone : null;
-  const photoUri = order.product?.photo
+  const photo = order.product?.photo
     ? (String(order.product.photo).startsWith("http") ? order.product.photo : `${FARMER_URL}${order.product.photo}`)
-    : null;
-
-  const toggle = () => {
-    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-    setExpanded(prev => !prev);
-  };
+    : vegetableImage(order.product.name);
+  const toggle = () => { LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut); setOpen((v) => !v); };
 
   return (
-    <View style={OS.card}>
-
-      {/* ── Collapsed header row — always visible ── */}
-      <TouchableOpacity
-        style={OS.cardHeader}
-        activeOpacity={0.8}
-        onPress={toggle}
-      >
-        {/* Product photo */}
-        {photoUri ? (
-          <Image source={{ uri: photoUri }} style={OS.headerPhoto} resizeMode="cover" />
-        ) : (
-          <View style={[OS.headerPhoto, { backgroundColor: "#e8f0e6", alignItems: "center", justifyContent: "center" }]}>
-            <MaterialCommunityIcons name="food-apple-outline" size={22} color="#7a9e76" />
-          </View>
-        )}
-
-        {/* Main info */}
-        <View style={OS.headerInfo}>
-          <Text style={OS.headerProductName}>{order.product.name}</Text>
-          <Text style={OS.headerOrderId}>{order.id}  ·  {order.date}</Text>
-          {/* Status badge */}
-          <View style={[OS.statusBadge, { backgroundColor: sc.bg, borderColor: sc.border }]}>
-            <View style={[OS.statusDot, { backgroundColor: sc.dot }]} />
-            <MaterialIcons name={sc.icon} size={13} color={sc.color} />
-            <Text style={[OS.statusBadgeText, { color: sc.color }]}>{order.status}</Text>
-          </View>
+    <View style={s.card}>
+      {/* Top: photo, product, status */}
+      <View style={s.cardTop}>
+        <Image source={{ uri: photo }} style={s.photo} />
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={s.product} numberOfLines={1}>{order.product.name}</Text>
+          <Text style={s.meta}>{order.id} · {order.date}</Text>
         </View>
+        <StatusPill status={order.status} />
+      </View>
 
-        {/* Total + expand button */}
-        <View style={OS.headerRight}>
-          <Text style={OS.headerTotal}>Rs {total.toLocaleString()}</Text>
-          <View style={[OS.expandBtn, expanded && OS.expandBtnActive]}>
-            <MaterialIcons
-              name={expanded ? "keyboard-arrow-up" : "keyboard-arrow-down"}
-              size={22}
-              color={expanded ? "#fff" : "#2d7a4f"}
-            />
-          </View>
+      {/* Amount line */}
+      <View style={s.amountRow}>
+        <Text style={s.amountCalc}>{order.quantity} kg × {money(order.pricePerKg)}</Text>
+        <Text style={s.amountTotal}>{money(total)}</Text>
+      </View>
+
+      {/* Buyer */}
+      <View style={s.buyerRow}>
+        <View style={s.avatar}><Text style={s.avatarText}>{order.buyer.name.charAt(0).toUpperCase()}</Text></View>
+        <View style={{ flex: 1 }}>
+          <Text style={s.buyerName} numberOfLines={1}>{order.buyer.name}</Text>
+          <Text style={s.meta} numberOfLines={1}>{order.buyer.district}</Text>
         </View>
+        <TouchableOpacity accessibilityLabel="Call buyer" style={[s.roundBtn, !phone && { opacity: 0.35 }]} disabled={!phone} onPress={() => Linking.openURL(`tel:${phone}`)}>
+          <MaterialIcons name="call" size={18} color={C.green} />
+        </TouchableOpacity>
+        <TouchableOpacity accessibilityLabel="Chat with buyer" style={s.roundBtn} onPress={() => onMessage(order)}>
+          <MaterialIcons name="chat-bubble-outline" size={17} color={C.green} />
+        </TouchableOpacity>
+      </View>
+
+      {/* Details toggle */}
+      <TouchableOpacity style={s.detailsToggle} onPress={toggle} activeOpacity={0.7}>
+        <Text style={s.detailsToggleText}>{open ? "Hide details" : "Delivery & payment"}</Text>
+        <MaterialIcons name={open ? "expand-less" : "expand-more"} size={18} color={C.sub} />
       </TouchableOpacity>
-
-      {/* ── Expanded details ── */}
-      {expanded && (
-        <View>
-          <View style={OS.expandDivider} />
-
-          {/* 3 info boxes */}
-          <View style={OS.infoBoxRow}>
-            <View style={OS.infoBox}>
-              <MaterialCommunityIcons name="weight-kilogram" size={20} color="#7a9e76" />
-              <Text style={OS.infoBoxValue}>{order.quantity} kg</Text>
-              <Text style={OS.infoBoxLabel}>Quantity</Text>
-            </View>
-            <View style={[OS.infoBox, OS.infoBoxMiddle]}>
-              <MaterialCommunityIcons name="tag-outline" size={20} color="#7a9e76" />
-              <Text style={OS.infoBoxValue}>Rs {order.pricePerKg}</Text>
-              <Text style={OS.infoBoxLabel}>Per kg</Text>
-            </View>
-            <View style={[OS.infoBox, OS.infoBoxLast]}>
-              <MaterialCommunityIcons name="cash-multiple" size={20} color="#2d7a4f" />
-              <Text style={[OS.infoBoxValue, OS.infoBoxTotalText]}>Rs {total.toLocaleString()}</Text>
-              <Text style={OS.infoBoxLabel}>Total</Text>
-            </View>
+      {open && (
+        <View style={s.details}>
+          <View style={s.detailRow}>
+            <MaterialIcons name="place" size={15} color={C.muted} />
+            <Text style={s.detailText}>{order.deliveryAddress || "Address not given — call the buyer"}</Text>
           </View>
-
-          <View style={OS.expandDivider} />
-
-          {/* Buyer details */}
-          <View style={OS.buyerSection}>
-            <Text style={OS.sectionLabel}>BUYER DETAILS</Text>
-            <View style={OS.buyerCard}>
-              <View style={OS.buyerAvatar}>
-                <Text style={OS.buyerAvatarText}>{order.buyer.name.charAt(0)}</Text>
-              </View>
-              <View style={OS.buyerTextBlock}>
-                <Text style={OS.buyerName}>{order.buyer.name}</Text>
-                <View style={OS.buyerMetaRow}>
-                  <MaterialIcons name="phone" size={13} color="#7a9e76" />
-                  <Text style={OS.buyerMeta}>{order.buyer.phone}</Text>
-                </View>
-                <View style={OS.buyerMetaRow}>
-                  <MaterialIcons name="location-on" size={13} color="#7a9e76" />
-                  <Text style={OS.buyerMeta}>{order.buyer.district}</Text>
-                </View>
-              </View>
-              <View style={{ gap: 6 }}>
-                <TouchableOpacity style={[OS.callBtn, !phone && { opacity: 0.4 }]} disabled={!phone} onPress={() => Linking.openURL(`tel:${phone}`)}>
-                  <MaterialIcons name="call" size={20} color="#2d7a4f" />
-                  <Text style={OS.callBtnText}>Call</Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={OS.callBtn} onPress={() => onMessage(order)}>
-                  <MaterialIcons name="chat-bubble-outline" size={18} color="#2d7a4f" />
-                  <Text style={OS.callBtnText}>Chat</Text>
-                </TouchableOpacity>
-              </View>
-            </View>
+          <View style={s.detailRow}>
+            <MaterialIcons name={order.paymentMethod === "PayHere" ? "credit-card" : "payments"} size={15} color={C.muted} />
+            <Text style={s.detailText}>
+              {order.paymentMethod === "PayHere" ? `Online (PayHere) · ${order.paymentStatus}` : "Cash on delivery — collect the payment"}
+            </Text>
           </View>
-
-          {/* Delivery & payment */}
-          <View style={OS.buyerSection}>
-            <Text style={OS.sectionLabel}>DELIVERY & PAYMENT</Text>
-            <View style={{ backgroundColor: "#f7faf6", borderRadius: 12, padding: 12, gap: 6 }}>
-              <View style={OS.buyerMetaRow}>
-                <MaterialIcons name="home" size={14} color="#7a9e76" />
-                <Text style={[OS.buyerMeta, { flex: 1 }]}>{order.deliveryAddress || "Address not given — call the buyer"}</Text>
-              </View>
-              <View style={OS.buyerMetaRow}>
-                <MaterialIcons name={order.paymentMethod === "PayHere" ? "credit-card" : "payments"} size={14} color="#7a9e76" />
-                <Text style={OS.buyerMeta}>
-                  {order.paymentMethod === "PayHere" ? `Online (PayHere) · ${order.paymentStatus}` : "Cash on delivery — collect the payment"}
-                </Text>
-              </View>
-              {order.note ? (
-                <View style={OS.buyerMetaRow}>
-                  <MaterialIcons name="sticky-note-2" size={14} color="#7a9e76" />
-                  <Text style={[OS.buyerMeta, { flex: 1 }]}>“{order.note}”</Text>
-                </View>
-              ) : null}
+          {phone ? (
+            <View style={s.detailRow}>
+              <MaterialIcons name="phone" size={15} color={C.muted} />
+              <Text style={s.detailText}>{phone}</Text>
             </View>
-          </View>
-
-          {/* Confirmed: deliver or cancel */}
-          {isConfirmed && (
-            <>
-              <View style={OS.expandDivider} />
-              <View style={OS.actionRow}>
-                <TouchableOpacity style={OS.cancelBtn} onPress={() => onCancel(order.id)}>
-                  <MaterialIcons name="close" size={17} color="#dc2626" />
-                  <Text style={OS.cancelBtnText}>Cancel</Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={OS.confirmBtn} onPress={() => onDeliver(order.id)}>
-                  <MaterialIcons name="local-shipping" size={17} color="#fff" />
-                  <Text style={OS.confirmBtnText}>Mark Delivered</Text>
-                </TouchableOpacity>
-              </View>
-            </>
-          )}
-
-          {/* Pending: confirm or cancel */}
-          {isPending && (
-            <>
-              <View style={OS.expandDivider} />
-              <View style={OS.actionRow}>
-                <TouchableOpacity style={OS.cancelBtn} onPress={() => onCancel(order.id)}>
-                  <MaterialIcons name="close" size={17} color="#dc2626" />
-                  <Text style={OS.cancelBtnText}>Cancel</Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={OS.confirmBtn} onPress={() => onConfirm(order.id)}>
-                  <MaterialIcons name="check" size={17} color="#fff" />
-                  <Text style={OS.confirmBtnText}>Confirm Order</Text>
-                </TouchableOpacity>
-              </View>
-            </>
-          )}
+          ) : null}
+          {order.note ? (
+            <View style={s.detailRow}>
+              <MaterialIcons name="sticky-note-2" size={15} color={C.muted} />
+              <Text style={s.detailText}>“{order.note}”</Text>
+            </View>
+          ) : null}
         </View>
       )}
 
-    </View>
-  );
-}
-
-// ── Summary Tabs ───────────────────────────────────────────────────────────────
-function SummaryTabs({ orders }) {
-  const counts = {
-    Pending:   orders.filter(o => o.status === "Pending").length,
-    Confirmed: orders.filter(o => o.status === "Confirmed").length,
-    Delivered: orders.filter(o => o.status === "Delivered").length,
-    Cancelled: orders.filter(o => o.status === "Cancelled").length,
-  };
-  return (
-    <View style={OS.summaryRow}>
-      {Object.entries(counts).map(([status, count]) => {
-        const sc = STATUS_CONFIG[status];
-        return (
-          <View key={status} style={[OS.summaryTab, { backgroundColor: STATUS_CONFIG[status]?.bg, borderColor: STATUS_CONFIG[status]?.border }]}>
-            <Text style={[OS.summaryCount, { color: STATUS_CONFIG[status]?.color }]}>{count}</Text>
-            <Text style={[OS.summaryStatus, { color: STATUS_CONFIG[status]?.color }]}>{status}</Text>
+      {/* Actions */}
+      {isPending && (
+        <View style={s.actions}>
+          <TouchableOpacity style={s.btnGhost} onPress={() => onCancel(order.id)} activeOpacity={0.8}>
+            <Text style={s.btnGhostText}>Decline</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={s.btnPrimary} onPress={() => onConfirm(order.id)} activeOpacity={0.85}>
+            <MaterialIcons name="check" size={17} color="#fff" />
+            <Text style={s.btnPrimaryText}>Confirm order</Text>
+          </TouchableOpacity>
+        </View>
+      )}
+      {isConfirmed && (
+        <View style={{ gap: 10, marginTop: 12 }}>
+          {onTransport ? (
+            <TouchableOpacity style={s.btnTransport} onPress={() => onTransport(order)} activeOpacity={0.85}>
+              <MaterialCommunityIcons name="truck-fast-outline" size={18} color="#A35200" />
+              <Text style={s.btnTransportText}>Arrange transport</Text>
+            </TouchableOpacity>
+          ) : null}
+          <View style={[s.actions, { marginTop: 0 }]}>
+            <TouchableOpacity style={s.btnGhost} onPress={() => onCancel(order.id)} activeOpacity={0.8}>
+              <Text style={s.btnGhostText}>Cancel</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={s.btnPrimary} onPress={() => onDeliver(order.id)} activeOpacity={0.85}>
+              <MaterialIcons name="local-shipping" size={17} color="#fff" />
+              <Text style={s.btnPrimaryText}>Mark delivered</Text>
+            </TouchableOpacity>
           </View>
-        );
-      })}
+        </View>
+      )}
     </View>
   );
 }
 
-// ── Main Screen ────────────────────────────────────────────────────────────────
 export default function ViewOrders({ navigation, route }) {
   const { farmerId, token } = useSession(route);
 
-  const [fontsLoaded] = useFonts({
-    Poppins_400Regular,
-    Poppins_600SemiBold,
-    Poppins_700Bold,
-    Poppins_800ExtraBold,
-  });
+  const fontsLoaded = useAppFonts();
+  const [filter, setFilter] = useState("All");
 
   const [orders, setOrders]         = useState([]);
   const [loading, setLoading]       = useState(true);
@@ -347,70 +251,116 @@ export default function ViewOrders({ navigation, route }) {
     if (rawId != null) updateStatus(rawId, "Delivered", "Mark as delivered?", "Only do this after the buyer has received the order. This cannot be changed later.");
   };
 
+  // Book a lorry for this order: load, buyer address and district are filled in
+  const handleTransport = (order) => {
+    navigation.navigate("FindTransport", {
+      farmerId, token,
+      order: {
+        orderId: order.rawId, produce: order.product.name, loadKg: order.quantity,
+        dropAddress: order.deliveryAddress || "", dropDistrict: order.buyer.district !== "—" ? order.buyer.district : "",
+        buyerName: order.buyer.name,
+      },
+    });
+  };
+
   const handleMessage = (order) => {
     if (!order.buyer.id) return;
     navigation.navigate("FarmerChatScreen", { buyerId: order.buyer.id, buyerName: order.buyer.name, farmerId, token, orderId: order.rawId });
   };
 
+  const counts = useMemo(() => {
+    const c = { All: orders.length };
+    FILTERS.slice(1).forEach((f) => { c[f] = orders.filter((o) => o.status === f).length; });
+    return c;
+  }, [orders]);
+  const visible = filter === "All" ? orders : orders.filter((o) => o.status === filter);
+  const earned = orders.filter((o) => o.status === "Delivered").reduce((sum, o) => sum + o.quantity * o.pricePerKg, 0);
+
   if (!fontsLoaded) {
     return (
-      <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: "#f0f4f0" }}>
-        <ActivityIndicator size="large" color="#2d7a4f" />
+      <View style={[s.root, { alignItems: "center", justifyContent: "center" }]}>
+        <ActivityIndicator size="large" color={C.green} />
       </View>
     );
   }
 
   return (
-    <View style={OS.root}>
-      <StatusBar barStyle="light-content" backgroundColor="#1a4a2e" />
+    <View style={s.root}>
+      <StatusBar barStyle="light-content" backgroundColor={C.greenDark} />
 
-      <View style={OS.header}>
-        <TouchableOpacity accessibilityLabel="Back" style={OS.backBtn} onPress={() => navigation.goBack()}>
-          <Ionicons name="arrow-back" size={20} color="rgba(255,255,255,0.8)" />
-          <Text style={OS.backText}>Back</Text>
-        </TouchableOpacity>
-        <Text style={OS.headerTitle}>My Orders 📦</Text>
-        <Text style={OS.headerSub}>
-          {loading ? "Loading orders..." : `${orders.length} total orders received`}
-        </Text>
+      {/* Header */}
+      <LinearGradient colors={["#0F3322", "#1F6A45"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.header}>
+        <View style={s.headerTop}>
+          <TouchableOpacity accessibilityLabel="Back" style={s.backBtn} onPress={() => navigation.goBack()}>
+            <Ionicons name="arrow-back" size={20} color="#fff" />
+          </TouchableOpacity>
+          <Text style={s.headerTitle}>My Orders</Text>
+          <TouchableOpacity accessibilityLabel="Refresh" style={s.backBtn} onPress={() => load()}>
+            <Ionicons name="refresh" size={19} color="#fff" />
+          </TouchableOpacity>
+        </View>
+        <View style={s.summary}>
+          <View style={s.summaryItem}>
+            <Text style={s.summaryValue}>{counts.All}</Text>
+            <Text style={s.summaryLabel}>Total orders</Text>
+          </View>
+          <View style={s.summaryDivider} />
+          <View style={s.summaryItem}>
+            <Text style={s.summaryValue}>{counts.Pending}</Text>
+            <Text style={s.summaryLabel}>Need action</Text>
+          </View>
+          <View style={s.summaryDivider} />
+          <View style={s.summaryItem}>
+            <Text style={s.summaryValue} numberOfLines={1}>{money(earned)}</Text>
+            <Text style={s.summaryLabel}>Delivered value</Text>
+          </View>
+        </View>
+      </LinearGradient>
+
+      {/* Status filter */}
+      <View>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.filters}>
+          {FILTERS.map((f) => {
+            const active = f === filter;
+            return (
+              <TouchableOpacity key={f} onPress={() => setFilter(f)} activeOpacity={0.8} style={[s.filter, active && s.filterActive]}>
+                <Text style={[s.filterText, active && s.filterTextActive]}>{f}</Text>
+                <View style={[s.filterCount, active && s.filterCountActive]}>
+                  <Text style={[s.filterCountText, active && { color: C.green }]}>{counts[f] || 0}</Text>
+                </View>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
       </View>
 
-      <SummaryTabs orders={orders} />
-
       <ScrollView
-        style={OS.scroll}
-        contentContainerStyle={OS.scrollContent}
+        style={{ flex: 1 }}
+        contentContainerStyle={s.list}
         showsVerticalScrollIndicator={false}
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={() => { setRefreshing(true); load(true); }}
-            tintColor="#2d7a4f"
-          />
-        }
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(true); }} tintColor={C.green} />}
       >
         {loading ? (
-          <View style={{ alignItems: "center", marginTop: 50 }}>
-            <ActivityIndicator size="large" color="#2d7a4f" />
-          </View>
+          <View style={s.state}><ActivityIndicator size="large" color={C.green} /></View>
         ) : error ? (
-          <View style={{ alignItems: "center", marginTop: 50, gap: 10, paddingHorizontal: 30 }}>
-            <MaterialIcons name="cloud-off" size={36} color="#7a9e76" />
-            <Text style={{ color: "#7a9e76", textAlign: "center" }}>{error}</Text>
-            <TouchableOpacity onPress={() => load()}>
-              <Text style={{ color: "#2d7a4f", fontWeight: "700" }}>Retry</Text>
+          <View style={s.state}>
+            <View style={s.stateIcon}><MaterialIcons name="cloud-off" size={30} color={C.sub} /></View>
+            <Text style={s.stateTitle}>Could not load orders</Text>
+            <Text style={s.stateText}>{error}</Text>
+            <TouchableOpacity style={[s.btnPrimary, { flex: 0, paddingHorizontal: 26, marginTop: 6 }]} onPress={() => load()}>
+              <Text style={s.btnPrimaryText}>Try again</Text>
             </TouchableOpacity>
           </View>
-        ) : orders.length === 0 ? (
-          <View style={{ alignItems: "center", marginTop: 50, gap: 10, paddingHorizontal: 30 }}>
-            <MaterialCommunityIcons name="clipboard-text-outline" size={40} color="#7a9e76" />
-            <Text style={{ color: "#7a9e76", textAlign: "center" }}>No orders yet</Text>
-            <Text style={{ color: "#a0b8a0", textAlign: "center", fontSize: 12 }}>
-              Orders from buyers will appear here once they purchase your listings.
+        ) : visible.length === 0 ? (
+          <View style={s.state}>
+            <View style={s.stateIcon}><MaterialCommunityIcons name="clipboard-text-outline" size={30} color={C.sub} /></View>
+            <Text style={s.stateTitle}>{filter === "All" ? "No orders yet" : `No ${filter.toLowerCase()} orders`}</Text>
+            <Text style={s.stateText}>
+              {filter === "All" ? "Orders from buyers will appear here once they buy your listings." : "Orders with this status will appear here."}
             </Text>
           </View>
         ) : (
-          orders.map(order => (
+          visible.map((order) => (
             <OrderCard
               key={order.rawId}
               order={order}
@@ -418,6 +368,7 @@ export default function ViewOrders({ navigation, route }) {
               onCancel={handleCancel}
               onDeliver={handleDeliver}
               onMessage={handleMessage}
+              onTransport={handleTransport}
             />
           ))
         )}
@@ -425,3 +376,65 @@ export default function ViewOrders({ navigation, route }) {
     </View>
   );
 }
+
+const s = StyleSheet.create({
+  root: { flex: 1, backgroundColor: C.bg },
+
+  header: { paddingTop: Platform.OS === "ios" ? 54 : 40, paddingHorizontal: 18, paddingBottom: 18, borderBottomLeftRadius: 24, borderBottomRightRadius: 24 },
+  headerTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  backBtn: { width: 40, height: 40, borderRadius: 13, backgroundColor: "rgba(255,255,255,0.14)", alignItems: "center", justifyContent: "center" },
+  headerTitle: { fontFamily: fonts.bold, fontSize: 19, color: "#fff" },
+  summary: { flexDirection: "row", alignItems: "center", marginTop: 18, backgroundColor: "rgba(255,255,255,0.10)", borderRadius: 16, paddingVertical: 12, borderWidth: 1, borderColor: "rgba(255,255,255,0.14)" },
+  summaryItem: { flex: 1, alignItems: "center", paddingHorizontal: 6 },
+  summaryValue: { fontFamily: fonts.bold, fontSize: 17, color: "#fff" },
+  summaryLabel: { fontFamily: fonts.medium, fontSize: 11, color: "rgba(230,246,236,0.8)", marginTop: 1 },
+  summaryDivider: { width: 1, height: 30, backgroundColor: "rgba(255,255,255,0.18)" },
+
+  filters: { paddingHorizontal: 16, paddingVertical: 14, gap: 8 },
+  filter: { flexDirection: "row", alignItems: "center", gap: 6, paddingVertical: 8, paddingLeft: 14, paddingRight: 8, borderRadius: 999, backgroundColor: C.card, borderWidth: 1, borderColor: C.line },
+  filterActive: { backgroundColor: C.green, borderColor: C.green },
+  filterText: { fontFamily: fonts.semibold, fontSize: 13, color: C.sub },
+  filterTextActive: { color: "#fff" },
+  filterCount: { minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: 6, backgroundColor: C.soft, alignItems: "center", justifyContent: "center" },
+  filterCountActive: { backgroundColor: "#fff" },
+  filterCountText: { fontFamily: fonts.bold, fontSize: 11, color: C.sub },
+
+  list: { paddingHorizontal: 16, paddingBottom: 40, gap: 12 },
+
+  card: { backgroundColor: C.card, borderRadius: 18, padding: 14, borderWidth: 1, borderColor: C.line, ...shadow.soft },
+  cardTop: { flexDirection: "row", alignItems: "center", gap: 12 },
+  photo: { width: 52, height: 52, borderRadius: 14, backgroundColor: C.soft },
+  product: { fontFamily: fonts.bold, fontSize: 15.5, color: C.text },
+  meta: { fontFamily: fonts.medium, fontSize: 12, color: C.muted },
+  pill: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 9, paddingVertical: 4, borderRadius: 999 },
+  pillText: { fontFamily: fonts.semibold, fontSize: 11.5 },
+
+  amountRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 12, paddingVertical: 10, paddingHorizontal: 12, backgroundColor: C.soft, borderRadius: 12 },
+  amountCalc: { fontFamily: fonts.medium, fontSize: 13, color: C.sub },
+  amountTotal: { fontFamily: fonts.bold, fontSize: 16, color: C.green },
+
+  buyerRow: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 12 },
+  avatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: "#E3F4EA", alignItems: "center", justifyContent: "center" },
+  avatarText: { fontFamily: fonts.bold, fontSize: 14, color: C.green },
+  buyerName: { fontFamily: fonts.semibold, fontSize: 13.5, color: C.text },
+  roundBtn: { width: 38, height: 38, borderRadius: 19, borderWidth: 1, borderColor: C.line, alignItems: "center", justifyContent: "center", backgroundColor: C.card },
+
+  detailsToggle: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: C.line },
+  detailsToggleText: { fontFamily: fonts.semibold, fontSize: 12.5, color: C.sub },
+  details: { gap: 8, marginTop: 8 },
+  detailRow: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
+  detailText: { flex: 1, fontFamily: fonts.regular, fontSize: 12.5, color: C.text, lineHeight: 18 },
+
+  actions: { flexDirection: "row", gap: 10, marginTop: 12 },
+  btnGhost: { flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 12, borderRadius: 12, borderWidth: 1, borderColor: "#F1C7C3", backgroundColor: "#FFF" },
+  btnGhostText: { fontFamily: fonts.semibold, fontSize: 13.5, color: C.red },
+  btnPrimary: { flex: 1.6, flexDirection: "row", gap: 6, alignItems: "center", justifyContent: "center", paddingVertical: 12, borderRadius: 12, backgroundColor: C.green },
+  btnPrimaryText: { fontFamily: fonts.bold, fontSize: 13.5, color: "#fff" },
+  btnTransport: { flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center", paddingVertical: 11, borderRadius: 12, backgroundColor: "#FFF5E6", borderWidth: 1, borderColor: "#F5CF95" },
+  btnTransportText: { fontFamily: fonts.bold, fontSize: 13.5, color: "#A35200" },
+
+  state: { alignItems: "center", marginTop: 60, paddingHorizontal: 30, gap: 8 },
+  stateIcon: { width: 64, height: 64, borderRadius: 32, backgroundColor: "#E7EFEA", alignItems: "center", justifyContent: "center", marginBottom: 4 },
+  stateTitle: { fontFamily: fonts.bold, fontSize: 16, color: C.text },
+  stateText: { fontFamily: fonts.regular, fontSize: 13, color: C.sub, textAlign: "center", lineHeight: 19 },
+});
